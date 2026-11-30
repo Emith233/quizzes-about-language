@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f1eee6">
+  <meta name="description" content="坐上终审台，核对手边的材料，看看你签发的文字会让读者怎么做。">
+  <title>我们的工作是语言 · 终审台</title>
+  <link rel="stylesheet" href="./style.css">
+  <script src="./cases.js" defer></script>
+  <script src="./game.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="frame masthead-inner">
+      <div class="wordmark"><span class="brand-mark" aria-hidden="true">校</span><span>终审编辑部</span></div>
+      <button class="quiet guide-btn" id="guide" type="button"><span aria-hidden="true">?</span> 审阅指南</button>
+    </div>
+  </header>
+
+  <main class="frame">
+    <section class="intro" aria-labelledby="game-title">
+      <div>
+        <h1 id="game-title">我们的工作<span>是语言</span></h1>
+        <p>核对工作单，修订草稿。签发之后，会有人照着你写的做。</p>
+      </div>
+      <div class="proof-mark" aria-hidden="true">
+        <div class="proof-paper">
+          <span class="proof-lines"></span><span class="proof-circle"></span><span class="proof-check">✓</span>
+        </div>
+      </div>
+    </section>
+
+    <nav class="queue" id="queue" aria-label="审阅队列"></nav>
+
+    <div class="desk">
+      <section class="draft panel" aria-labelledby="draft-heading">
+        <div class="panel-bar">
+          <div class="bar-label"><span class="icon icon-paper" aria-hidden="true"></span>待审稿件</div>
+          <span class="status-badge" id="draft-status">待签发</span>
+        </div>
+        <div class="draft-body">
+          <div class="doc-meta" id="doc-meta"></div>
+          <h2 id="draft-heading" tabindex="-1"></h2>
+          <div class="doc-content" id="doc-content"></div>
+          <div class="doc-signoff" id="doc-signoff"></div>
+        </div>
+        <div class="draft-footer">
+          <p><span class="hint-pencil" aria-hidden="true">✎</span><span id="draft-hint">点击正文中的词句，查看可选改法</span></p>
+          <button class="quiet jump-link" id="jump-reference" type="button">对照工作单 <span aria-hidden="true">↓</span></button>
+          <button class="quiet" id="signed-copy" type="button" hidden>查看签发回执 <span aria-hidden="true">↗</span></button>
+        </div>
+      </section>
+
+      <aside class="work panel" aria-label="审阅资料">
+        <div class="work-tabs" role="tablist" aria-label="审阅资料">
+          <button type="button" id="reference-tab" role="tab" aria-selected="true" aria-controls="reference-panel"><span class="icon icon-clipboard" aria-hidden="true"></span>工作单</button>
+          <button type="button" id="edits-tab" role="tab" aria-selected="false" aria-controls="edits-panel" tabindex="-1">修订记录 <span id="edit-count">0</span></button>
+        </div>
+        <div class="side-content" id="reference-panel" role="tabpanel" aria-labelledby="reference-tab" tabindex="0">
+          <div class="source-bar">
+            <div class="source" id="ref-source"></div>
+            <button class="quiet jump-link" id="jump-draft" type="button">回到稿件 <span aria-hidden="true">↑</span></button>
+          </div>
+          <div class="facts" id="facts"></div>
+        </div>
+        <div class="side-content edits-content" id="edits-panel" role="tabpanel" aria-labelledby="edits-tab" tabindex="0" hidden></div>
+        <div class="work-footer">
+          <div class="work-count"><span id="edit-summary" aria-live="polite">已修订 0 处</span><button type="button" class="quiet undo-btn" id="undo" disabled>撤销上一步</button></div>
+          <button class="primary" type="button" id="publish">签发稿件 <span aria-hidden="true">↗</span></button>
+        </div>
+      </aside>
+    </div>
+    <footer class="footnote"><span>文本终审台</span><span id="progress">已签发 0 / 3 份</span></footer>
+  </main>
+
+  <dialog id="editor" aria-labelledby="editor-title">
+    <div class="dialog-head"><h2 id="editor-title">修订词句</h2><button class="close-btn" type="button" data-close aria-label="关闭">×</button></div>
+    <p id="original-phrase"></p>
+    <div id="options" class="options"></div>
+  </dialog>
+
+  <dialog id="guide-dialog" aria-labelledby="guide-title">
+    <div class="dialog-head"><h2 id="guide-title">审阅指南</h2><button class="close-btn" type="button" data-close aria-label="关闭">×</button></div>
+    <ol class="guide-list">
+      <li><strong>核对材料。</strong>工作单记录的是实际安排，可以随时回看。</li>
+      <li><strong>圈改词句。</strong>点击正文里的词句选择改法。你可以保留原文，也可以撤销上一步。</li>
+      <li><strong>签发稿件。</strong>当你认为稿件能发出去，就签发并看读者的反应。</li>
+    </ol>
+    <button class="primary" type="button" data-close>开始审阅 <span aria-hidden="true">↗</span></button>
+  </dialog>
+
+  <dialog id="receipt" class="receipt" aria-labelledby="receipt-heading">
+    <div class="dialog-head"><h2 id="receipt-heading">签发回执</h2><button class="close-btn" type="button" data-close aria-label="关闭">×</button></div>
+    <div id="receipt-content"></div>
+    <div class="receipt-actions" id="receipt-actions"></div>
+  </dialog>
+</body>
+</html>
