@@ -4,39 +4,77 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#142437">
-  <meta name="description" content="在编辑部的电脑上打开档案、核对工作单，然后签发。">
+  <meta name="description" content="编辑部的电脑。来信、文稿与校对记录。">
   <title>我们的工作是语言</title>
   <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./office.css">
   <script src="./cases.js" defer></script>
+  <script src="./mail-content.js" defer></script>
   <script src="./desktop.js" defer></script>
   <script src="./game.js" defer></script>
+  <script src="./mail.js" defer></script>
+  <script src="./session.js" defer></script>
 </head>
 <body>
+  <section class="lock-screen" id="lock-screen" aria-labelledby="lock-name">
+    <div class="lock-clock"><p id="lock-date"></p><time id="lock-time"></time></div>
+    <div class="login-card">
+      <img class="account-avatar" src="./assets/editor-avatar.webp" alt="" width="82" height="82">
+      <h1 id="lock-name">周宁</h1>
+      <form id="computer-login">
+        <label class="visually-hidden" for="computer-password">电脑密码</label>
+        <div class="login-entry">
+          <input id="computer-password" type="password" inputmode="numeric" autocomplete="off" placeholder="输入密码" required aria-describedby="computer-error">
+          <button type="submit" aria-label="解锁电脑">→</button>
+          <button type="button" id="lock-hint" aria-label="查看交接便签" aria-controls="lock-note" aria-expanded="false">?</button>
+        </div>
+        <p class="login-error" id="computer-error" role="status"></p>
+      </form>
+    </div>
+    <details class="lock-note" id="lock-note">
+      <summary><span aria-hidden="true" class="note-symbol"></span><span id="lock-note-title">交接便签</span></summary>
+      <div class="note-paper" id="lock-note-lines"></div>
+    </details>
+  </section>
+
+  <div id="desktop-shell" hidden>
   <header class="menu-bar">
     <div class="menu-left">
-      <button type="button" class="system-mark" data-app="files" aria-label="打开档案"><span aria-hidden="true">屿</span></button>
-      <strong id="active-app">校对</strong>
+      <details class="system-menu" id="system-menu">
+        <summary class="system-mark" aria-label="系统菜单"><span aria-hidden="true">屿</span></summary>
+        <div class="menu-popover">
+          <button type="button" id="lock-computer">锁定屏幕</button>
+          <button type="button" data-app="notes">便签</button>
+        </div>
+      </details>
+      <strong id="active-app">档案</strong>
       <div class="os-actions">
-        <button type="button" data-app="files">档案</button>
-        <button type="button" data-app="reference">工作单</button>
-        <button type="button" data-app="mail">收件箱</button>
-        <button type="button" id="help">帮助</button>
+        <details class="system-menu">
+          <summary>文件</summary>
+          <div class="menu-popover" id="file-menu"></div>
+        </details>
+        <details class="system-menu">
+          <summary>窗口</summary>
+          <div class="menu-popover" id="window-menu"></div>
+        </details>
       </div>
     </div>
     <div class="menu-right">
-      <span class="system-status"><i aria-hidden="true"></i>本机</span>
+      <span class="system-status" aria-hidden="true"><span class="wifi-symbol"></span><span class="battery-symbol"></span></span>
       <time id="clock"></time>
     </div>
   </header>
 
   <main class="desktop" aria-label="我们的工作是语言 · 编辑部电脑">
-    <div class="desktop-title">
-      <p>编辑部 · 工作台</p>
-      <h1>我们的工作是语言</h1>
-    </div>
-    <section class="desktop-files" id="desktop-files" aria-label="桌面档案"></section>
+    <h1 class="visually-hidden">我们的工作是语言</h1>
+    <section class="desktop-files" aria-label="桌面项目">
+      <button type="button" class="desktop-file desktop-note" id="desktop-note">
+        <span class="desktop-sticky" aria-hidden="true"></span><span id="desktop-note-label">私人备忘</span>
+      </button>
+      <div id="desktop-files"></div>
+    </section>
 
-    <section class="window editor-window" id="editor-window" data-window="editor" data-name="校对" aria-labelledby="editor-window-label">
+    <section class="window editor-window" id="editor-window" data-window="editor" data-name="校对" aria-labelledby="editor-window-label" hidden>
       <header class="window-titlebar" data-drag>
         <div class="window-controls">
           <button type="button" data-window-action="close" aria-label="关闭校对" title="关闭"></button>
@@ -46,6 +84,12 @@
         <div class="window-caption"><span class="caption-icon icon-doc" aria-hidden="true"></span><span id="editor-window-label">校对</span></div>
         <span class="window-save" id="window-save">已保存到本机</span>
       </header>
+      <div class="editor-empty" id="editor-empty">
+        <span class="file-sheet" aria-hidden="true">校</span>
+        <h2>没有打开的文稿</h2>
+        <button class="send" type="button" data-app="mail">打开邮件</button>
+      </div>
+      <div class="editor-document" id="editor-document" hidden>
       <div class="editor-strip">
         <div class="editor-tab"><span class="icon-doc" aria-hidden="true"></span><span id="file-name"></span></div>
         <span class="doc-stage" id="draft-status"></span>
@@ -58,9 +102,9 @@
         <button type="button" class="tool" id="proof"><span class="icon-pencil" aria-hidden="true">✓</span>校对</button>
         <button type="button" class="tool" id="original" aria-pressed="false"><span class="tiny-compare" aria-hidden="true">◫</span>原稿</button>
         <span class="toolbar-spacer"></span>
-        <button type="button" class="tool tool-reference" data-app="reference"><span class="icon-notes" aria-hidden="true"></span>工作单</button>
-        <button type="button" class="send" id="publish">签发 <span aria-hidden="true">↗</span></button>
-        <button type="button" class="send" id="open-receipt" hidden>查看回执 <span aria-hidden="true">↗</span></button>
+        <button type="button" class="tool tool-reference" id="document-reference"><span class="icon-notes" aria-hidden="true"></span>工作单</button>
+        <button type="button" class="send" id="attach-draft">用校订稿回复 <span aria-hidden="true">↗</span></button>
+        <button type="button" class="send" id="open-receipt" hidden>查看已发送邮件 <span aria-hidden="true">↗</span></button>
       </div>
       <div class="find-bar" id="find-bar" hidden>
         <label class="visually-hidden" for="query">在当前稿件中查找</label>
@@ -86,6 +130,7 @@
         <button type="button" class="status-edits" id="show-edits">已修改 0 处</button>
         <label class="zoom"><span class="visually-hidden">稿件缩放</span><select id="zoom"><option>85%</option><option selected>100%</option><option>115%</option><option>130%</option></select></label>
       </footer>
+      </div>
     </section>
 
     <section class="window files-window" id="files-window" data-window="files" data-name="档案" aria-labelledby="files-label" hidden>
@@ -98,7 +143,7 @@
         <div class="window-caption" id="files-label">档案</div>
       </header>
       <div class="folder-content">
-        <div class="folder-header"><h2>文稿</h2><p id="file-progress"></p></div>
+        <div class="folder-header"><h2>下载</h2><p id="file-progress"></p></div>
         <div class="file-list" id="file-list"></div>
       </div>
     </section>
@@ -119,25 +164,83 @@
       </div>
     </section>
 
-    <section class="window mail-window" id="mail-window" data-window="mail" data-name="收件箱" aria-labelledby="mail-label" hidden>
+    <section class="window notes-window" id="notes-window" data-window="notes" data-name="便签" aria-labelledby="notes-label" hidden>
       <header class="window-titlebar" data-drag>
         <div class="window-controls">
-          <button type="button" data-window-action="close" aria-label="关闭收件箱" title="关闭"></button>
-          <button type="button" data-window-action="minimize" aria-label="最小化收件箱" title="最小化"></button>
-          <button type="button" data-window-action="maximize" aria-label="放大或还原收件箱" title="放大或还原"></button>
+          <button type="button" data-window-action="close" aria-label="关闭便签"></button>
+          <button type="button" data-window-action="minimize" aria-label="最小化便签"></button>
+          <button type="button" data-window-action="maximize" aria-label="放大或还原便签"></button>
         </div>
-        <div class="window-caption" id="mail-label">收件箱</div>
+        <div class="window-caption" id="notes-label">便签</div>
       </header>
-      <div class="aux-content" id="mail-content"></div>
+      <div class="private-note aux-content"><h2 id="mail-note-title"></h2><div id="mail-note-lines"></div></div>
+    </section>
+
+    <section class="window mail-window" id="mail-window" data-window="mail" data-name="邮件" aria-labelledby="mail-label" hidden>
+      <header class="window-titlebar" data-drag>
+        <div class="window-controls">
+          <button type="button" data-window-action="close" aria-label="关闭邮件" title="关闭"></button>
+          <button type="button" data-window-action="minimize" aria-label="最小化邮件" title="最小化"></button>
+          <button type="button" data-window-action="maximize" aria-label="放大或还原邮件" title="放大或还原"></button>
+        </div>
+        <div class="window-caption" id="mail-label">邮件</div>
+        <span class="window-save" id="mail-account" hidden></span>
+      </header>
+      <section class="mail-login" id="mail-login" aria-labelledby="mail-login-title">
+        <span class="app-icon app-mail" aria-hidden="true"><i></i></span>
+        <h2 id="mail-login-title">登录邮箱</h2>
+        <p id="mail-login-address"></p>
+        <form id="mail-login-form">
+          <label for="mail-password">密码</label>
+          <input id="mail-password" type="password" inputmode="numeric" autocomplete="off" required aria-describedby="mail-login-error">
+          <p class="login-error" id="mail-login-error" role="status"></p>
+          <button type="submit" class="send">登录</button>
+        </form>
+      </section>
+      <div class="mail-main" id="mail-main" hidden>
+        <div class="mail-tools">
+          <button class="tool" id="mail-back" type="button"><span aria-hidden="true">‹</span> 邮件列表</button>
+          <button class="tool" id="mail-refresh" type="button"><span class="tool-glyph" aria-hidden="true">↻</span> 收取邮件</button>
+          <button class="tool" id="mail-reply" type="button"><span class="tool-glyph" aria-hidden="true">↩</span> 回复</button>
+          <p class="mail-status" id="mail-status" role="status"></p>
+          <button class="tool" id="mail-logout" type="button">退出登录</button>
+        </div>
+        <div class="mail-layout" id="mail-layout">
+          <nav class="mail-sidebar" id="mail-sidebar" aria-label="信箱"></nav>
+          <section class="mail-list" id="mail-list" aria-label="邮件列表"></section>
+          <article class="message-pane" id="message-pane" aria-label="邮件正文"></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="window compose-window" id="compose-window" data-window="compose" data-name="邮件" aria-labelledby="compose-label" hidden>
+      <header class="window-titlebar" data-drag>
+        <div class="window-controls">
+          <button type="button" data-window-action="close" aria-label="关闭写信窗口"></button>
+          <button type="button" data-window-action="minimize" aria-label="最小化写信窗口"></button>
+          <button type="button" data-window-action="maximize" aria-label="放大或还原写信窗口"></button>
+        </div>
+        <div class="window-caption" id="compose-label">回复</div>
+      </header>
+      <form id="compose-form" class="compose-content">
+        <div class="compose-tools"><button class="send" type="submit">发送 <span aria-hidden="true">↗</span></button><p id="compose-status" role="status"></p></div>
+        <div class="compose-field"><label for="compose-to">收件人</label><input id="compose-to" readonly></div>
+        <div class="compose-field"><label for="compose-subject">主题</label><input id="compose-subject" maxlength="140" required></div>
+        <label class="visually-hidden" for="compose-body">邮件正文</label>
+        <textarea id="compose-body" maxlength="5000" required></textarea>
+        <div class="compose-attachment" id="compose-attachment"></div>
+      </form>
     </section>
   </main>
 
-  <nav class="dock" aria-label="应用栏">
-    <button type="button" data-app="files"><span class="app-icon app-files" aria-hidden="true"><i></i></span><span>档案</span></button>
-    <button type="button" data-app="editor"><span class="app-icon app-editor" aria-hidden="true">校</span><span>校对</span></button>
-    <button type="button" data-app="reference"><span class="app-icon app-notes" aria-hidden="true"><i></i></span><span>工作单</span></button>
-    <button type="button" data-app="mail"><span class="app-icon app-mail" aria-hidden="true"><i></i></span><span>收件箱</span></button>
+  <nav class="dock" aria-label="程序坞">
+    <button type="button" data-app="files" title="档案" aria-label="档案"><span class="app-icon app-files" aria-hidden="true"><i></i></span><span class="dock-label">档案</span></button>
+    <button type="button" data-app="mail" title="邮件" aria-label="邮件"><span class="app-icon app-mail" aria-hidden="true"><i></i></span><span class="dock-label">邮件</span><span class="dock-badge" id="mail-unread" hidden></span></button>
+    <button type="button" data-app="editor" title="校对" aria-label="校对"><span class="app-icon app-editor" aria-hidden="true">校</span><span class="dock-label">校对</span></button>
+    <button type="button" data-app="notes" title="便签" aria-label="便签"><span class="app-icon app-notes" aria-hidden="true"><i></i></span><span class="dock-label">便签</span></button>
+    <button type="button" data-app="reference" title="工作单" aria-label="工作单"><span class="app-icon app-reference" aria-hidden="true"><i></i></span><span class="dock-label">工作单</span></button>
   </nav>
+  </div>
 
   <dialog id="correction" aria-labelledby="correction-title">
     <form id="correction-form">
@@ -155,14 +258,5 @@
     <div id="changes-list"></div>
   </dialog>
 
-  <dialog id="guide-dialog" aria-labelledby="guide-title">
-    <div class="dialog-head"><h2 id="guide-title">怎么校对</h2><button type="button" data-close aria-label="关闭">×</button></div>
-    <ul class="guide-list">
-      <li>双击桌面文稿，触屏点一下。也可以从「档案」打开。</li>
-      <li>打开「工作单」核对信息。双击要改的词句，或选中后点「校对」。</li>
-      <li>确认后点「签发」。到「收件箱」查看回执。</li>
-    </ul>
-    <div class="dialog-actions"><button type="button" class="send" data-close>关闭</button></div>
-  </dialog>
 </body>
 </html>

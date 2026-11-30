@@ -1,5 +1,5 @@
 const byId = (id) => document.getElementById(id);
-const storageKey = 'language-desk:v1';
+const storageKey = 'yubao-office:v1';
 const correction = byId('correction');
 const draft = byId('doc-content');
 const query = byId('query');
@@ -9,11 +9,14 @@ function freshRecord() {
 }
 
 function loadDesk() {
-  const initial = { active: 0, records: CASES.map(freshRecord) };
+  const initial = {
+    active: 0, records: CASES.map(freshRecord), downloaded: [],
+    read: [], drafts: {}, outbox: [],
+  };
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey));
     if (!saved?.records || saved.records.length !== CASES.length || !CASES[saved.active]) return initial;
-    return { ...saved, records: saved.records.map((record) => ({ ...freshRecord(), ...record })) };
+    return { ...initial, ...saved, records: saved.records.map((record) => ({ ...freshRecord(), ...record })) };
   } catch {
     return initial;
   }
@@ -23,8 +26,8 @@ const desk = loadDesk();
 let selectedId;
 let editingPart;
 let original = false;
-let desktopSelection = desk.active;
-let mailIndex;
+let desktopSelection;
+let referenceIndex = desk.downloaded.includes(desk.active) ? desk.active : undefined;
 let matchIndex = 0;
 let matches = [];
 
@@ -82,6 +85,7 @@ function announce(message) {
 }
 
 function openFile(index) {
+  if (!desk.downloaded.includes(index)) return;
   if (index !== desk.active) {
     desk.active = index;
     original = false;
@@ -91,45 +95,73 @@ function openFile(index) {
     byId('document-scroll').scrollTop = 0;
     saveDesk();
   }
-  desktopSelection = index;
+  referenceIndex = index;
+  selectDesktopItem(index);
   openWindow('editor');
   render();
   byId('document-title').focus({ preventScroll: true });
 }
 
+function fileName(index, revised = false) {
+  return CASES[index].short + (revised ? '（校订）' : '') + '.txt';
+}
+
+function openAttachment(index) {
+  if (!desk.downloaded.includes(index)) {
+    desk.downloaded.push(index);
+    saveDesk();
+  }
+  openFile(index);
+}
+
+function selectDesktopItem(index) {
+  desktopSelection = index;
+  byId('desktop-note').classList.toggle('file-selected', index === null);
+  for (const icon of byId('desktop-files').children) {
+    icon.classList.toggle('file-selected', Number(icon.dataset.index) === index);
+  }
+}
+
 function renderFiles() {
-  const icons = CASES.map((file, index) => {
+  const indexes = [...desk.downloaded].sort((a, b) => a - b);
+  byId('desktop-files').replaceChildren(...indexes.map((index) => {
     const item = button('desktop-file', '', (event) => {
       if (event.detail === 0 || window.matchMedia('(pointer: coarse)').matches) {
         openFile(index);
         return;
       }
-      desktopSelection = index;
-      for (const [position, icon] of [...byId('desktop-files').children].entries()) {
-        icon.classList.toggle('file-selected', position === desktopSelection);
-      }
+      selectDesktopItem(index);
     });
+    item.dataset.index = index;
     item.addEventListener('dblclick', () => openFile(index));
     item.classList.toggle('file-selected', desktopSelection === index);
     const icon = make('span', 'desktop-doc', '校');
     icon.setAttribute('aria-hidden', 'true');
-    item.append(icon, make('span', '', file.short + '.稿'));
+    item.append(icon, make('span', '', fileName(index)));
     return item;
-  });
-  byId('desktop-files').replaceChildren(...icons);
+  }));
 
-  const entries = CASES.map((file, index) => {
+  const entries = indexes.map((index) => {
     const item = button('file-row', '', () => openFile(index));
     const icon = make('span', 'file-sheet', '校');
     icon.setAttribute('aria-hidden', 'true');
     item.append(icon);
     const labels = make('span', 'file-row-labels');
-    labels.append(make('strong', '', file.short + '.稿'), make('small', '', file.kind));
-    item.append(labels, make('span', 'file-row-status', desk.records[index].sealed ? '已签发' : '待校对'));
+    labels.append(make('strong', '', fileName(index)), make('small', '', CASES[index].kind));
+    item.append(labels, make('span', 'file-row-status', desk.records[index].sealed ? '已发送' : '待校对'));
     return item;
   });
+  if (!entries.length) entries.push(make('p', 'downloads-empty', '从邮件打开的附件会出现在这里。'));
   byId('file-list').replaceChildren(...entries);
-  byId('file-progress').textContent = '已签发 ' + desk.records.filter((record) => record.sealed).length + ' / ' + CASES.length + ' 份';
+  byId('file-progress').textContent = indexes.length + ' 个项目';
+}
+
+function documentText(index, edits) {
+  const file = CASES[index];
+  const lines = file.paragraphs.map((paragraph) => paragraph.map((part) =>
+    typeof part === 'string' ? part : edits[part.id] ?? part.text,
+  ).join(''));
+  return [file.title, ...lines, file.signoff].join('\n\n');
 }
 
 function matchRanges(text, needle) {
@@ -173,11 +205,15 @@ function updateMatches(scroll = false) {
 function renderDraft() {
   const file = currentFile();
   const record = currentRecord();
+  const available = desk.downloaded.includes(desk.active);
+  byId('editor-document').hidden = !available;
+  byId('editor-empty').hidden = available;
+  if (!available) return;
   const readOnly = record.sealed || original;
   const needle = query.value.trim().toLocaleLowerCase();
   matches = [];
-  byId('file-name').textContent = file.short + '.稿';
-  byId('draft-status').textContent = original ? '查看原稿' : record.sealed ? '已签发' : '待校对';
+  byId('file-name').textContent = fileName(desk.active);
+  byId('draft-status').textContent = original ? '查看原稿' : record.sealed ? '已发送' : '待校对';
   byId('draft-status').classList.toggle('stage-sealed', record.sealed && !original);
   byId('doc-meta').textContent = file.type + '　·　' + file.id;
   const title = byId('document-title');
@@ -222,7 +258,8 @@ function renderDraft() {
   byId('proof').disabled = readOnly;
   byId('undo').disabled = readOnly || !record.history.length;
   byId('redo').disabled = readOnly || !record.future.length;
-  byId('publish').hidden = record.sealed;
+  byId('attach-draft').hidden = record.sealed;
+  byId('attach-draft').disabled = original;
   byId('open-receipt').hidden = !record.sealed;
   byId('show-edits').textContent = '已修改 ' + Object.keys(record.edits).length + ' 处';
   updateMatches();
@@ -235,8 +272,20 @@ function selectPhrase(id) {
   }
 }
 
+function showWorkReference(index) {
+  referenceIndex = index;
+  renderReference();
+  openWindow('reference');
+}
+
 function renderReference() {
-  const file = currentFile();
+  if (referenceIndex === undefined) {
+    byId('reference-title').textContent = '没有打开的工作单';
+    byId('ref-source').textContent = '工作邮件的附件里有对应的工作单。';
+    byId('facts').replaceChildren();
+    return;
+  }
+  const file = CASES[referenceIndex];
   byId('reference-title').textContent = file.short;
   byId('ref-source').textContent = file.source;
   byId('facts').replaceChildren(...file.facts.map(([label, value]) => {
@@ -248,7 +297,7 @@ function renderReference() {
 
 function resetMessage() {
   if (original) announce('正在查看原稿');
-  else if (currentRecord().sealed) announce('成稿 · 已签发');
+  else if (currentRecord().sealed) announce('已发送的校订稿');
   else announce('双击词句，或选中文字后点「校对」');
 }
 
@@ -256,7 +305,6 @@ function render() {
   renderFiles();
   renderDraft();
   renderReference();
-  renderMailbox();
   resetMessage();
 }
 
@@ -372,16 +420,15 @@ function assess(file, record) {
 
 const verdicts = { fixed: '改对了', missed: '漏改', wrong: '这处改错了', pending: '自拟改法 · 待复核' };
 
-function renderReceipt(index) {
+function renderReceipt(index, attachment) {
   const file = CASES[index];
-  const record = desk.records[index];
+  const record = { edits: attachment.edits };
   const parts = unitsOf(file);
   const get = (id) => valueOf(record, parts.find((part) => part.id === id));
   const custom = parts.find((part) => !knownValue(part, get(part.id)));
   const [reader, quote] = custom
     ? ['读者', '这里写着「' + get(custom.id) + '」。我该怎么办？']
     : file.reader(get);
-  const heading = make('h2', '', file.short);
   const feedback = make('figure', 'reader-feedback');
   feedback.append(make('figcaption', '', reader), make('blockquote', '', quote));
   const review = make('details', 'review');
@@ -396,53 +443,7 @@ function renderReceipt(index) {
     list.append(row);
   }
   review.append(make('summary', '', '逐处核对'), list);
-  const footer = make('div', 'mail-footer');
-  const order = CASES.map((_, step) => (index + step + 1) % CASES.length);
-  const next = order.find((position) => !desk.records[position].sealed);
-  footer.append(button('text-button', '重新校对', () => {
-    desk.records[index] = freshRecord();
-    mailIndex = undefined;
-    saveDesk();
-    openFile(index);
-  }));
-  if (next !== undefined) footer.append(button('send', '打开下一份', () => openFile(next)));
-  return [heading, feedback, review, footer];
-}
-
-function renderMailbox() {
-  const content = byId('mail-content');
-  const sealed = CASES.map((file, index) => ({ file, index })).filter(({ index }) => desk.records[index].sealed);
-  byId('mail-label').textContent = sealed.length ? '收件箱 · ' + sealed.length : '收件箱';
-  if (!sealed.length) {
-    content.replaceChildren(make('h2', '', '暂时没有回执'), make('p', 'empty', '稿件签发后，读者的回复会送到这里。'));
-    return;
-  }
-  const active = sealed.some(({ index }) => index === mailIndex) ? mailIndex : sealed.at(-1).index;
-  const tabs = make('div', 'mail-tabs');
-  for (const { file, index } of sealed) {
-    const tab = button('mail-tab', file.short, () => {
-      mailIndex = index;
-      renderMailbox();
-      content.querySelector('.mail-tab[aria-current]')?.focus();
-    });
-    if (index === active) tab.setAttribute('aria-current', 'true');
-    tabs.append(tab);
-  }
-  content.replaceChildren(tabs, ...renderReceipt(active));
-}
-
-function showReceipt() {
-  mailIndex = desk.active;
-  renderMailbox();
-  openWindow('mail');
-}
-
-function signOff() {
-  currentRecord().sealed = true;
-  original = false;
-  saveDesk();
-  render();
-  showReceipt();
+  return [feedback, review];
 }
 
 function toggleFind(show) {
@@ -483,21 +484,20 @@ byId('original').addEventListener('click', () => {
   renderDraft();
   resetMessage();
 });
-byId('help').addEventListener('click', () => byId('guide-dialog').showModal());
 byId('show-edits').addEventListener('click', openChanges);
-byId('publish').addEventListener('click', signOff);
-byId('open-receipt').addEventListener('click', showReceipt);
+byId('document-reference').addEventListener('click', () => showWorkReference(desk.active));
 byId('zoom').addEventListener('change', (event) => {
   byId('document-scroll').style.setProperty('--zoom', parseInt(event.target.value, 10) / 100);
 });
 document.addEventListener('keydown', (event) => {
   if ((!event.metaKey && !event.ctrlKey) || event.altKey || document.querySelector('dialog[open]')) return;
   const key = event.key.toLowerCase();
+  if (byId('desktop-shell').hidden) return;
   if (key === 'o') {
     event.preventDefault();
     openWindow('files');
   }
-  if (frontWindow?.dataset.window !== 'editor') return;
+  if (byId('desktop-shell').hidden || frontWindow?.dataset.window !== 'editor' || byId('editor-document').hidden) return;
   if (key === 'f') {
     event.preventDefault();
     toggleFind(true);

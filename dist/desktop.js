@@ -1,18 +1,20 @@
 const desktop = document.querySelector('.desktop');
 const windows = new Map([...desktop.querySelectorAll('[data-window]')].map((panel) => [panel.dataset.window, panel]));
 const dockButtons = [...document.querySelectorAll('.dock [data-app]')];
-let frontWindow = windows.get('editor');
+const runningApps = new Set(['files']);
+let frontWindow;
 let order = 10;
 
 function updateDesktop() {
-  document.getElementById('active-app').textContent = frontWindow?.dataset.name ?? '桌面';
+  document.getElementById('active-app').textContent = frontWindow?.dataset.name ?? '档案';
   for (const panel of windows.values()) {
     panel.classList.toggle('in-front', panel === frontWindow);
   }
   for (const button of dockButtons) {
-    const panel = windows.get(button.dataset.app);
-    button.classList.toggle('running', !panel.hidden || panel.dataset.minimized === 'true');
-    button.classList.toggle('active', panel === frontWindow);
+    const app = button.dataset.app;
+    const name = frontWindow?.dataset.window;
+    button.classList.toggle('running', runningApps.has(app));
+    button.classList.toggle('active', name === app || (name === 'compose' && app === 'mail'));
   }
 }
 
@@ -24,6 +26,7 @@ function bringToFront(panel) {
 
 function openWindow(name) {
   const panel = windows.get(name);
+  runningApps.add(name === 'compose' ? 'mail' : name);
   panel.hidden = false;
   delete panel.dataset.minimized;
   bringToFront(panel);
@@ -45,7 +48,8 @@ function hideWindow(panel, minimized) {
     frontWindow = open.sort((a, b) => Number(b.style.zIndex) - Number(a.style.zIndex))[0];
   }
   updateDesktop();
-  dockButtons.find((button) => button.dataset.app === panel.dataset.window)?.focus({ preventScroll: true });
+  const app = panel.dataset.window === 'compose' ? 'mail' : panel.dataset.window;
+  dockButtons.find((button) => button.dataset.app === app)?.focus({ preventScroll: true });
 }
 
 function limitPosition(panel, left, top) {
