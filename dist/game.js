@@ -1,126 +1,244 @@
 const byId = (id) => document.getElementById(id);
 const storageKey = 'language-desk:v1';
+const correction = byId('correction');
+const draft = byId('doc-content');
+const query = byId('query');
 
 function freshRecord() {
-  return { edits: {}, history: [], sealed: false };
+  return { edits: {}, history: [], future: [], sealed: false };
 }
 
 function loadDesk() {
   const initial = { active: 0, records: CASES.map(freshRecord) };
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey));
-    if (!saved || !Array.isArray(saved.records) || saved.records.length !== CASES.length) return initial;
-    if (!Number.isInteger(saved.active) || !CASES[saved.active]) return initial;
-    return saved;
+    if (!saved?.records || saved.records.length !== CASES.length || !CASES[saved.active]) return initial;
+    return { ...saved, records: saved.records.map((record) => ({ ...freshRecord(), ...record })) };
   } catch {
     return initial;
   }
 }
 
 const desk = loadDesk();
+let selectedId;
+let editingPart;
+let original = false;
+let desktopSelection = desk.active;
+let mailIndex;
+let matchIndex = 0;
+let matches = [];
 
 function saveDesk() {
   try {
     localStorage.setItem(storageKey, JSON.stringify(desk));
+    byId('window-save').textContent = '已保存到本机';
+    return true;
   } catch {
-    // A browser session can still play when local storage is unavailable.
+    byId('window-save').textContent = '未能保存在本机';
+    return false;
   }
 }
 
-function make(tag, className, content) {
-  const el = document.createElement(tag);
-  if (className) el.className = className;
-  if (content !== undefined) el.textContent = content;
-  return el;
+function make(tag, className, text) {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+  if (text !== undefined) element.textContent = text;
+  return element;
 }
 
-function makeButton(className, label, action) {
-  const el = make('button', className, label);
-  el.type = 'button';
-  el.addEventListener('click', action);
-  return el;
+function button(className, label, action) {
+  const element = make('button', className, label);
+  element.type = 'button';
+  element.addEventListener('click', action);
+  return element;
 }
 
-const draft = byId('doc-content');
-const editor = byId('editor');
-const receipt = byId('receipt');
-const workTabs = [byId('reference-tab'), byId('edits-tab')];
-const workPanels = [byId('reference-panel'), byId('edits-panel')];
-let editingId;
-let receiptOrigin;
+function currentFile() {
+  return CASES[desk.active];
+}
 
-function selectTab(index, focus = false) {
-  workTabs.forEach((tab, position) => {
-    tab.setAttribute('aria-selected', String(index === position));
-    tab.tabIndex = index === position ? 0 : -1;
-    workPanels[position].hidden = index !== position;
-  });
-  if (focus) workTabs[index].focus();
+function currentRecord() {
+  return desk.records[desk.active];
 }
 
 function unitsOf(file) {
   return file.paragraphs.flat().filter((part) => typeof part !== 'string');
 }
 
-function focusPhrase(id) {
-  document.getElementById('phrase-' + id)?.focus({ preventScroll: true });
+function normalize(value) {
+  return value.normalize('NFKC').replace(/\s+/gu, '');
 }
 
-function selectFile(index) {
-  if (index === desk.active) return;
-  desk.active = index;
-  saveDesk();
-  selectTab(0);
+function knownValue(part, value) {
+  return [part.text, ...part.options].find((option) => normalize(option) === normalize(value));
+}
+
+function valueOf(record, part) {
+  return record.edits[part.id] ?? part.text;
+}
+
+function announce(message) {
+  byId('editor-message').textContent = message;
+}
+
+function openFile(index) {
+  if (index !== desk.active) {
+    desk.active = index;
+    original = false;
+    selectedId = undefined;
+    query.value = '';
+    matchIndex = 0;
+    byId('document-scroll').scrollTop = 0;
+    saveDesk();
+  }
+  desktopSelection = index;
+  openWindow('editor');
   render();
-  byId('draft-heading').focus();
+  byId('document-title').focus({ preventScroll: true });
 }
 
-function renderQueue() {
-  byId('queue').replaceChildren(...CASES.map((file, index) => {
-    const entry = makeButton('queue-item', '', () => selectFile(index));
-    if (index === desk.active) entry.setAttribute('aria-current', 'step');
-    entry.append(make('span', 'queue-number', file.id));
-    const label = make('span', 'queue-label');
-    label.append(make('strong', '', file.short), make('small', '', file.kind));
-    entry.append(label);
-    if (desk.records[index].sealed) entry.append(make('span', 'file-state', '已签'));
-    return entry;
-  }));
+function renderFiles() {
+  const icons = CASES.map((file, index) => {
+    const item = button('desktop-file', '', (event) => {
+      if (event.detail === 0 || window.matchMedia('(pointer: coarse)').matches) {
+        openFile(index);
+        return;
+      }
+      desktopSelection = index;
+      for (const [position, icon] of [...byId('desktop-files').children].entries()) {
+        icon.classList.toggle('file-selected', position === desktopSelection);
+      }
+    });
+    item.addEventListener('dblclick', () => openFile(index));
+    item.classList.toggle('file-selected', desktopSelection === index);
+    const icon = make('span', 'desktop-doc', '校');
+    icon.setAttribute('aria-hidden', 'true');
+    item.append(icon, make('span', '', file.short + '.稿'));
+    return item;
+  });
+  byId('desktop-files').replaceChildren(...icons);
+
+  const entries = CASES.map((file, index) => {
+    const item = button('file-row', '', () => openFile(index));
+    const icon = make('span', 'file-sheet', '校');
+    icon.setAttribute('aria-hidden', 'true');
+    item.append(icon);
+    const labels = make('span', 'file-row-labels');
+    labels.append(make('strong', '', file.short + '.稿'), make('small', '', file.kind));
+    item.append(labels, make('span', 'file-row-status', desk.records[index].sealed ? '已签发' : '待校对'));
+    return item;
+  });
+  byId('file-list').replaceChildren(...entries);
+  byId('file-progress').textContent = '已签发 ' + desk.records.filter((record) => record.sealed).length + ' / ' + CASES.length + ' 份';
 }
 
-function renderDraft(file, record) {
-  byId('draft-status').textContent = record.sealed ? '已签发' : '待签发';
-  byId('draft-status').classList.toggle('is-sealed', record.sealed);
-  byId('doc-meta').textContent = 'DOC–' + file.id + '  /  ' + file.type;
-  byId('draft-heading').textContent = file.title;
+function matchRanges(text, needle) {
+  if (!needle) return [];
+  const haystack = text.toLocaleLowerCase();
+  const ranges = [];
+  let at = haystack.indexOf(needle);
+  while (at !== -1) {
+    const end = at + needle.length;
+    ranges.push({ start: at, end, marks: [] });
+    at = haystack.indexOf(needle, end);
+  }
+  matches.push(...ranges);
+  return ranges;
+}
+
+function addText(element, text, ranges, offset = 0) {
+  let cursor = 0;
+  for (const range of ranges) {
+    const left = Math.max(0, range.start - offset);
+    const right = Math.min(text.length, range.end - offset);
+    if (left >= right || right <= cursor) continue;
+    if (left > cursor) element.append(text.slice(cursor, left));
+    const mark = make('mark', '', text.slice(left, right));
+    range.marks.push(mark);
+    element.append(mark);
+    cursor = right;
+  }
+  if (cursor < text.length) element.append(text.slice(cursor));
+}
+
+function updateMatches(scroll = false) {
+  matchIndex = matches.length ? (matchIndex + matches.length) % matches.length : 0;
+  matches.forEach(({ marks }, index) => marks.forEach((mark) => mark.classList.toggle('current-match', index === matchIndex)));
+  byId('search-count').textContent = matches.length ? (matchIndex + 1) + ' / ' + matches.length : query.value.trim() ? '无结果' : '';
+  byId('previous-match').disabled = !matches.length;
+  byId('next-match').disabled = !matches.length;
+  if (scroll) matches[matchIndex]?.marks[0]?.scrollIntoView({ block: 'nearest' });
+}
+
+function renderDraft() {
+  const file = currentFile();
+  const record = currentRecord();
+  const readOnly = record.sealed || original;
+  const needle = query.value.trim().toLocaleLowerCase();
+  matches = [];
+  byId('file-name').textContent = file.short + '.稿';
+  byId('draft-status').textContent = original ? '查看原稿' : record.sealed ? '已签发' : '待校对';
+  byId('draft-status').classList.toggle('stage-sealed', record.sealed && !original);
+  byId('doc-meta').textContent = file.type + '　·　' + file.id;
+  const title = byId('document-title');
+  title.replaceChildren();
+  addText(title, file.title, matchRanges(file.title, needle));
   draft.replaceChildren(...file.paragraphs.map((paragraph) => {
     const line = make('p');
-    for (const part of paragraph) {
-      if (typeof part === 'string') {
-        line.append(part);
-        continue;
+    const texts = paragraph.map((part) => typeof part === 'string' ? part : original ? part.text : valueOf(record, part));
+    const ranges = matchRanges(texts.join(''), needle);
+    let offset = 0;
+    paragraph.forEach((part, index) => {
+      const text = texts[index];
+      if (typeof part === 'string') addText(line, text, ranges, offset);
+      else {
+        const edited = !original && Object.hasOwn(record.edits, part.id);
+        const phrase = make('span', 'phrase' + (edited ? ' edited' : ''));
+        phrase.dataset.phrase = part.id;
+        if (!readOnly) {
+          phrase.tabIndex = 0;
+          phrase.setAttribute('role', 'button');
+          phrase.setAttribute('aria-label', '校对「' + text + '」');
+          phrase.classList.toggle('selected', part.id === selectedId);
+          phrase.addEventListener('click', () => selectPhrase(part.id));
+          phrase.addEventListener('dblclick', () => openCorrection(part));
+          phrase.addEventListener('keydown', (event) => {
+            if (event.key !== 'Enter' && event.key !== ' ') return;
+            event.preventDefault();
+            openCorrection(part);
+          });
+        }
+        addText(phrase, text, ranges, offset);
+        line.append(phrase);
       }
-      const changed = Object.hasOwn(record.edits, part.id);
-      const current = changed ? record.edits[part.id] : part.text;
-      if (record.sealed) {
-        line.append(make('span', changed ? 'phrase changed sealed' : '', current));
-        continue;
-      }
-      const el = makeButton(changed ? 'phrase changed' : 'phrase', current, () => openEditor(part));
-      el.id = 'phrase-' + part.id;
-      el.setAttribute('aria-label', '修订「' + current + '」');
-      line.append(el);
-    }
+      offset += text.length;
+    });
     return line;
   }));
-  byId('doc-signoff').textContent = file.signoff;
-  byId('draft-hint').textContent = record.sealed ? '此页显示已签发的成稿' : '点击正文中的词句，查看可选改法';
-  byId('signed-copy').hidden = !record.sealed;
-  byId('jump-reference').hidden = record.sealed;
+  const signoff = byId('doc-signoff');
+  signoff.replaceChildren();
+  addText(signoff, file.signoff, matchRanges(file.signoff, needle));
+  byId('original').setAttribute('aria-pressed', String(original));
+  byId('proof').disabled = readOnly;
+  byId('undo').disabled = readOnly || !record.history.length;
+  byId('redo').disabled = readOnly || !record.future.length;
+  byId('publish').hidden = record.sealed;
+  byId('open-receipt').hidden = !record.sealed;
+  byId('show-edits').textContent = '已修改 ' + Object.keys(record.edits).length + ' 处';
+  updateMatches();
 }
 
-function renderReference(file) {
-  byId('ref-source').textContent = '来源 · ' + file.source;
+function selectPhrase(id) {
+  selectedId = id;
+  for (const element of draft.querySelectorAll('[data-phrase]')) {
+    element.classList.toggle('selected', element.dataset.phrase === id);
+  }
+}
+
+function renderReference() {
+  const file = currentFile();
+  byId('reference-title').textContent = file.short;
+  byId('ref-source').textContent = file.source;
   byId('facts').replaceChildren(...file.facts.map(([label, value]) => {
     const fact = make('div', 'fact');
     fact.append(make('h3', '', label), make('p', '', value));
@@ -128,170 +246,268 @@ function renderReference(file) {
   }));
 }
 
-function renderEdits(file, record) {
-  const changed = unitsOf(file).filter((part) => Object.hasOwn(record.edits, part.id));
-  const count = changed.length;
-  byId('edit-count').textContent = count;
-  byId('edit-summary').textContent = '已修订 ' + count + ' 处';
-  byId('undo').disabled = record.sealed || !record.history.length;
-  const log = byId('edits-panel');
-  if (!count) {
-    log.replaceChildren(make('p', 'empty', '还没有修订。修改过的词句会显示在这里。'));
-    return;
-  }
-  log.replaceChildren(...changed.map((part) => {
-    const row = make('div', 'edit-row');
-    row.append(make('del', '', part.text), make('span', 'edit-arrow', '→'), make('strong', '', record.edits[part.id]));
-    if (!record.sealed) row.append(makeButton('quiet', '修改', () => openEditor(part)));
-    return row;
-  }));
+function resetMessage() {
+  if (original) announce('正在查看原稿');
+  else if (currentRecord().sealed) announce('成稿 · 已签发');
+  else announce('双击词句，或选中文字后点「校对」');
 }
 
 function render() {
-  const file = CASES[desk.active];
-  const record = desk.records[desk.active];
-  renderQueue();
-  renderDraft(file, record);
-  renderReference(file);
-  renderEdits(file, record);
-  byId('publish').hidden = record.sealed;
-  byId('progress').textContent = '已签发 ' + desk.records.filter((entry) => entry.sealed).length + ' / ' + CASES.length + ' 份';
+  renderFiles();
+  renderDraft();
+  renderReference();
+  renderMailbox();
+  resetMessage();
 }
 
-function setEdit(record, part, value) {
+function focusPhrase(id) {
+  draft.querySelector('[data-phrase="' + id + '"]')?.focus({ preventScroll: true });
+}
+
+function openCorrection(part) {
+  if (!part || currentRecord().sealed || original) return;
+  editingPart = part;
+  selectPhrase(part.id);
+  byId('correction-original').textContent = '原文　' + part.text;
+  const input = byId('replacement');
+  input.value = valueOf(currentRecord(), part);
+  input.setCustomValidity('');
+  const suggestions = [part.text, ...part.options].map((option) => {
+    const chip = button('suggestion', option, () => {
+      input.value = option;
+      input.setCustomValidity('');
+      input.focus();
+    });
+    chip.setAttribute('aria-label', '填入「' + option + '」');
+    return chip;
+  });
+  byId('suggestions').replaceChildren(...suggestions);
+  correction.showModal();
+  input.focus();
+  input.select();
+}
+
+function proofSelected() {
+  const selection = window.getSelection();
+  let id = selectedId;
+  if (selection && !selection.isCollapsed && selection.rangeCount && draft.contains(selection.anchorNode) && draft.contains(selection.focusNode)) {
+    const range = selection.getRangeAt(0);
+    const targets = [...draft.querySelectorAll('[data-phrase]')].filter((item) => range.intersectsNode(item));
+    id = targets.length === 1 ? targets[0].dataset.phrase : undefined;
+  }
+  const part = unitsOf(currentFile()).find((item) => item.id === id);
+  if (!part) {
+    announce('先选中正文中的一个词或短句。');
+    return;
+  }
+  openCorrection(part);
+}
+
+function setValue(record, part, value) {
   if (value === part.text) delete record.edits[part.id];
   else record.edits[part.id] = value;
 }
 
-function openEditor(part) {
-  const record = desk.records[desk.active];
-  if (record.sealed) return;
-  editingId = part.id;
-  const current = record.edits[part.id] ?? part.text;
-  byId('original-phrase').textContent = '原稿 · ' + part.text;
-  byId('options').replaceChildren(...[part.text, ...part.options].map((option, index) => {
-    const chosen = option === current;
-    const button = makeButton('option' + (chosen ? ' chosen' : ''), '', () => {
-      if (!chosen) {
-        record.history.push({ id: part.id, before: current });
-        setEdit(record, part, option);
-        saveDesk();
-        render();
-      }
-      editor.close();
-    });
-    button.setAttribute('aria-pressed', String(chosen));
-    button.append(make('span', '', option), make('small', '', chosen ? '当前' : index === 0 ? '原文' : '选用'));
-    if (chosen) button.autofocus = true;
-    return button;
-  }));
-  editor.showModal();
+function submitCorrection(event) {
+  event.preventDefault();
+  const input = byId('replacement');
+  const typed = input.value.trim();
+  if (!typed) {
+    input.setCustomValidity('请输入替换文字。');
+    input.reportValidity();
+    return;
+  }
+  const record = currentRecord();
+  const before = valueOf(record, editingPart);
+  const after = knownValue(editingPart, typed) ?? typed;
+  if (before !== after) {
+    record.history.push({ id: editingPart.id, before, after });
+    record.future = [];
+    setValue(record, editingPart, after);
+    const saved = saveDesk();
+    renderDraft();
+    announce(saved ? '修改已保存。' : '修改未能保存在本机。');
+  }
+  correction.close();
+  focusPhrase(editingPart.id);
 }
 
-function undo() {
-  const record = desk.records[desk.active];
-  const prior = record.history.pop();
-  if (!prior) return;
-  const part = unitsOf(CASES[desk.active]).find(({ id }) => id === prior.id);
-  setEdit(record, part, prior.before);
+function stepEdit(reverse) {
+  const record = currentRecord();
+  const entry = (reverse ? record.history : record.future).pop();
+  if (!entry) return;
+  const part = unitsOf(currentFile()).find((item) => item.id === entry.id);
+  if (!Object.hasOwn(entry, 'after')) entry.after = valueOf(record, part);
+  setValue(record, part, reverse ? entry.before : entry.after);
+  (reverse ? record.future : record.history).push(entry);
   saveDesk();
-  render();
-  if (byId('undo').disabled) focusPhrase(part.id);
+  renderDraft();
+  announce(reverse ? '已撤销上一次修改。' : '已恢复上一次修改。');
 }
 
-function assess(file, get) {
+function openChanges() {
+  const record = currentRecord();
+  const edited = unitsOf(currentFile()).filter((part) => Object.hasOwn(record.edits, part.id));
+  const changes = byId('changes-list');
+  if (!edited.length) changes.replaceChildren(make('p', 'empty', '这份稿件还没有修改。'));
+  else changes.replaceChildren(...edited.map((part) => {
+    const row = make('div', 'change-row');
+    row.append(make('del', '', part.text), make('span', '', '→'), make('strong', '', record.edits[part.id]));
+    return row;
+  }));
+  byId('changes').showModal();
+}
+
+function assess(file, record) {
   return unitsOf(file).map((part) => {
-    const value = get(part.id);
+    const value = valueOf(record, part);
     const changed = value !== part.text;
     if (!part.correct.length && !changed) return null;
-    const verdict = part.correct.includes(value) ? 'fixed' : changed ? 'wrong' : 'missed';
+    let verdict = 'missed';
+    if (part.correct.includes(value)) verdict = 'fixed';
+    else if (changed) verdict = knownValue(part, value) ? 'wrong' : 'pending';
     return { part, value, verdict };
   }).filter(Boolean);
 }
 
-const verdicts = { fixed: '改对了', missed: '这一处漏改了', wrong: '这一改有误' };
+const verdicts = { fixed: '改对了', missed: '漏改', wrong: '这处改错了', pending: '自拟改法 · 待复核' };
 
-function openReceipt() {
-  const index = desk.active;
+function renderReceipt(index) {
   const file = CASES[index];
   const record = desk.records[index];
-  if (!record.sealed) return;
-  receiptOrigin = document.activeElement;
   const parts = unitsOf(file);
-  const get = (id) => record.edits[id] ?? parts.find((part) => part.id === id).text;
-  const [reader, quote] = file.reader(get);
+  const get = (id) => valueOf(record, parts.find((part) => part.id === id));
+  const custom = parts.find((part) => !knownValue(part, get(part.id)));
+  const [reader, quote] = custom
+    ? ['读者', '这里写着「' + get(custom.id) + '」。我该怎么办？']
+    : file.reader(get);
+  const heading = make('h2', '', file.short);
   const feedback = make('figure', 'reader-feedback');
-  feedback.append(make('figcaption', '', '读者反馈 · ' + reader), make('blockquote', '', '“' + quote + '”'));
-  const results = assess(file, get);
-  const rows = results.map(({ part, value, verdict }) => {
+  feedback.append(make('figcaption', '', reader), make('blockquote', '', quote));
+  const review = make('details', 'review');
+  const list = make('ul');
+  for (const { part, value, verdict } of assess(file, record)) {
     const row = make('li', 'verdict ' + verdict);
     row.append(make('span', 'verdict-label', verdicts[verdict]));
     row.append(make('strong', '', value === part.text ? '「' + value + '」' : '「' + part.text + '」→「' + value + '」'));
     row.append(make('p', '', part.why));
     const [label, evidence] = file.facts[part.fact];
-    row.append(make('small', '', '工作单 · ' + label + '｜' + evidence));
-    return row;
-  });
-  const review = make('details', 'review');
-  const summary = make('summary', '', '展开逐处核对');
-  const list = make('ul', 'verdicts');
-  list.append(...rows);
-  review.append(summary, list);
-  const content = byId('receipt-content');
-  content.replaceChildren(make('p', 'receipt-doc', 'DOC–' + file.id + ' / ' + file.title), feedback, review);
-  const order = [...CASES.slice(index + 1).keys()].map((n) => n + index + 1);
-  const next = [...order, ...CASES.slice(0, index).keys()].find((n) => !desk.records[n].sealed);
-  const retry = makeButton('quiet', '重新审阅本件', () => {
+    row.append(make('small', '', label + ' · ' + evidence));
+    list.append(row);
+  }
+  review.append(make('summary', '', '逐处核对'), list);
+  const footer = make('div', 'mail-footer');
+  const order = CASES.map((_, step) => (index + step + 1) % CASES.length);
+  const next = order.find((position) => !desk.records[position].sealed);
+  footer.append(button('text-button', '重新校对', () => {
     desk.records[index] = freshRecord();
+    mailIndex = undefined;
     saveDesk();
-    receipt.close();
-    selectTab(0);
-    render();
-    byId('draft-heading').focus();
-  });
-  const continuation = next === undefined
-    ? makeButton('primary', '返回终审台', () => receipt.close())
-    : makeButton('primary', '审阅下一份 ↗', () => {
-      receipt.close();
-      selectFile(next);
+    openFile(index);
+  }));
+  if (next !== undefined) footer.append(button('send', '打开下一份', () => openFile(next)));
+  return [heading, feedback, review, footer];
+}
+
+function renderMailbox() {
+  const content = byId('mail-content');
+  const sealed = CASES.map((file, index) => ({ file, index })).filter(({ index }) => desk.records[index].sealed);
+  byId('mail-label').textContent = sealed.length ? '收件箱 · ' + sealed.length : '收件箱';
+  if (!sealed.length) {
+    content.replaceChildren(make('h2', '', '暂时没有回执'), make('p', 'empty', '稿件签发后，读者的回复会送到这里。'));
+    return;
+  }
+  const active = sealed.some(({ index }) => index === mailIndex) ? mailIndex : sealed.at(-1).index;
+  const tabs = make('div', 'mail-tabs');
+  for (const { file, index } of sealed) {
+    const tab = button('mail-tab', file.short, () => {
+      mailIndex = index;
+      renderMailbox();
+      content.querySelector('.mail-tab[aria-current]')?.focus();
     });
-  byId('receipt-actions').replaceChildren(retry, continuation);
-  receipt.showModal();
+    if (index === active) tab.setAttribute('aria-current', 'true');
+    tabs.append(tab);
+  }
+  content.replaceChildren(tabs, ...renderReceipt(active));
+}
+
+function showReceipt() {
+  mailIndex = desk.active;
+  renderMailbox();
+  openWindow('mail');
 }
 
 function signOff() {
-  desk.records[desk.active].sealed = true;
+  currentRecord().sealed = true;
+  original = false;
   saveDesk();
   render();
-  openReceipt();
+  showReceipt();
 }
 
-workTabs.forEach((tab, index) => {
-  tab.addEventListener('click', () => selectTab(index));
-  tab.addEventListener('keydown', (event) => {
-    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
-    event.preventDefault();
-    selectTab(event.key === 'Home' ? 0 : event.key === 'End' ? 1 : 1 - index, true);
-  });
-});
+function toggleFind(show) {
+  byId('find-bar').hidden = !show;
+  byId('find').setAttribute('aria-expanded', String(show));
+  if (show) {
+    query.focus();
+    query.select();
+  } else {
+    query.value = '';
+    matchIndex = 0;
+    renderDraft();
+    byId('find').focus();
+  }
+}
 
-document.querySelectorAll('dialog').forEach((dialog) => {
-  dialog.querySelectorAll('[data-close]').forEach((button) => button.addEventListener('click', () => dialog.close()));
+byId('correction-form').addEventListener('submit', submitCorrection);
+byId('replacement').addEventListener('input', (event) => event.target.setCustomValidity(''));
+document.querySelectorAll('dialog [data-close]').forEach((control) => {
+  control.addEventListener('click', () => control.closest('dialog').close());
 });
-
-editor.addEventListener('close', () => {
-  if (document.activeElement === document.body) focusPhrase(editingId);
+byId('proof').addEventListener('pointerdown', (event) => event.preventDefault());
+byId('proof').addEventListener('click', proofSelected);
+byId('find').setAttribute('aria-expanded', 'false');
+byId('find').addEventListener('click', () => toggleFind(byId('find-bar').hidden));
+byId('close-find').addEventListener('click', () => toggleFind(false));
+query.addEventListener('input', () => { matchIndex = 0; renderDraft(); updateMatches(true); });
+query.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') toggleFind(false);
+  if (event.key === 'Enter') { matchIndex += event.shiftKey ? -1 : 1; updateMatches(true); }
 });
-receipt.addEventListener('close', () => {
-  if (document.activeElement !== document.body) return;
-  if (receiptOrigin instanceof HTMLElement && receiptOrigin !== document.body && !receiptOrigin.hidden) receiptOrigin.focus();
-  else if (!byId('signed-copy').hidden) byId('signed-copy').focus();
+byId('previous-match').addEventListener('click', () => { matchIndex--; updateMatches(true); });
+byId('next-match').addEventListener('click', () => { matchIndex++; updateMatches(true); });
+byId('undo').addEventListener('click', () => stepEdit(true));
+byId('redo').addEventListener('click', () => stepEdit(false));
+byId('original').addEventListener('click', () => {
+  original = !original;
+  renderDraft();
+  resetMessage();
 });
-
-byId('jump-reference').addEventListener('click', () => selectTab(0, true));
-byId('jump-draft').addEventListener('click', () => byId('draft-heading').focus());
-byId('guide').addEventListener('click', () => byId('guide-dialog').showModal());
-byId('undo').addEventListener('click', undo);
+byId('help').addEventListener('click', () => byId('guide-dialog').showModal());
+byId('show-edits').addEventListener('click', openChanges);
 byId('publish').addEventListener('click', signOff);
-byId('signed-copy').addEventListener('click', openReceipt);
+byId('open-receipt').addEventListener('click', showReceipt);
+byId('zoom').addEventListener('change', (event) => {
+  byId('document-scroll').style.setProperty('--zoom', parseInt(event.target.value, 10) / 100);
+});
+document.addEventListener('keydown', (event) => {
+  if ((!event.metaKey && !event.ctrlKey) || event.altKey || document.querySelector('dialog[open]')) return;
+  const key = event.key.toLowerCase();
+  if (key === 'o') {
+    event.preventDefault();
+    openWindow('files');
+  }
+  if (frontWindow?.dataset.window !== 'editor') return;
+  if (key === 'f') {
+    event.preventDefault();
+    toggleFind(true);
+  }
+  if (key === 'z' && !(event.target instanceof HTMLInputElement)) {
+    const control = byId(event.shiftKey ? 'redo' : 'undo');
+    if (control.disabled) return;
+    event.preventDefault();
+    control.click();
+  }
+});
+saveDesk();
 render();

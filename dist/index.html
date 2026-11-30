@@ -3,97 +3,166 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f1eee6">
-  <meta name="description" content="坐上终审台，核对手边的材料，看看你签发的文字会让读者怎么做。">
-  <title>我们的工作是语言 · 终审台</title>
+  <meta name="theme-color" content="#142437">
+  <meta name="description" content="在编辑部的电脑上打开档案、核对工作单，然后签发。">
+  <title>我们的工作是语言</title>
   <link rel="stylesheet" href="./style.css">
   <script src="./cases.js" defer></script>
+  <script src="./desktop.js" defer></script>
   <script src="./game.js" defer></script>
 </head>
 <body>
-  <header class="masthead">
-    <div class="frame masthead-inner">
-      <div class="wordmark"><span class="brand-mark" aria-hidden="true">校</span><span>终审编辑部</span></div>
-      <button class="quiet guide-btn" id="guide" type="button"><span aria-hidden="true">?</span> 审阅指南</button>
+  <header class="menu-bar">
+    <div class="menu-left">
+      <button type="button" class="system-mark" data-app="files" aria-label="打开档案"><span aria-hidden="true">屿</span></button>
+      <strong id="active-app">校对</strong>
+      <div class="os-actions">
+        <button type="button" data-app="files">档案</button>
+        <button type="button" data-app="reference">工作单</button>
+        <button type="button" data-app="mail">收件箱</button>
+        <button type="button" id="help">帮助</button>
+      </div>
+    </div>
+    <div class="menu-right">
+      <span class="system-status"><i aria-hidden="true"></i>本机</span>
+      <time id="clock"></time>
     </div>
   </header>
 
-  <main class="frame">
-    <section class="intro" aria-labelledby="game-title">
-      <div>
-        <h1 id="game-title">我们的工作<span>是语言</span></h1>
-        <p>核对工作单，修订草稿。签发之后，会有人照着你写的做。</p>
-      </div>
-      <div class="proof-mark" aria-hidden="true">
-        <div class="proof-paper">
-          <span class="proof-lines"></span><span class="proof-circle"></span><span class="proof-check">✓</span>
+  <main class="desktop" aria-label="我们的工作是语言 · 编辑部电脑">
+    <div class="desktop-title">
+      <p>编辑部 · 工作台</p>
+      <h1>我们的工作是语言</h1>
+    </div>
+    <section class="desktop-files" id="desktop-files" aria-label="桌面档案"></section>
+
+    <section class="window editor-window" id="editor-window" data-window="editor" data-name="校对" aria-labelledby="editor-window-label">
+      <header class="window-titlebar" data-drag>
+        <div class="window-controls">
+          <button type="button" data-window-action="close" aria-label="关闭校对" title="关闭"></button>
+          <button type="button" data-window-action="minimize" aria-label="最小化校对" title="最小化"></button>
+          <button type="button" data-window-action="maximize" aria-label="放大或还原校对" title="放大或还原"></button>
         </div>
+        <div class="window-caption"><span class="caption-icon icon-doc" aria-hidden="true"></span><span id="editor-window-label">校对</span></div>
+        <span class="window-save" id="window-save">已保存到本机</span>
+      </header>
+      <div class="editor-strip">
+        <div class="editor-tab"><span class="icon-doc" aria-hidden="true"></span><span id="file-name"></span></div>
+        <span class="doc-stage" id="draft-status"></span>
+      </div>
+      <div class="toolbar" role="group" aria-label="校对工具">
+        <button type="button" class="tool icon-tool" id="undo" aria-label="撤销" title="撤销"><span aria-hidden="true">↶</span></button>
+        <button type="button" class="tool icon-tool" id="redo" aria-label="重做" title="重做"><span aria-hidden="true">↷</span></button>
+        <span class="toolbar-line" aria-hidden="true"></span>
+        <button type="button" class="tool" id="find"><span class="icon-search" aria-hidden="true"></span>查找</button>
+        <button type="button" class="tool" id="proof"><span class="icon-pencil" aria-hidden="true">✓</span>校对</button>
+        <button type="button" class="tool" id="original" aria-pressed="false"><span class="tiny-compare" aria-hidden="true">◫</span>原稿</button>
+        <span class="toolbar-spacer"></span>
+        <button type="button" class="tool tool-reference" data-app="reference"><span class="icon-notes" aria-hidden="true"></span>工作单</button>
+        <button type="button" class="send" id="publish">签发 <span aria-hidden="true">↗</span></button>
+        <button type="button" class="send" id="open-receipt" hidden>查看回执 <span aria-hidden="true">↗</span></button>
+      </div>
+      <div class="find-bar" id="find-bar" hidden>
+        <label class="visually-hidden" for="query">在当前稿件中查找</label>
+        <input id="query" type="search" autocomplete="off" placeholder="在当前稿件中查找">
+        <span id="search-count" aria-live="polite"></span>
+        <button type="button" id="previous-match" aria-label="上一个结果">↑</button>
+        <button type="button" id="next-match" aria-label="下一个结果">↓</button>
+        <button type="button" id="close-find" aria-label="关闭查找">×</button>
+      </div>
+      <div class="document-scroll" id="document-scroll">
+        <div class="ruler" aria-hidden="true"><span>0</span><span>2</span><span>4</span><span>6</span><span>8</span><span>10</span><span>12</span><span>14</span><span>16</span></div>
+        <article class="paper" aria-labelledby="document-title">
+          <div class="doc-meta" id="doc-meta"></div>
+          <h2 id="document-title" tabindex="-1"></h2>
+          <div class="draft-text" id="doc-content"></div>
+          <p class="doc-signoff" id="doc-signoff"></p>
+        </article>
+      </div>
+      <footer class="editor-status">
+        <span class="status-online" aria-hidden="true"></span>
+        <span id="editor-message" class="editor-message" aria-live="polite"></span>
+        <span class="status-spacer"></span>
+        <button type="button" class="status-edits" id="show-edits">已修改 0 处</button>
+        <label class="zoom"><span class="visually-hidden">稿件缩放</span><select id="zoom"><option>85%</option><option selected>100%</option><option>115%</option><option>130%</option></select></label>
+      </footer>
+    </section>
+
+    <section class="window files-window" id="files-window" data-window="files" data-name="档案" aria-labelledby="files-label" hidden>
+      <header class="window-titlebar" data-drag>
+        <div class="window-controls">
+          <button type="button" data-window-action="close" aria-label="关闭档案" title="关闭"></button>
+          <button type="button" data-window-action="minimize" aria-label="最小化档案" title="最小化"></button>
+          <button type="button" data-window-action="maximize" aria-label="放大或还原档案" title="放大或还原"></button>
+        </div>
+        <div class="window-caption" id="files-label">档案</div>
+      </header>
+      <div class="folder-content">
+        <div class="folder-header"><h2>文稿</h2><p id="file-progress"></p></div>
+        <div class="file-list" id="file-list"></div>
       </div>
     </section>
 
-    <nav class="queue" id="queue" aria-label="审阅队列"></nav>
+    <section class="window reference-window" id="reference-window" data-window="reference" data-name="工作单" aria-labelledby="reference-label" hidden>
+      <header class="window-titlebar" data-drag>
+        <div class="window-controls">
+          <button type="button" data-window-action="close" aria-label="关闭工作单" title="关闭"></button>
+          <button type="button" data-window-action="minimize" aria-label="最小化工作单" title="最小化"></button>
+          <button type="button" data-window-action="maximize" aria-label="放大或还原工作单" title="放大或还原"></button>
+        </div>
+        <div class="window-caption" id="reference-label">工作单</div>
+      </header>
+      <div class="aux-content">
+        <h2 id="reference-title"></h2>
+        <p class="source" id="ref-source"></p>
+        <div id="facts"></div>
+      </div>
+    </section>
 
-    <div class="desk">
-      <section class="draft panel" aria-labelledby="draft-heading">
-        <div class="panel-bar">
-          <div class="bar-label"><span class="icon icon-paper" aria-hidden="true"></span>待审稿件</div>
-          <span class="status-badge" id="draft-status">待签发</span>
+    <section class="window mail-window" id="mail-window" data-window="mail" data-name="收件箱" aria-labelledby="mail-label" hidden>
+      <header class="window-titlebar" data-drag>
+        <div class="window-controls">
+          <button type="button" data-window-action="close" aria-label="关闭收件箱" title="关闭"></button>
+          <button type="button" data-window-action="minimize" aria-label="最小化收件箱" title="最小化"></button>
+          <button type="button" data-window-action="maximize" aria-label="放大或还原收件箱" title="放大或还原"></button>
         </div>
-        <div class="draft-body">
-          <div class="doc-meta" id="doc-meta"></div>
-          <h2 id="draft-heading" tabindex="-1"></h2>
-          <div class="doc-content" id="doc-content"></div>
-          <div class="doc-signoff" id="doc-signoff"></div>
-        </div>
-        <div class="draft-footer">
-          <p><span class="hint-pencil" aria-hidden="true">✎</span><span id="draft-hint">点击正文中的词句，查看可选改法</span></p>
-          <button class="quiet jump-link" id="jump-reference" type="button">对照工作单 <span aria-hidden="true">↓</span></button>
-          <button class="quiet" id="signed-copy" type="button" hidden>查看签发回执 <span aria-hidden="true">↗</span></button>
-        </div>
-      </section>
-
-      <aside class="work panel" aria-label="审阅资料">
-        <div class="work-tabs" role="tablist" aria-label="审阅资料">
-          <button type="button" id="reference-tab" role="tab" aria-selected="true" aria-controls="reference-panel"><span class="icon icon-clipboard" aria-hidden="true"></span>工作单</button>
-          <button type="button" id="edits-tab" role="tab" aria-selected="false" aria-controls="edits-panel" tabindex="-1">修订记录 <span id="edit-count">0</span></button>
-        </div>
-        <div class="side-content" id="reference-panel" role="tabpanel" aria-labelledby="reference-tab" tabindex="0">
-          <div class="source-bar">
-            <div class="source" id="ref-source"></div>
-            <button class="quiet jump-link" id="jump-draft" type="button">回到稿件 <span aria-hidden="true">↑</span></button>
-          </div>
-          <div class="facts" id="facts"></div>
-        </div>
-        <div class="side-content edits-content" id="edits-panel" role="tabpanel" aria-labelledby="edits-tab" tabindex="0" hidden></div>
-        <div class="work-footer">
-          <div class="work-count"><span id="edit-summary" aria-live="polite">已修订 0 处</span><button type="button" class="quiet undo-btn" id="undo" disabled>撤销上一步</button></div>
-          <button class="primary" type="button" id="publish">签发稿件 <span aria-hidden="true">↗</span></button>
-        </div>
-      </aside>
-    </div>
-    <footer class="footnote"><span>文本终审台</span><span id="progress">已签发 0 / 3 份</span></footer>
+        <div class="window-caption" id="mail-label">收件箱</div>
+      </header>
+      <div class="aux-content" id="mail-content"></div>
+    </section>
   </main>
 
-  <dialog id="editor" aria-labelledby="editor-title">
-    <div class="dialog-head"><h2 id="editor-title">修订词句</h2><button class="close-btn" type="button" data-close aria-label="关闭">×</button></div>
-    <p id="original-phrase"></p>
-    <div id="options" class="options"></div>
+  <nav class="dock" aria-label="应用栏">
+    <button type="button" data-app="files"><span class="app-icon app-files" aria-hidden="true"><i></i></span><span>档案</span></button>
+    <button type="button" data-app="editor"><span class="app-icon app-editor" aria-hidden="true">校</span><span>校对</span></button>
+    <button type="button" data-app="reference"><span class="app-icon app-notes" aria-hidden="true"><i></i></span><span>工作单</span></button>
+    <button type="button" data-app="mail"><span class="app-icon app-mail" aria-hidden="true"><i></i></span><span>收件箱</span></button>
+  </nav>
+
+  <dialog id="correction" aria-labelledby="correction-title">
+    <form id="correction-form">
+      <div class="dialog-head"><h2 id="correction-title">修改词句</h2><button type="button" data-close aria-label="关闭">×</button></div>
+      <p id="correction-original" class="dialog-context"></p>
+      <label for="replacement">替换为</label>
+      <input id="replacement" type="text" maxlength="160" required autocomplete="off" spellcheck="false">
+      <div class="suggestions" id="suggestions" aria-label="可选改法"></div>
+      <div class="dialog-actions"><button type="button" data-close>取消</button><button type="submit" class="send">替换</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="changes" aria-labelledby="changes-title">
+    <div class="dialog-head"><h2 id="changes-title">修订记录</h2><button type="button" data-close aria-label="关闭">×</button></div>
+    <div id="changes-list"></div>
   </dialog>
 
   <dialog id="guide-dialog" aria-labelledby="guide-title">
-    <div class="dialog-head"><h2 id="guide-title">审阅指南</h2><button class="close-btn" type="button" data-close aria-label="关闭">×</button></div>
-    <ol class="guide-list">
-      <li><strong>核对材料。</strong>工作单记录的是实际安排，可以随时回看。</li>
-      <li><strong>圈改词句。</strong>点击正文里的词句选择改法。你可以保留原文，也可以撤销上一步。</li>
-      <li><strong>签发稿件。</strong>当你认为稿件能发出去，就签发并看读者的反应。</li>
-    </ol>
-    <button class="primary" type="button" data-close>开始审阅 <span aria-hidden="true">↗</span></button>
-  </dialog>
-
-  <dialog id="receipt" class="receipt" aria-labelledby="receipt-heading">
-    <div class="dialog-head"><h2 id="receipt-heading">签发回执</h2><button class="close-btn" type="button" data-close aria-label="关闭">×</button></div>
-    <div id="receipt-content"></div>
-    <div class="receipt-actions" id="receipt-actions"></div>
+    <div class="dialog-head"><h2 id="guide-title">怎么校对</h2><button type="button" data-close aria-label="关闭">×</button></div>
+    <ul class="guide-list">
+      <li>双击桌面文稿，触屏点一下。也可以从「档案」打开。</li>
+      <li>打开「工作单」核对信息。双击要改的词句，或选中后点「校对」。</li>
+      <li>确认后点「签发」。到「收件箱」查看回执。</li>
+    </ul>
+    <div class="dialog-actions"><button type="button" class="send" data-close>关闭</button></div>
   </dialog>
 </body>
 </html>
