@@ -229,3 +229,58 @@
 }
 
 .attachment-controls { display: flex; flex: 0 0 auto; gap: 3px; }
+
+
+/* Use Apple's system text stack on macOS, including PingFang for Chinese. */
+:root {
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Noto Sans CJK SC", system-ui, sans-serif;
+  --serif: "Songti SC", "Noto Serif CJK SC", serif;
+  --mono: "SF Mono", Menlo, ui-monospace, monospace;
+}
+.lock-clock time { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", var(--sans); }
+.menu-bar { background: #263f55f2; backdrop-filter: blur(16px); }
+.window { border-radius: 11px; }
+.window-titlebar { background: linear-gradient(#f5f5f8, #ededf2); }
+.window-controls button { border-color: #34343d21; }
+.window-controls button:hover::after {
+  display: block;
+  position: absolute;
+  inset: 0;
+  color: #302420;
+  font: 700 9px/10px var(--sans);
+  text-align: center;
+}
+.window-controls button:nth-child(1):hover::after { content: "×"; }
+.window-controls button:nth-child(2):hover::after { content: "−"; }
+.window-controls button:nth-child(3):hover::after { content: "+"; }
+.desktop-files#desktop-files { position: absolute; inset: 0; display: block; width: auto; pointer-events: none; }
+.desktop-files .desktop-file { position: absolute; right: clamp(14px, 3.7vw, 55px); width: 94px; max-width: none; pointer-events: auto; touch-action: none; }
+#desktop-note { top: 20px; }
+#desktop-downloads { top: 108px; }
+.desktop-folder { position: relative; display: block; width: 41px; height: 34px; margin: 8px 0 4px; border-radius: 5px; background: linear-gradient(#8ce1fa, #47a9e0); box-shadow: inset 0 1px #ddf8ff, 0 5px 9px #173f685e; }
+.desktop-folder::before { content: ""; position: absolute; left: 2px; top: -5px; width: 16px; height: 7px; border-radius: 3px 4px 0 0; background: #6ac7f0; }
+.desktop-file.dragging-icon { z-index: 1; cursor: grabbing; background: #173b5d93; }
+.dock button { touch-action: none; }
+.dock button.dragging-icon { z-index: 4; cursor: grabbing; }
+.dock button.dragging-icon .dock-label { display: none; }
+.phrase[role="button"] {
+  cursor: pointer;
+  text-decoration: underline dotted #7a8694 1px;
+  text-underline-offset: 4px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.phrase[role="button"]:hover { background: #deebf9; }
+.phrase[role="button"].selected { background: transparent; }
+.phrase.marked, .phrase[role="button"].marked { background: #f9e2e5; color: #73333a; text-decoration: underline solid #b34e59 2px; text-underline-offset: 4px; }
+.phrase[role="button"]:focus-visible { outline-offset: 2px; }
+.receipt-result { margin: 13px 0 10px; padding: 10px 13px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; border-radius: 6px; background: #e9f4ed; color: #285640; }
+.receipt-result.returned { background: #f9e8ea; color: #7f3540; }
+@media (max-width: 760px) {
+  .desktop-files .desktop-file { width: 67px; max-width: none; }
+  #desktop-note { top: 7px; right: 8px; }
+  #desktop-downloads { top: 7px; right: 78px; }
+  .desktop-folder { width: 28px; height: 23px; margin-top: 6px; margin-bottom: 3px; }
+}
+
+.doc-stage.stage-returned { color: #873b44; border-color: #e9cbd0; background: #f9e8eb; }

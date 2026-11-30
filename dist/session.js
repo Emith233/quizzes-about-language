@@ -32,6 +32,7 @@ function setLockClock() {
 function showComputer(allowed, focus = false) {
   shell.hidden = !allowed;
   lockScreen.hidden = allowed;
+  if (allowed) layoutDesktopIcons();
   loginScreen.reset();
   lockNote.open = false;
   byId('computer-error').textContent = '';
@@ -96,13 +97,6 @@ byId('lock-computer').addEventListener('click', () => {
   authenticateMail(false);
   showComputer(false, true);
 });
-
-const deskNote = byId('desktop-note');
-deskNote.addEventListener('click', (event) => {
-  selectDesktopItem(null);
-  if (event.detail === 0 || window.matchMedia('(pointer: coarse)').matches) openWindow('notes');
-});
-deskNote.addEventListener('dblclick', () => openWindow('notes'));
 
 function renderSystemMenu(menu) {
   if (menu.contains(byId('file-menu'))) {
