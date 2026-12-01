@@ -65,8 +65,7 @@ function setGameAvatar(target, path) {
   const tasks = [
     ...imagePaths.map(decodeGameImage),
     ...[...avatarPaths].map((path) => getGameAvatar(path).ready),
-    ready.then(() => document.fonts.load('16px "Office Fangsong Web"', '图书馆')),
-    ready.then(() => document.fonts.load('700 22px "Office Song Title Web"', '图书馆')),
+    ready.then(loadLocalDocumentFonts),
   ];
 
   let settled = 0;
@@ -84,7 +83,7 @@ function setGameAvatar(target, path) {
     document.body.classList.remove('startup-active');
     const lock = document.getElementById('lock-screen');
     if (!lock.hidden && window.matchMedia('(min-width: 761px) and (pointer: fine)').matches) {
-      document.getElementById('computer-password').focus({ preventScroll: true });
+      document.getElementById('computer-code').focus({ preventScroll: true });
     }
   });
 })();

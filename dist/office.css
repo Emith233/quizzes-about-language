@@ -34,7 +34,8 @@
 #computer-login { width: min(100%, 238px); }
 .login-entry { display: flex; align-items: center; position: relative; min-height: 38px; background: #173b5d91; border: 1px solid #d2e9ff7c; border-radius: 9px; backdrop-filter: blur(14px); }
 .login-entry input { min-width: 0; width: 100%; min-height: 36px; background: transparent; color: #fff; border: 0; border-radius: 7px; padding: 5px 11px; }
-.login-entry input:focus { outline-color: #d6eaff; outline-offset: 1px; }
+.login-entry input:focus { outline: none; }
+.login-entry:focus-within { border-color: #d6eaff; }
 .login-entry input::placeholder { color: #edf6ffe3; }
 .login-entry button { width: 26px; height: 26px; flex: 0 0 auto; border: 1px solid #d0e7ff70; padding: 0; margin-right: 6px; background: #d8e9ff24; color: #fff; border-radius: 50%; line-height: 1; }
 .login-entry button:hover { background: #e6f3ff4e; }
@@ -114,6 +115,8 @@
 .editor-window { top: clamp(46px, 8vh, 82px); height: min(760px, calc(100% - 155px)); }
 .editor-document { display: flex; flex: 1; min-height: 0; flex-direction: column; }
 .editor-empty { display: grid; justify-items: center; align-content: center; gap: 12px; min-height: 190px; flex: 1; color: var(--ui-muted); }
+.editor-fonts { padding: 20px; text-align: center; }
+.editor-fonts input { max-width: 100%; }
 .editor-empty h2 { font-size: 16px; font-weight: 620; }
 .downloads-empty { padding: 18px 12px; color: var(--ui-muted); }
 .notes-window { left: min(62vw, calc(100% - 339px)); top: 110px; width: 314px; min-height: 220px; max-height: calc(100% - 170px); background: #fff3c6; }
@@ -139,6 +142,7 @@
 .mail-login form { margin-top: 11px; display: grid; gap: 5px; width: min(100%, 250px); }
 .mail-login label { font-size: 12px; color: #505865; }
 .mail-login input { width: 100%; border: 1px solid #adb7c8; border-radius: 5px; background: #fff; padding: 6px 7px; }
+.mail-login input:focus { outline: none; border-color: #4773a9; }
 .mail-login .send, .compose-tools .send { background: var(--ui-blue); border-color: var(--ui-blue); }
 .mail-main { display: flex; flex-direction: column; flex: 1; min-height: 0; }
 .mail-tools { display: flex; align-items: center; gap: 5px; min-height: 42px; padding: 3px 10px; border-bottom: 1px solid var(--ui-line); background: var(--ui-chrome); }

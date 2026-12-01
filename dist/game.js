@@ -232,9 +232,11 @@ function renderDraft() {
   const file = currentFile();
   const record = currentRecord();
   const available = desk.downloaded.includes(desk.active);
-  byId('editor-document').hidden = !available;
+  const fontsReady = document.documentElement.classList.contains('document-fonts-ready');
+  byId('editor-document').hidden = !available || !fontsReady;
   byId('editor-empty').hidden = available;
-  if (!available) return;
+  byId('editor-fonts').hidden = !available || fontsReady;
+  if (!available || !fontsReady) return;
   const readOnly = record.sealed;
   const needle = query.value.trim().toLocaleLowerCase();
   matches = [];

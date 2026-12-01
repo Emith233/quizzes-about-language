@@ -40,7 +40,7 @@ function showComputer(allowed, focus = false) {
   if (!focus) return;
   if (allowed) byId('desktop-note').focus({ preventScroll: true });
   else if (window.matchMedia('(min-width: 761px) and (pointer: fine)').matches) {
-    byId('computer-password').focus({ preventScroll: true });
+    byId('computer-code').focus({ preventScroll: true });
   }
 }
 
@@ -64,7 +64,6 @@ function authenticateMail(allowed) {
   writeSession(sessionKeys.mail, allowed);
   setMailAccess(allowed);
   if (allowed) byId('mail-sidebar').querySelector('[aria-current]')?.focus({ preventScroll: true });
-  else if (!byId('mail-window').hidden) byId('mail-address').focus({ preventScroll: true });
 }
 
 byId('lock-name').textContent = MAIL_CONTENT.profile.name;
@@ -75,19 +74,19 @@ byId('lock-note-lines').append(...MAIL_CONTENT.computer.noteLines.map((line) => 
 byId('mail-note-lines').append(...MAIL_CONTENT.mailbox.noteLines.map((line) => make('p', '', line)));
 
 loginScreen.addEventListener('submit', (event) => checkPassword(
-  event, 'computer-password', 'computer-error', MAIL_CONTENT.computer, () => {
+  event, 'computer-code', 'computer-error', MAIL_CONTENT.computer, () => {
     writeSession(sessionKeys.computer, true);
     showComputer(true, true);
   },
 ));
 lockHint.addEventListener('click', () => { lockNote.open = !lockNote.open; });
 lockNote.addEventListener('toggle', () => lockHint.setAttribute('aria-expanded', String(lockNote.open)));
-byId('computer-password').addEventListener('input', () => { byId('computer-error').textContent = ''; });
+byId('computer-code').addEventListener('input', () => { byId('computer-error').textContent = ''; });
 
 mailLogin.addEventListener('submit', (event) => {
   event.preventDefault();
-  const address = byId('mail-address');
-  const password = byId('mail-password');
+  const address = byId('game-mailbox');
+  const password = byId('mail-code');
   const accountMatches = address.value.normalize('NFKC').trim().toLowerCase() === MAIL_CONTENT.profile.address;
   const passwordMatches = password.value.normalize('NFKC').trim() === MAIL_CONTENT.mailbox.password;
   if (accountMatches && passwordMatches) {
@@ -99,7 +98,7 @@ mailLogin.addEventListener('submit', (event) => {
   field.focus();
   field.select();
 });
-for (const field of [byId('mail-address'), byId('mail-password')]) {
+for (const field of [byId('game-mailbox'), byId('mail-code')]) {
   field.addEventListener('input', () => { byId('mail-login-error').textContent = ''; });
 }
 byId('mail-logout').addEventListener('click', () => authenticateMail(false));
