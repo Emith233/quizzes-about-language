@@ -170,6 +170,5 @@ document.addEventListener('keydown', (event) => {
 const computerAccess = readSession(sessionKeys.computer);
 showComputer(computerAccess, !computerAccess);
 setMailAccess(computerAccess && readSession(sessionKeys.mail));
-if (computerAccess && mailboxOpen) openWindow('mail');
 setLockClock();
 setInterval(setLockClock, 15000);
