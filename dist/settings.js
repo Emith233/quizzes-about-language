@@ -55,13 +55,19 @@
       && isPositiveInteger(attachment.attempt) && validMarks(attachment.marks, index);
   }
 
+  function validNewMailAttachment(attachment) {
+    return isObject(attachment) && (
+      (attachment.type === JIHE_VOLUNTEER.key && validVolunteerForm(attachment.values))
+      || (attachment.type === 'download' && stringFields(attachment, ['key', 'name']) && ['doc', 'txt'].includes(attachment.fileType))
+    );
+  }
+
   function validMessage(message) {
     return isObject(message) && stringFields(message, ['sourceId', 'to', 'subject', 'body'])
       && isStamp(message.stamp) && either(message.index, isCase)
       && either(message.newMail, isBoolean)
       && (message.attachment === null || validAttachment(message.attachment, message.index)
-        || (message.newMail === true && message.attachment?.type === JIHE_VOLUNTEER.key
-          && validVolunteerForm(message.attachment.values)));
+        || (message.newMail === true && validNewMailAttachment(message.attachment)));
   }
 
   function validSent(message) {
@@ -92,6 +98,7 @@
     const fraction = (position) => Number.isFinite(position) && position >= 0 && position <= 1;
     const point = (item) => isObject(item) && fraction(item.x) && fraction(item.y);
     return isObject(value) && either(value.positions, (items) => mapOf(items, point))
+      && either(value.favorites, (keys) => arrayOf(keys, isString))
       && either(value.shortcuts, (items) => mapOf(items, point)) && either(value.dock, (dock) => arrayOf(dock, isString));
   }
 

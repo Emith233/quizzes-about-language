@@ -175,12 +175,13 @@
       <div class="downloads-layout">
         <div class="downloads-sidebar">
           <span>个人收藏</span>
-          <div class="downloads-selected" aria-current="page"><i aria-hidden="true">↓</i> 下载</div>
+          <button type="button" class="downloads-selected" id="download-all" aria-current="page"><i aria-hidden="true">↓</i> 下载</button>
+          <button type="button" class="downloads-selected" id="download-favorites"><i aria-hidden="true">☆</i> 已收藏</button>
         </div>
         <div class="folder-content">
           <div class="download-columns" aria-hidden="true"><span>名称</span><span>种类</span><span>状态</span></div>
           <div class="file-list" id="file-list"></div>
-          <footer class="download-status"><span>周宁 › 下载</span><span id="file-progress"></span></footer>
+          <footer class="download-status"><span id="download-path">周宁 › 下载</span><span id="file-progress"></span></footer>
         </div>
       </div>
     </section>
@@ -340,6 +341,15 @@
     <div class="dialog-actions">
       <button type="button" data-close autofocus>取消</button>
       <button type="button" id="delete-draft-confirm" class="send">删除草稿</button>
+    </div>
+  </dialog>
+  <dialog id="attachment-picker" aria-labelledby="attachment-picker-title">
+    <div class="dialog-head"><h2 id="attachment-picker-title">选择附件</h2></div>
+    <p>下载</p>
+    <div id="attachment-picker-files" class="attachment-picker-files"></div>
+    <div class="dialog-actions">
+      <button type="button" data-close>取消</button>
+      <button type="button" class="send" id="attachment-picker-add" disabled>添加附件</button>
     </div>
   </dialog>
   <dialog id="fullscreen-onboarding" aria-labelledby="fullscreen-onboarding-title">

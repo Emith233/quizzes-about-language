@@ -179,8 +179,8 @@ function renderMessage(message) {
   }
   if (['sent', 'draft'].includes(message.kind) && message.attachment) {
     const attachment = message.attachment;
-    attachments.append(attachment.type === JIHE_VOLUNTEER.key
-      ? volunteerMailAttachment(attachment)
+    attachments.append(message.newMail
+      ? selectedMailAttachment(attachment)
       : mailAttachment(attachment.name, '校对记录', () => showReport(message.index, attachment)));
   }
   if (message.kind === 'draft') {
@@ -272,32 +272,65 @@ function updateAttachment(draft) {
   return saved;
 }
 
-function volunteerMailAttachment(attachment) {
-  return mailAttachment(JIHE_VOLUNTEER.file, '报名表', () => openVolunteerForm(attachment.values, true), 'form');
+function selectedMailAttachment(attachment) {
+  if (attachment.type === JIHE_VOLUNTEER.key) {
+    return mailAttachment(JIHE_VOLUNTEER.file, '报名表', () => openVolunteerForm(attachment.values, true), 'form');
+  }
+  return mailAttachment(attachment.name, '附件', () => {
+    const file = describeDownloadedFile(attachment.key);
+    if (file) file.open();
+    else showTextFile(attachment.name, '此文件已不在下载中。');
+  }, attachment.fileType);
+}
+
+function openAttachmentPicker(draft) {
+  const dialog = byId('attachment-picker');
+  const list = byId('attachment-picker-files');
+  const add = byId('attachment-picker-add');
+  let selection;
+  add.disabled = true;
+  const rows = downloadedFiles().map((file) => {
+    const row = mailAttachment(file.name, file.type === 'form' ? '报名表' : '下载文件', () => {
+      selection = file;
+      for (const option of list.children) option.setAttribute('aria-pressed', String(option === row));
+      add.disabled = false;
+    }, file.type);
+    row.setAttribute('aria-pressed', 'false');
+    row.dataset.attachmentKey = file.key;
+    return row;
+  });
+  list.replaceChildren(...(rows.length ? rows : [make('p', '', '下载中没有文件。')]));
+  add.onclick = () => {
+    if (!selection || desk.drafts[composeSource] !== draft) return;
+    draft.attachment = selection.key === JIHE_VOLUNTEER.key
+      ? { type: JIHE_VOLUNTEER.key, values: { ...desk.volunteerForm } }
+      : { type: 'download', key: selection.key, name: selection.name, fileType: selection.type };
+    draft.stamp = Date.now();
+    byId('compose-status').textContent = saveDesk() ? '已添加附件。' : '附件未能保存在本机。';
+    dialog.close();
+    renderComposerAttachment(draft);
+    byId('compose-choose-file').focus();
+  };
+  dialog.showModal();
 }
 
 function renderComposerAttachment(draft) {
   const container = byId('compose-attachment');
   if (draft.newMail) {
     container.hidden = false;
-    if (draft.attachment?.type === JIHE_VOLUNTEER.key) {
-      container.replaceChildren(volunteerMailAttachment(draft.attachment), button('tool', '移除', () => {
+    const choose = button('tool', draft.attachment ? '更换附件…' : '选择附件…', () => openAttachmentPicker(draft));
+    choose.id = 'compose-choose-file';
+    if (draft.attachment) {
+      const controls = make('div', 'attachment-controls');
+      controls.append(choose, button('tool', '移除', () => {
         draft.attachment = null;
         saveDesk();
         renderComposerAttachment(draft);
+        byId('compose-choose-file').focus();
       }));
+      container.replaceChildren(selectedMailAttachment(draft.attachment), controls);
     } else {
-      container.replaceChildren(button('tool', '添加报名表附件', () => {
-        const status = byId('compose-status');
-        if (!describeDownloadedFile(JIHE_VOLUNTEER.key)) {
-          status.textContent = '请先从校史馆招募公告下载报名表。';
-          return;
-        }
-        draft.attachment = { type: JIHE_VOLUNTEER.key, values: { ...desk.volunteerForm } };
-        draft.stamp = Date.now();
-        status.textContent = saveDesk() ? '已添加报名表附件。' : '附件未能保存在本机。';
-        renderComposerAttachment(draft);
-      }));
+      container.replaceChildren(choose);
     }
     return;
   }
@@ -366,7 +399,12 @@ function openCompose(id) {
 
 function replyToVolunteerApplication(mail) {
   const accepted = mail.subject === JIHE_VOLUNTEER.subject && mail.attachment?.type === JIHE_VOLUNTEER.key;
-  const reply = accepted ? '您的报名已经收到，请等待初审。' : '请核对您发送的邮件主题或内容。';
+  let reply = '请核对您发送的邮件主题或内容。';
+  if (accepted) {
+    reply = completeVolunteerForm(mail.attachment.values)
+      ? '您的报名已经收到，请等待初审。'
+      : '请完善您的报名信息';
+  }
   desk.storyInbox.push({
     id: 'volunteer-reply-' + mail.id, folder: 'personal', from: '济河大学校史馆',
     address: JIHE_VOLUNTEER.address, subject: 'Re: ' + (mail.subject || '无主题'),

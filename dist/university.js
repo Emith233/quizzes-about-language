@@ -95,9 +95,7 @@ function renderJiheUniversity(page, visit) {
       const list = make(section.ordered ? 'ol' : 'ul', 'university-article-list');
       if (section.application) {
         const item = make('li', '');
-        const download = button('university-download', '《' + JIHE_VOLUNTEER.file + '》', downloadVolunteerForm);
-        download.setAttribute('aria-label', '下载' + JIHE_VOLUNTEER.file);
-        item.append(make('strong', '', '报名方式'), '：下载附件中的', download, '，填写后发送至邮箱 ',
+        item.append(make('strong', '', '报名方式'), '：下载附件中的《' + JIHE_VOLUNTEER.file + '》，填写后发送至邮箱 ',
           JIHE_VOLUNTEER.address, '（邮件主题请用：', JIHE_VOLUNTEER.subject, '）。');
         list.append(item);
       }
@@ -114,6 +112,13 @@ function renderJiheUniversity(page, visit) {
       body.append(signature);
     }
     article.append(body);
+    if (page.sections?.some((section) => section.application)) {
+      const attachments = make('section', 'university-attachments');
+      const download = button('university-download', JIHE_VOLUNTEER.file, downloadVolunteerForm);
+      download.setAttribute('aria-label', '下载' + JIHE_VOLUNTEER.file);
+      attachments.append(make('h2', '', '附件'), download);
+      article.append(attachments);
+    }
     if (page.links?.length) {
       article.append(listing(page.id === 'jihe-library' ? '规章制度' : '相关链接', page.links));
     }

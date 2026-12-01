@@ -74,3 +74,5 @@
 .university .university-download { padding: 0; color: var(--university-green); font-weight: 650; text-decoration: underline; text-underline-offset: .2em; }
 .university-download:hover { text-decoration-thickness: .12em; }
 .university-copy .university-signature { text-align: end; margin-top: 2rem; }
+.university-attachments { margin-top: 2rem; padding: 1rem 0; border-top: 1px solid #c5cdc0; }
+.university-attachments h2 { margin: 0 0 .5rem; color: var(--university-green); font: 650 1.2rem/1.5 var(--university-serif); }

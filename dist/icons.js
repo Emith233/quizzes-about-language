@@ -14,9 +14,10 @@ function loadIconLayout() {
       positions: saved?.positions ?? {},
       dock: Array.isArray(saved?.dock) ? saved.dock : [],
       shortcuts: saved?.shortcuts ?? {},
+      favorites: Array.isArray(saved?.favorites) ? saved.favorites : [],
     };
   } catch {
-    return { positions: {}, dock: [], shortcuts: {} };
+    return { positions: {}, dock: [], shortcuts: {}, favorites: [] };
   }
 }
 
@@ -81,7 +82,7 @@ function renderDesktopShortcuts() {
     const glyph = document.createElement('span');
     glyph.className = 'desktop-doc shortcut-' + file.type;
     glyph.setAttribute('aria-hidden', 'true');
-    glyph.textContent = file.type === 'doc' ? '文' : '字';
+    glyph.textContent = { doc: '文', form: '表', txt: '字' }[file.type];
     const label = document.createElement('span');
     label.className = 'desktop-shortcut-name';
     label.textContent = file.name;
@@ -136,11 +137,15 @@ function showShortcutMenu(item, x, y) {
   remove.textContent = '从桌面移除';
   remove.addEventListener('click', () => removeDesktopShortcut(item));
   menu.append(open, remove);
+  placeFileMenu(menu, x, y);
+}
+
+function placeFileMenu(menu, x, y) {
   document.body.append(menu);
   shortcutMenu = menu;
   menu.style.left = between(x, 3, window.innerWidth - menu.offsetWidth - 3) + 'px';
   menu.style.top = between(y, 3, window.innerHeight - menu.offsetHeight - 3) + 'px';
-  open.focus({ preventScroll: true });
+  menu.querySelector('button').focus({ preventScroll: true });
 }
 
 iconTray.addEventListener('click', (event) => {
@@ -160,6 +165,28 @@ iconTray.addEventListener('contextmenu', (event) => {
   const bounds = item.getBoundingClientRect();
   showShortcutMenu(item, event.clientX || bounds.right, event.clientY || bounds.top);
 });
+document.getElementById('file-list').addEventListener('contextmenu', (event) => {
+  const item = event.target.closest('[data-file-key]');
+  if (!item) return;
+  event.preventDefault();
+  hideShortcutMenu();
+  const key = item.dataset.fileKey;
+  const favorite = iconLayout.favorites.includes(key);
+  const menu = make('div', 'desktop-copy-menu');
+  menu.setAttribute('role', 'group');
+  menu.setAttribute('aria-label', '下载文件操作');
+  menu.append(button('', favorite ? '取消收藏' : '收藏', () => {
+    iconLayout.favorites = favorite ? iconLayout.favorites.filter((fileKey) => fileKey !== key) : [...iconLayout.favorites, key];
+    saveIconLayout();
+    hideShortcutMenu();
+    renderFiles();
+    const rows = document.getElementById('file-list').querySelectorAll('[data-file-key]');
+    ([...rows].find((row) => row.dataset.fileKey === key) ?? document.getElementById('download-favorites')).focus();
+  }));
+  const bounds = item.getBoundingClientRect();
+  placeFileMenu(menu, event.clientX || bounds.left, event.clientY || bounds.top);
+});
+
 window.addEventListener('resize', () => {
   layoutDesktopIcons();
   hideShortcutMenu();

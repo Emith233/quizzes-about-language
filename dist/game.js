@@ -187,10 +187,24 @@ function fileRow(file) {
   return item;
 }
 
+let downloadFolder = 'all';
+
+function showDownloadFolder(folder) {
+  downloadFolder = folder;
+  renderFiles();
+}
+
+byId('download-all').addEventListener('click', () => showDownloadFolder('all'));
+byId('download-favorites').addEventListener('click', () => showDownloadFolder('favorites'));
+
 function renderFiles() {
-  const files = downloadedFiles();
+  const showingFavorites = downloadFolder === 'favorites';
+  const files = downloadedFiles().filter(({ key }) => !showingFavorites || iconLayout.favorites.includes(key));
+  byId('download-all').setAttribute('aria-current', showingFavorites ? 'false' : 'page');
+  byId('download-favorites').setAttribute('aria-current', showingFavorites ? 'page' : 'false');
+  byId('download-path').textContent = '周宁 › ' + (showingFavorites ? '已收藏' : '下载');
   byId('file-progress').textContent = files.length + ' 个项目';
-  const entries = files.length ? files.map(fileRow) : [make('p', 'downloads-empty', '没有文件')];
+  const entries = files.length ? files.map(fileRow) : [make('p', 'downloads-empty', showingFavorites ? '暂无收藏' : '没有文件')];
   byId('file-list').replaceChildren(...entries);
   if (typeof renderDesktopShortcuts === 'function') renderDesktopShortcuts();
 }
