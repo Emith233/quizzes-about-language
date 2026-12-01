@@ -374,7 +374,13 @@ function assess(index, marks) {
 function renderReceipt(index, result) {
   if (result.passed) return [];
   const box = make('div', 'receipt-result returned');
-  box.append(make('strong', '', '本次校对有 ' + (result.missing + result.extra) + ' 处错误。'));
+  const counts = make('dl', 'receipt-counts');
+  for (const [label, count] of [['原稿错误漏标', result.missing], ['正确文段误标', result.extra]]) {
+    const row = make('div');
+    row.append(make('dt', '', label), make('dd', '', count + ' 处'));
+    counts.append(row);
+  }
+  box.append(counts);
   box.append(button('send', '重新校对', () => openAttachment(index)));
   return [box];
 }

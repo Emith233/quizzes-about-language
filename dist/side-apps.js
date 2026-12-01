@@ -266,7 +266,7 @@
   }
 
   function avatar(thread) {
-    const tile = make('span', 'chat-avatar', thread.icon);
+    const tile = make('span', 'chat-avatar', thread.avatar ? undefined : thread.icon);
     tile.dataset.tint = thread.tint;
     tile.setAttribute('aria-hidden', 'true');
     if (thread.avatar) {

@@ -19,10 +19,19 @@
   <script src="./game.js" defer></script>
   <script src="./mail.js" defer></script>
   <script src="./side-content.js" defer></script>
+  <script src="./startup.js" defer></script>
   <script src="./side-apps.js" defer></script>
   <script src="./session.js" defer></script>
 </head>
-<body>
+<body class="startup-active">
+  <section class="startup-screen" id="startup-screen" aria-label="游戏启动">
+    <div class="startup-panel">
+      <p class="startup-title">我们的工作是语言</p>
+      <label for="startup-progress">正在准备游戏资源</label>
+      <progress id="startup-progress" max="100" value="0"></progress>
+      <p class="startup-percent" id="startup-percent" aria-hidden="true">0%</p>
+    </div>
+  </section>
   <section class="lock-screen" id="lock-screen" aria-labelledby="lock-name">
     <div class="lock-clock"><p id="lock-date"></p><time id="lock-time"></time></div>
     <div class="login-card">
@@ -233,7 +242,7 @@
         <div class="window-caption" id="compose-label">回复</div>
       </header>
       <form id="compose-form" class="compose-content">
-        <div class="compose-tools"><button class="send" type="submit">发送 <span aria-hidden="true">↗</span></button><p id="compose-status" role="status"></p></div>
+        <div class="compose-tools"><button class="send" type="submit">发送 <span aria-hidden="true">↗</span></button><p id="compose-status" role="status"></p><button type="button" class="tool" id="compose-delete">删除草稿…</button></div>
         <div class="compose-field"><label for="compose-to">收件人</label><input id="compose-to" maxlength="254" required autocomplete="off"></div>
         <div class="compose-field"><label for="compose-subject">主题</label><input id="compose-subject" maxlength="140" required></div>
         <label class="visually-hidden" for="compose-body">邮件正文</label>
@@ -290,6 +299,16 @@
     <div class="dialog-actions">
       <button type="button" data-close autofocus>取消</button>
       <button type="button" id="test-reset-confirm" class="send">重置并刷新</button>
+    </div>
+  </dialog>
+  <dialog id="delete-draft-dialog" aria-labelledby="delete-draft-title">
+    <div class="dialog-head">
+      <h2 id="delete-draft-title">删除这封草稿？</h2>
+      <button type="button" data-close aria-label="关闭">×</button>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" data-close autofocus>取消</button>
+      <button type="button" id="delete-draft-confirm" class="send">删除草稿</button>
     </div>
   </dialog>
 </body>

@@ -5,6 +5,7 @@
   height: min(660px, calc(100% - 158px));
   max-height: none;
 }
+#browser-window { --sans: var(--browser-ui); font-family: var(--browser-ui); }
 #chat-window { left: max(42px, calc(50% - 383px)); width: min(766px, calc(100% - 84px)); }
 .side-app-view { display: flex; flex: 1; min-width: 0; min-height: 0; color: #26272b; }
 #browser-view { flex-direction: column; background: #fbfaf9; }
@@ -73,17 +74,17 @@
 .browser-start-time {
   display: block;
   color: #fbfdfa;
-  font: 650 clamp(44px, 9vw, 76px)/1.06 var(--sans, sans-serif);
+  font: 480 clamp(44px, 9vw, 74px)/1.06 var(--browser-display);
   font-variant-numeric: tabular-nums;
-  letter-spacing: -.055em;
+  letter-spacing: -.042em;
   text-shadow: 0 2px 18px #0e2522aa;
 }
 .browser-start-date {
   margin: 7px 0 22px;
   color: #f2f6f1;
   font-size: 13px;
-  font-weight: 600;
-  letter-spacing: .065em;
+  font-weight: 500;
+  letter-spacing: .035em;
   text-shadow: 0 1px 6px #0e2522;
 }
 .browser-start-search {
@@ -235,7 +236,8 @@
 .chat-empty { padding: 15px 10px; margin: 0; color: #657069; font-size: 12px; text-align: center; }
 
 @media (max-width: 760px) {
-  #browser-window, #chat-window { left: 6px; height: calc(100% - 138px); }
+  #browser-window, #browser-window { --sans: var(--browser-ui); font-family: var(--browser-ui); }
+#chat-window { left: 6px; height: calc(100% - 138px); }
   .browser-toolbar { padding-inline: 4px; }
   .browser-address-form { margin-inline: 1px; }
 }

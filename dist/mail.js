@@ -9,6 +9,7 @@ let mailboxOpen = false;
 let folder = 'work';
 let selectedMail;
 let composeSource;
+let draftToDelete;
 let showMessage = false;
 
 function recentTime(stamp) {
@@ -63,7 +64,8 @@ function viewedFolder(inbox) {
     preview: mail.body.split('\n')[0], time: recentTime(mail.stamp),
   }));
   return Object.values(desk.drafts).map((draft) => ({
-    ...draft, kind: 'draft', id: draft.sourceId, from: draft.to || '未填写收件人', address: MAIL_CONTENT.profile.address,
+    ...draft, kind: 'draft', id: draft.sourceId, from: draft.to || '未填写收件人',
+    subject: draft.subject || '无主题', address: MAIL_CONTENT.profile.address,
     preview: draft.body.split('\n')[0], time: recentTime(draft.stamp),
   })).sort((a, b) => b.stamp - a.stamp);
 }
@@ -179,7 +181,10 @@ function renderMessage(message) {
   }
   if (message.kind === 'draft') {
     if (message.attachment) attachments.append(mailAttachment(message.attachment.name, '校对记录', () => showReport(message.index, message.attachment)));
-    attachments.append(button('send', '继续编辑', () => openCompose(message.id)));
+    attachments.append(
+      button('send', '继续编辑', () => openCompose(message.id)),
+      button('tool', '删除草稿…', () => askToDeleteDraft(message.id)),
+    );
   }
   if (message.kind === 'receipt') body.append(...renderReceipt(message.index, message.result));
   pane.replaceChildren(head, body, attachments);
@@ -340,6 +345,30 @@ function replyToConfiguredMail(mail) {
   }
 }
 
+function askToDeleteDraft(id) {
+  if (!mailboxOpen || !Object.hasOwn(desk.drafts, id)) return;
+  draftToDelete = id;
+  byId('delete-draft-dialog').showModal();
+}
+
+function deleteSelectedDraft() {
+  const id = draftToDelete;
+  if (!mailboxOpen || !Object.hasOwn(desk.drafts, id)) return;
+  delete desk.drafts[id];
+  draftToDelete = undefined;
+  const saved = saveDesk();
+  byId('delete-draft-dialog').close();
+  if (composeSource === id) {
+    const composer = byId('compose-window');
+    if (!composer.hidden || composer.dataset.minimized === 'true') hideWindow(composer, false);
+    composeSource = undefined;
+  }
+  renderFiles();
+  openWindow('mail');
+  selectMailbox('drafts');
+  byId('mail-status').textContent = saved ? '已删除草稿。' : '本次删除未能保存在本机。';
+}
+
 function attachReview() {
   if (!mailboxOpen) {
     openWindow('mail');
@@ -412,6 +441,8 @@ byId('mail-reply').addEventListener('click', () => openCompose(selectedMail));
 byId('attach-draft').addEventListener('click', attachReview);
 byId('open-receipt').addEventListener('click', showAccepted);
 byId('compose-form').addEventListener('submit', sendReply);
+byId('compose-delete').addEventListener('click', () => askToDeleteDraft(composeSource));
+byId('delete-draft-confirm').addEventListener('click', deleteSelectedDraft);
 byId('compose-form').addEventListener('input', () => {
   const draft = desk.drafts[composeSource];
   if (!draft) return;
@@ -420,5 +451,6 @@ byId('compose-form').addEventListener('input', () => {
   if (!byId('compose-body').readOnly) draft.body = byId('compose-body').value;
   draft.stamp = Date.now();
   byId('compose-status').textContent = saveDesk() ? '草稿已保存' : '草稿未能保存在本机';
+  if (folder === 'drafts') renderMail();
 });
 renderMail();
