@@ -88,28 +88,13 @@ function openVolunteerForm(values = desk.volunteerForm, readOnly = false) {
     if (field.key === 'contact' || field.multiline) value.colSpan = 3;
     if (row.cells.length === 4 || value.colSpan === 3) row = undefined;
   }
-  sheet.append(title, make('p', 'volunteer-instructions', readOnly ? '报名表附件预览' : '请填写全部栏目。保存后，从邮件的附件列表选取本表。'), table);
+  sheet.append(title, table);
   form.replaceChildren(sheet);
-  if (!readOnly) {
-    const actions = make('div', 'volunteer-actions');
-    const save = make('button', 'send', '保存报名表');
-    save.type = 'submit';
-    const status = make('p', '');
-    status.setAttribute('role', 'status');
-    actions.append(save, status);
-    sheet.append(actions);
-    form.onsubmit = (event) => {
-      event.preventDefault();
-      desk.volunteerForm = Object.fromEntries([...new FormData(form)].map(([key, value]) => [key, value.trim()]));
-      const saved = saveDesk();
-      status.textContent = saved
-        ? (completeVolunteerForm(desk.volunteerForm) ? '报名表已保存，信息已填齐。' : '报名表已保存，还有栏目待填写。')
-        : '报名表未能保存在本机。';
-      renderFiles();
-    };
-  } else {
-    form.onsubmit = (event) => event.preventDefault();
-  }
+  form.onsubmit = (event) => event.preventDefault();
+  form.oninput = readOnly ? null : () => {
+    desk.volunteerForm = Object.fromEntries([...new FormData(form)].map(([key, value]) => [key, value.trim()]));
+    saveDesk();
+  };
   byId('volunteer-label').textContent = JIHE_VOLUNTEER.file + (readOnly ? '（附件预览）' : '');
   openWindow('volunteer');
 }
