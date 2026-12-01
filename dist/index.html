@@ -48,10 +48,11 @@
   <header class="menu-bar">
     <div class="menu-left">
       <details class="system-menu" id="system-menu">
-        <summary class="system-mark" aria-label="系统菜单"><span aria-hidden="true">屿</span></summary>
+        <summary class="system-mark" aria-label="系统菜单"><span class="pear-mark" aria-hidden="true"><i></i></span></summary>
         <div class="menu-popover">
           <button type="button" id="lock-computer">锁定屏幕</button>
           <button type="button" data-app="notes">便签</button>
+          <button type="button" id="test-reset" class="test-reset-menu-item">重置测试并刷新…</button>
         </div>
       </details>
       <strong id="active-app">访达</strong>
@@ -81,14 +82,14 @@
       <div id="desktop-shortcuts"></div>
     </section>
 
-    <section class="window editor-window" id="editor-window" data-window="editor" data-name="校对" aria-labelledby="editor-window-label" hidden>
+    <section class="window editor-window" id="editor-window" data-window="editor" data-name="Word" aria-labelledby="editor-window-label" hidden>
       <header class="window-titlebar" data-drag>
         <div class="window-controls">
-          <button type="button" data-window-action="close" aria-label="关闭校对" title="关闭"></button>
-          <button type="button" data-window-action="minimize" aria-label="最小化校对" title="最小化"></button>
-          <button type="button" data-window-action="maximize" aria-label="放大或还原校对" title="放大或还原"></button>
+          <button type="button" data-window-action="close" aria-label="关闭 Word" title="关闭"></button>
+          <button type="button" data-window-action="minimize" aria-label="最小化 Word" title="最小化"></button>
+          <button type="button" data-window-action="maximize" aria-label="全屏或还原 Word" title="放大或还原"></button>
         </div>
-        <div class="window-caption"><span class="caption-icon icon-doc" aria-hidden="true"></span><span id="editor-window-label">校对</span></div>
+        <div class="window-caption"><span class="caption-icon icon-doc" aria-hidden="true"></span><span id="editor-window-label">Word</span></div>
         <span class="window-save" id="window-save">已保存到本机</span>
       </header>
       <div class="editor-empty" id="editor-empty">
@@ -207,10 +208,10 @@
       </section>
       <div class="mail-main" id="mail-main" hidden>
         <div class="mail-tools">
-          <button class="tool" id="mail-back" type="button"><span aria-hidden="true">‹</span> 邮件列表</button>
-          <button class="tool" id="mail-refresh" type="button"><span class="tool-glyph" aria-hidden="true">↻</span> 收取邮件</button>
-          <button class="tool" id="mail-compose" type="button"><span class="tool-glyph" aria-hidden="true">✎</span> 写邮件</button>
-          <button class="tool" id="mail-reply" type="button"><span class="tool-glyph" aria-hidden="true">↩</span> 回复</button>
+          <button class="tool" id="mail-back" type="button"><span class="tool-glyph mailbox-icon icon-back" aria-hidden="true"></span> 邮件列表</button>
+          <button class="tool" id="mail-refresh" type="button"><span class="tool-glyph mailbox-icon icon-refresh" aria-hidden="true"></span> 收取邮件</button>
+          <button class="tool" id="mail-compose" type="button"><span class="tool-glyph mailbox-icon icon-compose" aria-hidden="true"></span> 写邮件</button>
+          <button class="tool" id="mail-reply" type="button"><span class="tool-glyph mailbox-icon icon-reply" aria-hidden="true"></span> 回复</button>
           <p class="mail-status" id="mail-status" role="status"></p>
           <button class="tool" id="mail-logout" type="button">退出登录</button>
         </div>
@@ -268,8 +269,6 @@
 
   <nav class="dock" aria-label="程序坞">
     <button type="button" data-app="mail" title="邮件" aria-label="邮件"><span class="app-icon app-mail" aria-hidden="true"><i></i></span><span class="dock-label">邮件</span><span class="dock-badge" id="mail-unread" hidden></span></button>
-    <button type="button" data-app="editor" title="校对" aria-label="校对"><span class="app-icon app-editor" aria-hidden="true">校</span><span class="dock-label">校对</span></button>
-    <button type="button" data-app="notes" title="便签" aria-label="便签"><span class="app-icon app-notes" aria-hidden="true"><i></i></span><span class="dock-label">便签</span></button>
     <button type="button" data-app="browser" title="浏览器" aria-label="浏览器"><span class="app-icon app-browser" aria-hidden="true"><i></i></span><span class="dock-label">浏览器</span></button>
     <button type="button" data-app="chat" title="微信" aria-label="微信"><span class="app-icon app-chat" aria-hidden="true"><i></i></span><span class="dock-label">微信</span></button>
     <button type="button" data-app="files" title="下载" aria-label="下载"><span class="app-icon app-files" aria-hidden="true"><i></i></span><span class="dock-label">下载</span></button>
@@ -281,5 +280,17 @@
     <div id="changes-list"></div>
   </dialog>
 
+  <dialog id="test-reset-dialog" aria-labelledby="test-reset-title">
+    <div class="dialog-head">
+      <h2 id="test-reset-title">重置测试进度？</h2>
+      <button type="button" data-close aria-label="关闭">×</button>
+    </div>
+    <p>当前浏览器的校对进度、邮件、聊天、浏览记录和桌面布局将恢复到初始状态。页面会刷新并返回锁屏。</p>
+    <p id="test-reset-error" class="login-error" role="status" hidden></p>
+    <div class="dialog-actions">
+      <button type="button" data-close autofocus>取消</button>
+      <button type="button" id="test-reset-confirm" class="send">重置并刷新</button>
+    </div>
+  </dialog>
 </body>
 </html>

@@ -65,7 +65,11 @@
   }
 
   function submitAddress() {
-    const text = address.value.trim();
+    openAddress(address.value);
+  }
+
+  function openAddress(value) {
+    const text = value.trim();
     if (!text) {
       navigate({ type: 'start' });
       return;
@@ -104,34 +108,47 @@
     return button(className, page.title, () => visit(page));
   }
 
+  const startClockFormat = new Intl.DateTimeFormat('zh-CN', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+  const startDateFormat = new Intl.DateTimeFormat('zh-CN', { month: 'long', day: 'numeric', weekday: 'long' });
+
+  function updateStartClock() {
+    const time = browserBody.querySelector('.browser-start-time');
+    if (!time) return;
+    const now = new Date();
+    time.dateTime = now.toISOString();
+    time.textContent = startClockFormat.format(now);
+    browserBody.querySelector('.browser-start-date').textContent = startDateFormat.format(now);
+  }
+
   function renderStart() {
-    const content = make('section', 'browser-start browser-page');
-    const heading = make('h1', '', '起始页');
-    const label = make('h2', 'browser-mini-heading', '个人收藏');
-    const shortcuts = make('div', 'browser-shortcuts');
-    for (const id of GAME_BROWSER_CONTENT.shortcuts) {
-      const page = browserPages.get(id);
-      if (!page) continue;
-      const shortcut = button('browser-shortcut', '', () => visit(page));
-      const icon = make('span', 'browser-site-icon', page.icon ?? page.site.slice(0, 1));
-      icon.setAttribute('aria-hidden', 'true');
-      shortcut.append(icon, make('span', '', page.site));
-      shortcuts.append(shortcut);
-    }
+    const content = make('section', 'browser-start');
+    content.setAttribute('aria-label', '起始页');
+    const center = make('div', 'browser-start-center');
+    const time = make('time', 'browser-start-time');
+    const date = make('p', 'browser-start-date');
     const quickSearch = make('form', 'browser-start-search');
     const field = make('input', '');
     field.type = 'search';
-    field.placeholder = '搜索';
+    field.autocomplete = 'off';
+    field.placeholder = '搜索或输入网址';
     field.setAttribute('aria-label', '在起始页搜索');
-    quickSearch.append(field);
+    const submit = make('button', 'browser-start-submit');
+    submit.type = 'submit';
+    submit.setAttribute('aria-label', '搜索');
+    const glass = make('span', 'browser-search-glass');
+    glass.setAttribute('aria-hidden', 'true');
+    submit.append(glass);
+    quickSearch.append(field, submit);
     quickSearch.addEventListener('submit', (event) => {
       event.preventDefault();
-      const query = field.value.trim();
-      if (query) navigate({ type: 'search', text: query });
+      if (field.value.trim()) openAddress(field.value);
     });
-    content.append(heading, quickSearch, label, shortcuts);
+    center.append(time, date, quickSearch);
+    content.append(center);
     return content;
   }
+
+  setInterval(updateStartClock, 15000);
 
   function renderSearch(text) {
     const content = make('section', 'browser-page browser-results');
@@ -187,6 +204,7 @@
     back.disabled = browserHistory.index === 0;
     forward.disabled = browserHistory.index >= browserHistory.entries.length - 1;
     browserBody.replaceChildren(content);
+    updateStartClock();
     browserBody.scrollTop = 0;
     saveState(browserStorageKey, browserHistory);
   }
@@ -251,6 +269,14 @@
     const tile = make('span', 'chat-avatar', thread.icon);
     tile.dataset.tint = thread.tint;
     tile.setAttribute('aria-hidden', 'true');
+    if (thread.avatar) {
+      const photo = make('img', 'chat-avatar-image');
+      photo.alt = '';
+      photo.decoding = 'async';
+      photo.addEventListener('error', () => photo.remove(), { once: true });
+      photo.src = thread.avatar;
+      tile.append(photo);
+    }
     return tile;
   }
 
@@ -304,7 +330,7 @@
         }
         const row = make('div', message.from === 'self' ? 'chat-message outgoing' : 'chat-message');
         row.append(make('p', 'chat-bubble', message.text));
-        row.prepend(message.from === 'self' ? avatar({ icon: '周', tint: 'blue' }) : avatar(selected));
+        row.prepend(message.from === 'self' ? avatar(GAME_CHAT_SELF) : avatar(selected));
         chatLog.append(row);
       }
     }

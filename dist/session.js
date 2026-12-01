@@ -98,6 +98,30 @@ byId('lock-computer').addEventListener('click', () => {
   showComputer(false, true);
 });
 
+byId('test-reset').addEventListener('click', () => {
+  closeMenus();
+  byId('test-reset-error').hidden = true;
+  byId('test-reset-dialog').showModal();
+});
+
+byId('test-reset-confirm').addEventListener('click', () => {
+  try {
+    const gameStorage = [window.localStorage, window.sessionStorage];
+    for (const storage of gameStorage) {
+      for (const key of Object.keys(storage)) {
+        if (key.startsWith('yubao:') || key.startsWith('yubao-office:') || key === 'language-desk:v1') {
+          storage.removeItem(key);
+        }
+      }
+    }
+    window.location.reload();
+  } catch {
+    const error = byId('test-reset-error');
+    error.textContent = '无法清除当前浏览器的测试存档。';
+    error.hidden = false;
+  }
+});
+
 function renderSystemMenu(menu) {
   if (menu.contains(byId('file-menu'))) {
     const contents = [
