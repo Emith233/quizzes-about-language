@@ -55,45 +55,36 @@
 .system-menu summary { list-style: none; display: block; cursor: pointer; padding: 2px 6px; border-radius: 4px; }
 .system-menu summary:hover, .system-menu[open] summary { background: #ffffff27; }
 .system-menu summary:focus-visible { outline-color: #cfe7ff; }
-.system-mark .pear-mark {
-  display: block;
+.system-mark .carrot-mark {
   position: relative;
-  width: 17px;
+  display: block;
+  width: 18px;
   height: 19px;
-  color: #f3f8ff;
   background: transparent;
 }
-.pear-mark::before {
+.carrot-mark::before {
   content: "";
   position: absolute;
-  width: 12px;
-  height: 14px;
-  left: 2px;
-  bottom: 0;
-  border-radius: 52% 48% 45% 45% / 67% 67% 37% 37%;
-  background: currentColor;
+  top: 6px;
+  left: 3px;
+  width: 8px;
+  height: 13px;
+  border-radius: 50% 50% 55% 55% / 30% 30% 88% 88%;
+  transform: rotate(39deg);
+  background: linear-gradient(175deg, #ffc382, #f48242);
 }
-.pear-mark::after {
+.carrot-mark::after, .carrot-mark i {
   content: "";
   position: absolute;
-  width: 6px;
-  height: 3px;
-  left: 8px;
+  left: 11px;
   top: 1px;
-  border-radius: 80% 0 80% 0;
-  transform: rotate(-19deg);
-  background: currentColor;
+  width: 4px;
+  height: 6px;
+  border-radius: 70% 80% 0 80%;
+  transform: rotate(25deg);
+  background: #a4dc9b;
 }
-.pear-mark i {
-  position: absolute;
-  top: 2px;
-  left: 7px;
-  width: 2px;
-  height: 5px;
-  border-radius: 1px;
-  transform: rotate(-15deg);
-  background: currentColor;
-}
+.carrot-mark i { left: 14px; top: 4px; transform: rotate(70deg); }
 .menu-popover { position: absolute; z-index: 5; top: calc(100% + 4px); left: 0; display: grid; min-width: 154px; padding: 4px; color: var(--ui-ink); background: #f7f8fbf7; border: 1px solid #c4ccd8; border-radius: 7px; box-shadow: 0 9px 25px #172b4360; }
 .menu-popover button { display: flex; justify-content: space-between; gap: 10px; text-align: left; border-radius: 4px; padding: 4px 8px; }
 .menu-popover button:hover, .menu-popover button:focus-visible { background: #e0eaff; color: #1b4c85; }
@@ -145,7 +136,6 @@
 .mail-window .window-titlebar, .compose-window .window-titlebar { min-height: 40px; }
 .mail-login { display: grid; align-content: center; justify-items: center; gap: 6px; flex: 1; min-height: 0; overflow: auto; padding: 24px 15px; background: radial-gradient(ellipse at 50% 25%, #fff 15%, #f2f2f8 83%); }
 .mail-login h2 { font-size: 20px; font-weight: 700; margin-top: 6px; }
-.mail-login > p { color: var(--ui-muted); font-size: 13px; overflow-wrap: anywhere; }
 .mail-login form { margin-top: 11px; display: grid; gap: 5px; width: min(100%, 250px); }
 .mail-login label { font-size: 12px; color: #505865; }
 .mail-login input { width: 100%; border: 1px solid #adb7c8; border-radius: 5px; background: #fff; padding: 6px 7px; }
@@ -336,17 +326,6 @@
 
 .doc-stage.stage-returned { color: #873b44; border-color: #e9cbd0; background: #f9e8eb; }
 
-.menu-popover .test-reset-menu-item {
-  margin-top: 3px;
-  padding-top: 6px;
-  border-top: 1px solid #d6dce5;
-  border-radius: 0 0 4px 4px;
-}
-#test-reset-confirm { background: #a63344; border-color: #a63344; }
-#test-reset-confirm:hover { background: #862739; border-color: #862739; }
-#test-reset-error { margin-top: 9px; }
-
-
 body.startup-active > .lock-screen,
 body.startup-active > #desktop-shell { visibility: hidden; }
 .startup-screen {
@@ -384,3 +363,16 @@ body.startup-active > #desktop-shell { visibility: hidden; }
 #compose-delete { margin-inline-start: auto; }
 #delete-draft-confirm { background: #a63344; border-color: #a63344; }
 #delete-draft-confirm:hover { background: #862739; border-color: #862739; }
+
+
+.app-settings { background: linear-gradient(148deg, #dde5ed, #a9b7c6 58%, #6c7e91); }
+.app-settings i {
+  width: 59%;
+  aspect-ratio: 1;
+  position: relative;
+  display: grid;
+  place-items: center;
+  background: #eef5fb;
+  clip-path: polygon(42% 0, 58% 0, 63% 15%, 73% 20%, 87% 15%, 97% 28%, 87% 42%, 89% 53%, 100% 64%, 93% 80%, 77% 79%, 68% 86%, 66% 100%, 47% 100%, 42% 87%, 32% 82%, 18% 88%, 6% 75%, 13% 60%, 10% 49%, 0 40%, 6% 23%, 22% 24%, 33% 17%);
+}
+.app-settings i::after { content: ""; width: 38%; aspect-ratio: 1; border-radius: 50%; background: #75879b; }

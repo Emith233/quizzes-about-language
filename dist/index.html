@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="./side-apps.css">
   <link rel="stylesheet" href="./windowing.css">
   <link rel="stylesheet" href="./fonts.css">
+  <link rel="stylesheet" href="./settings.css">
   <script src="./cases.js" defer></script>
   <script src="./mail-content.js" defer></script>
   <script src="./desktop.js" defer></script>
@@ -22,6 +23,7 @@
   <script src="./startup.js" defer></script>
   <script src="./side-apps.js" defer></script>
   <script src="./session.js" defer></script>
+  <script src="./settings.js" defer></script>
 </head>
 <body class="startup-active">
   <section class="startup-screen" id="startup-screen" aria-label="游戏启动">
@@ -57,11 +59,11 @@
   <header class="menu-bar">
     <div class="menu-left">
       <details class="system-menu" id="system-menu">
-        <summary class="system-mark" aria-label="系统菜单"><span class="pear-mark" aria-hidden="true"><i></i></span></summary>
+        <summary class="system-mark" aria-label="系统菜单"><span class="carrot-mark" aria-hidden="true"><i></i></span></summary>
         <div class="menu-popover">
           <button type="button" id="lock-computer">锁定屏幕</button>
           <button type="button" data-app="notes">便签</button>
-          <button type="button" id="test-reset" class="test-reset-menu-item">重置测试并刷新…</button>
+          <button type="button" data-app="settings">设置</button>
         </div>
       </details>
       <strong id="active-app">访达</strong>
@@ -207,8 +209,9 @@
       <section class="mail-login" id="mail-login" aria-labelledby="mail-login-title">
         <span class="app-icon app-mail" aria-hidden="true"><i></i></span>
         <h2 id="mail-login-title">登录邮箱</h2>
-        <p id="mail-login-address"></p>
-        <form id="mail-login-form">
+        <form id="mail-login-form" autocomplete="off">
+          <label for="mail-address">邮箱账号</label>
+          <input id="mail-address" type="email" placeholder="邮箱地址" spellcheck="false" autocapitalize="none" required aria-describedby="mail-login-error">
           <label for="mail-password">密码</label>
           <input id="mail-password" type="password" inputmode="numeric" autocomplete="off" required aria-describedby="mail-login-error">
           <p class="login-error" id="mail-login-error" role="status"></p>
@@ -263,23 +266,35 @@
       <div id="browser-view" class="side-app-view"></div>
     </section>
 
-    <section class="window chat-window" id="chat-window" data-window="chat" data-name="微信" aria-labelledby="chat-label" hidden>
+    <section class="window chat-window" id="chat-window" data-window="chat" data-name="微聊" aria-labelledby="chat-label" hidden>
       <header class="window-titlebar" data-drag>
         <div class="window-controls">
-          <button type="button" data-window-action="close" aria-label="关闭微信" title="关闭"></button>
-          <button type="button" data-window-action="minimize" aria-label="最小化微信" title="最小化"></button>
-          <button type="button" data-window-action="maximize" aria-label="全屏或还原微信" title="全屏或还原"></button>
+          <button type="button" data-window-action="close" aria-label="关闭微聊" title="关闭"></button>
+          <button type="button" data-window-action="minimize" aria-label="最小化微聊" title="最小化"></button>
+          <button type="button" data-window-action="maximize" aria-label="全屏或还原微聊" title="全屏或还原"></button>
         </div>
-        <div class="window-caption" id="chat-label">微信</div>
+        <div class="window-caption" id="chat-label">微聊</div>
       </header>
       <div id="chat-view" class="side-app-view"></div>
+    </section>
+    <section class="window settings-window" id="settings-window" data-window="settings" data-name="设置" aria-labelledby="settings-label" hidden>
+      <header class="window-titlebar" data-drag>
+        <div class="window-controls">
+          <button type="button" data-window-action="close" aria-label="关闭设置" title="关闭"></button>
+          <button type="button" data-window-action="minimize" aria-label="最小化设置" title="最小化"></button>
+          <button type="button" data-window-action="maximize" aria-label="全屏或还原设置" title="全屏或还原"></button>
+        </div>
+        <div class="window-caption" id="settings-label">设置</div>
+      </header>
+      <div class="settings-view" id="settings-view"></div>
     </section>
   </main>
 
   <nav class="dock" aria-label="程序坞">
     <button type="button" data-app="mail" title="邮件" aria-label="邮件"><span class="app-icon app-mail" aria-hidden="true"><i></i></span><span class="dock-label">邮件</span><span class="dock-badge" id="mail-unread" hidden></span></button>
     <button type="button" data-app="browser" title="浏览器" aria-label="浏览器"><span class="app-icon app-browser" aria-hidden="true"><i></i></span><span class="dock-label">浏览器</span></button>
-    <button type="button" data-app="chat" title="微信" aria-label="微信"><span class="app-icon app-chat" aria-hidden="true"><i></i></span><span class="dock-label">微信</span></button>
+    <button type="button" data-app="chat" title="微聊" aria-label="微聊"><span class="app-icon app-chat" aria-hidden="true"><i></i></span><span class="dock-label">微聊</span></button>
+    <button type="button" data-app="settings" title="设置" aria-label="设置"><span class="app-icon app-settings" aria-hidden="true"><i></i></span><span class="dock-label">设置</span></button>
     <button type="button" data-app="files" title="下载" aria-label="下载"><span class="app-icon app-files" aria-hidden="true"><i></i></span><span class="dock-label">下载</span></button>
   </nav>
   </div>
@@ -289,18 +304,6 @@
     <div id="changes-list"></div>
   </dialog>
 
-  <dialog id="test-reset-dialog" aria-labelledby="test-reset-title">
-    <div class="dialog-head">
-      <h2 id="test-reset-title">重置测试进度？</h2>
-      <button type="button" data-close aria-label="关闭">×</button>
-    </div>
-    <p>当前浏览器的校对进度、邮件、聊天、浏览记录和桌面布局将恢复到初始状态。页面会刷新并返回锁屏。</p>
-    <p id="test-reset-error" class="login-error" role="status" hidden></p>
-    <div class="dialog-actions">
-      <button type="button" data-close autofocus>取消</button>
-      <button type="button" id="test-reset-confirm" class="send">重置并刷新</button>
-    </div>
-  </dialog>
   <dialog id="delete-draft-dialog" aria-labelledby="delete-draft-title">
     <div class="dialog-head">
       <h2 id="delete-draft-title">删除这封草稿？</h2>

@@ -32,8 +32,13 @@
   const browserRoot = byId('browser-view');
   const browserStorageKey = 'yubao:browser:v1';
   const browserPages = new Map(GAME_BROWSER_CONTENT.pages.map((page) => [page.id, page]));
-  const browserHistory = readState(browserStorageKey, { entries: [{ type: 'start' }], index: 0 });
+  const browserState = restoreTabs(readState(browserStorageKey, {}));
   const browserToolbar = make('div', 'browser-toolbar');
+  const browserTabs = make('nav', 'browser-tabs');
+  browserTabs.setAttribute('aria-label', '浏览器标签页');
+  const tabsList = make('div', 'browser-tabs-list');
+  const newTab = appButton('browser-control browser-tab-new', '新建标签页', '+', addTab);
+  browserTabs.append(tabsList, newTab);
   const browserBody = make('div', 'browser-body');
   const addressForm = make('form', 'browser-address-form');
   const address = make('input', 'browser-address');
@@ -48,11 +53,95 @@
   const go = appButton('browser-control browser-go', '前往', '→', submitAddress);
   addressForm.append(address, go);
   browserToolbar.append(back, forward, addressForm, refresh, home);
-  browserRoot.append(browserToolbar, browserBody);
+  browserRoot.append(browserToolbar, browserTabs, browserBody);
   addressForm.addEventListener('submit', (event) => {
     event.preventDefault();
     submitAddress();
   });
+
+  function tabWithHistory(id, history = {}) {
+    const entries = Array.isArray(history.entries) && history.entries.length ? history.entries : [{ type: 'start' }];
+    const index = Number.isInteger(history.index) ? Math.min(Math.max(history.index, 0), entries.length - 1) : 0;
+    return { id, entries, index };
+  }
+
+  function restoreTabs(saved) {
+    const tabs = [];
+    if (Array.isArray(saved.tabs)) {
+      for (const entry of saved.tabs) {
+        if (Number.isSafeInteger(entry?.id) && entry.id > 0 && !tabs.some(({ id }) => id === entry.id)) {
+          tabs.push(tabWithHistory(entry.id, entry));
+        }
+      }
+    }
+    if (!tabs.length) tabs.push(tabWithHistory(1, saved));
+    const activeId = tabs.some(({ id }) => id === saved.activeId) ? saved.activeId : tabs[0].id;
+    const lastId = tabs.reduce((max, { id }) => Math.max(max, id), 0);
+    const nextId = Number.isSafeInteger(saved.nextId) && saved.nextId > lastId ? saved.nextId : lastId + 1;
+    return { tabs, activeId, nextId };
+  }
+
+  function activeTab() {
+    return browserState.tabs.find(({ id }) => id === browserState.activeId);
+  }
+
+  function addTab() {
+    const tab = tabWithHistory(browserState.nextId++);
+    browserState.tabs.push(tab);
+    browserState.activeId = tab.id;
+    renderBrowser();
+    address.focus({ preventScroll: true });
+  }
+
+  function closeTab(id) {
+    const index = browserState.tabs.findIndex((tab) => tab.id === id);
+    if (index < 0) return;
+    browserState.tabs.splice(index, 1);
+    if (!browserState.tabs.length) {
+      addTab();
+      return;
+    }
+    if (browserState.activeId === id) browserState.activeId = browserState.tabs[Math.min(index, browserState.tabs.length - 1)].id;
+    renderBrowser();
+    tabsList.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
+  }
+
+  function tabTitle(tab) {
+    const route = tab.entries[tab.index];
+    if (route?.type === 'page') return browserPages.get(route.id)?.title ?? '起始页';
+    if (route?.type === 'search' || route?.type === 'missing') return route.text;
+    return '起始页';
+  }
+
+  function renderTabs() {
+    const originalScroll = tabsList.scrollLeft;
+    const items = browserState.tabs.map((tab) => {
+      const active = tab.id === browserState.activeId;
+      const item = make('div', 'browser-tab-item');
+      item.classList.toggle('active', active);
+      const title = tabTitle(tab);
+      const pick = button('browser-tab-pick', title, () => {
+        if (browserState.activeId === tab.id) return;
+        browserState.activeId = tab.id;
+        renderBrowser();
+        tabsList.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
+      });
+      pick.title = title;
+      pick.setAttribute('aria-pressed', String(active));
+      const close = appButton('browser-tab-close', '关闭标签页：' + title, '×', () => closeTab(tab.id));
+      item.append(pick, close);
+      return item;
+    });
+    tabsList.replaceChildren(...items);
+    tabsList.scrollLeft = originalScroll;
+    const selected = tabsList.querySelector('.active');
+    if (selected && tabsList.clientWidth) {
+      const track = tabsList.getBoundingClientRect();
+      const tab = selected.getBoundingClientRect();
+      if (tab.left < track.left) tabsList.scrollLeft += tab.left - track.left;
+      else if (tab.right > track.right) tabsList.scrollLeft += tab.right - track.right;
+    }
+  }
 
   function canonicalAddress(value) {
     try {
@@ -84,6 +173,7 @@
   }
 
   function navigate(next) {
+    const browserHistory = activeTab();
     const active = browserHistory.entries[browserHistory.index];
     if (JSON.stringify(active) !== JSON.stringify(next)) {
       browserHistory.entries.splice(browserHistory.index + 1, Infinity, next);
@@ -94,6 +184,7 @@
   }
 
   function travel(delta) {
+    const browserHistory = activeTab();
     const next = browserHistory.index + delta;
     if (next < 0 || next >= browserHistory.entries.length) return;
     browserHistory.index = next;
@@ -184,6 +275,7 @@
   }
 
   function renderBrowser() {
+    const browserHistory = activeTab();
     const route = browserHistory.entries[browserHistory.index] ?? { type: 'start' };
     const page = route.type === 'page' ? browserPages.get(route.id) : undefined;
     let content;
@@ -206,24 +298,48 @@
     browserBody.replaceChildren(content);
     updateStartClock();
     browserBody.scrollTop = 0;
-    saveState(browserStorageKey, browserHistory);
+    renderTabs();
+    saveState(browserStorageKey, browserState);
   }
 
   window.addEventListener('keydown', (event) => {
-    if (frontWindow?.dataset.window !== 'browser' || browserRoot.closest('[hidden]') || !(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== 'l') return;
-    event.preventDefault();
-    address.focus();
-    address.select();
+    if (frontWindow?.dataset.window !== 'browser' || browserRoot.closest('[hidden]') || !(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey) return;
+    const key = event.key.toLowerCase();
+    if (key === 't') {
+      event.preventDefault();
+      addTab();
+    } else if (key === 'w') {
+      event.preventDefault();
+      closeTab(browserState.activeId);
+    } else if (key === 'l') {
+      event.preventDefault();
+      address.focus();
+      address.select();
+    }
   });
   renderBrowser();
 
   const chatRoot = byId('chat-view');
   const chatStorageKey = 'yubao:chat:v1';
-  const chatState = readState(chatStorageKey, { selected: null, changes: {}, triggered: {}, last: {} });
+  const chatState = { selected: null, changes: {}, triggered: {}, last: {}, contacts: [], likes: [], ...readState(chatStorageKey, {}) };
   const threads = new Map(GAME_CHAT_CONTENT.map((thread) => [thread.id, thread]));
-  let selected = threads.get(chatState.selected) ?? GAME_CHAT_CONTENT[0];
+  let selected = contactThreads().find(({ id }) => id === chatState.selected) ?? contactThreads()[0];
+  let selectedContact;
   let shownOnMobile = false;
 
+  const chatNavigation = make('nav', 'chat-navigation');
+  chatNavigation.setAttribute('aria-label', '微聊导航');
+  const rail = [['chats', '聊天'], ['contacts', '通讯录'], ['moments', '朋友圈']].map(([key, label]) => {
+    const control = button('chat-nav-item', '', () => showChatSection(key));
+    control.dataset.section = key;
+    const mark = make('span', 'chat-nav-icon');
+    mark.setAttribute('aria-hidden', 'true');
+    control.append(mark, make('span', '', label));
+    return control;
+  });
+  chatNavigation.append(...rail);
+
+  const chatsPane = make('div', 'chat-workspace chat-conversations');
   const chatSidebar = make('aside', 'chat-sidebar');
   const chatSearch = make('input', 'chat-search');
   chatSearch.type = 'search';
@@ -256,10 +372,135 @@
   send.type = 'submit';
   chatForm.append(chatInput, send);
   chatMain.append(chatHeader, chatLog, chatForm);
-  chatRoot.append(chatSidebar, chatMain);
+  chatsPane.append(chatSidebar, chatMain);
+
+  const contactPane = make('section', 'chat-workspace chat-contacts');
+  const contactSidebar = make('aside', 'chat-sidebar');
+  const contactHeading = make('h2', 'chat-sidebar-heading', '通讯录');
+  const contactSearch = make('input', 'chat-search');
+  contactSearch.type = 'search';
+  contactSearch.placeholder = '搜索好友 ID 或昵称';
+  contactSearch.autocomplete = 'off';
+  contactSearch.setAttribute('aria-label', '搜索好友 ID 或昵称');
+  const contactList = make('div', 'chat-list');
+  const contactDetails = make('div', 'chat-contact-details');
+  contactSidebar.append(contactHeading, contactSearch, contactList);
+  contactPane.append(contactSidebar, contactDetails);
+
+  const momentsPane = make('section', 'chat-workspace chat-moments');
+  const momentsHeader = make('header', 'chat-header');
+  momentsHeader.append(make('h1', '', '朋友圈'));
+  const momentsFeed = make('div', 'chat-moments-feed');
+  momentsPane.append(momentsHeader, momentsFeed);
+  chatRoot.append(chatNavigation, chatsPane, contactPane, momentsPane);
 
   const drafts = new Map();
   const chatTime = new Intl.DateTimeFormat('zh-CN', { hour: '2-digit', minute: '2-digit', hour12: false });
+
+  function hasContact(profile) {
+    return profile.addedByDefault !== false || chatState.contacts.includes(profile.id);
+  }
+
+  function contactThreads() {
+    return [...threads.values()].filter(hasContact);
+  }
+
+  function showChatSection(section) {
+    for (const control of rail) control.setAttribute('aria-pressed', String(control.dataset.section === section));
+    chatsPane.hidden = section !== 'chats';
+    contactPane.hidden = section !== 'contacts';
+    momentsPane.hidden = section !== 'moments';
+    if (section === 'contacts') renderContacts();
+    if (section === 'moments') renderMoments();
+  }
+
+  function openConversation(thread) {
+    if (selected) drafts.set(selected.id, chatInput.value);
+    selected = thread;
+    shownOnMobile = true;
+    chatState.selected = thread.id;
+    saveState(chatStorageKey, chatState);
+    showChatSection('chats');
+    renderThreads();
+    renderConversation();
+    chatTitle.focus({ preventScroll: true });
+  }
+
+  function renderContacts() {
+    const query = normalize(contactSearch.value);
+    const matches = [...threads.values()].filter((profile) => {
+      if (!query) return hasContact(profile);
+      return [profile.name, profile.id, profile.handle, ...(profile.alias ?? [])].some((value) => value && normalize(value).includes(query));
+    });
+    contactList.replaceChildren(...matches.map((profile) => {
+      const pick = button('chat-thread contact-thread', '', () => {
+        selectedContact = profile;
+        renderContacts();
+        contactDetails.querySelector('h2')?.focus({ preventScroll: true });
+      });
+      pick.setAttribute('aria-pressed', String(profile === selectedContact));
+      const copy = make('span', 'chat-thread-copy');
+      copy.append(make('span', 'chat-thread-name', profile.name), make('span', 'chat-thread-preview', profile.handle ?? profile.id));
+      pick.append(avatar(profile), copy);
+      if (!hasContact(profile)) pick.append(make('span', 'chat-contact-tag', '未添加'));
+      return pick;
+    }));
+    if (!matches.length) contactList.append(make('p', 'chat-empty', '没有找到联系人'));
+    if (selectedContact && !matches.includes(selectedContact)) selectedContact = undefined;
+    renderContactDetails();
+  }
+
+  function renderContactDetails() {
+    if (!selectedContact) {
+      contactDetails.replaceChildren(make('p', 'chat-empty', '选择一位联系人'));
+      return;
+    }
+    const profile = selectedContact;
+    const name = make('h2', '', profile.name);
+    name.tabIndex = -1;
+    const action = hasContact(profile)
+      ? button('chat-send', '发消息', () => openConversation(profile))
+      : button('chat-send', '添加好友', () => {
+        if (!hasContact(profile)) chatState.contacts.push(profile.id);
+        saveState(chatStorageKey, chatState);
+        renderContacts();
+        renderThreads();
+        contactDetails.querySelector('button')?.focus({ preventScroll: true });
+      });
+    contactDetails.replaceChildren(avatar(profile), name, make('p', 'chat-contact-handle', '微聊号 ' + (profile.handle ?? profile.id)), action);
+  }
+
+  function renderMoments() {
+    const posts = [];
+    for (const post of GAME_CHAT_MOMENTS) {
+      const profile = post.author === 'self' ? GAME_CHAT_SELF : threads.get(post.author);
+      if (!profile || (post.author !== 'self' && !hasContact(profile))) continue;
+      const entry = make('article', 'chat-moment');
+      const author = profile.name ?? '周宁';
+      const copy = make('div', 'chat-moment-copy');
+      const footer = make('footer', 'chat-moment-footer');
+      const like = button('chat-moment-like', '', () => {
+        const index = chatState.likes.indexOf(post.id);
+        if (index < 0) chatState.likes.push(post.id);
+        else chatState.likes.splice(index, 1);
+        saveState(chatStorageKey, chatState);
+        setLiked();
+      });
+      function setLiked() {
+        const liked = chatState.likes.includes(post.id);
+        like.textContent = liked ? '♥ 已赞' : '♡ 赞';
+        like.setAttribute('aria-pressed', String(liked));
+        like.setAttribute('aria-label', (liked ? '取消点赞' : '点赞') + '：' + author);
+      }
+      setLiked();
+      footer.append(make('time', '', post.time), like);
+      copy.append(make('h2', '', author), make('p', '', post.text), footer);
+      entry.append(avatar(profile), copy);
+      posts.push(entry);
+    }
+    if (!posts.length) posts.push(make('p', 'chat-empty', '暂无动态'));
+    momentsFeed.replaceChildren(...posts);
+  }
 
   function allMessages(thread) {
     return [...thread.messages, ...(chatState.changes[thread.id] ?? [])];
@@ -285,22 +526,13 @@
 
   function renderThreads() {
     const query = normalize(chatSearch.value);
-    const ordered = [...threads.values()].sort((first, second) => (chatState.last[second.id] ?? 0) - (chatState.last[first.id] ?? 0));
+    const ordered = contactThreads().sort((first, second) => (chatState.last[second.id] ?? 0) - (chatState.last[first.id] ?? 0));
     const list = [];
     for (const thread of ordered) {
       const messages = allMessages(thread);
       if (query && !normalize(thread.name).includes(query) && !messages.some(({ text }) => normalize(text).includes(query))) continue;
       const latest = messages.at(-1);
-      const item = button('chat-thread', '', () => {
-        if (selected) drafts.set(selected.id, chatInput.value);
-        selected = thread;
-        shownOnMobile = true;
-        chatState.selected = thread.id;
-        saveState(chatStorageKey, chatState);
-        renderThreads();
-        renderConversation();
-        chatTitle.focus({ preventScroll: true });
-      });
+      const item = button('chat-thread', '', () => openConversation(thread));
       item.setAttribute('aria-pressed', String(selected?.id === thread.id));
       const copy = make('span', 'chat-thread-copy');
       const name = make('span', 'chat-thread-name', thread.name);
@@ -314,7 +546,7 @@
   }
 
   function renderConversation() {
-    chatTitle.textContent = selected?.name ?? '微信';
+    chatTitle.textContent = selected?.name ?? '微聊';
     chatInput.value = selected ? drafts.get(selected.id) ?? '' : '';
     chatForm.hidden = !selected;
     chatLog.replaceChildren();
@@ -363,6 +595,7 @@
   }
 
   chatSearch.addEventListener('input', renderThreads);
+  contactSearch.addEventListener('input', renderContacts);
   chatInput.addEventListener('input', () => { send.disabled = !chatInput.value.trim(); });
   chatInput.addEventListener('keydown', (event) => {
     if (event.key !== 'Enter' || event.shiftKey || event.isComposing || event.keyCode === 229) return;
@@ -375,4 +608,5 @@
   });
   renderThreads();
   renderConversation();
+  showChatSection('chats');
 })();

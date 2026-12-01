@@ -64,13 +64,12 @@ function authenticateMail(allowed) {
   writeSession(sessionKeys.mail, allowed);
   setMailAccess(allowed);
   if (allowed) byId('mail-sidebar').querySelector('[aria-current]')?.focus({ preventScroll: true });
-  else if (!byId('mail-window').hidden) byId('mail-password').focus({ preventScroll: true });
+  else if (!byId('mail-window').hidden) byId('mail-address').focus({ preventScroll: true });
 }
 
 byId('lock-name').textContent = MAIL_CONTENT.profile.name;
 byId('lock-note-title').textContent = MAIL_CONTENT.computer.noteTitle;
 byId('mail-note-title').textContent = MAIL_CONTENT.mailbox.noteTitle;
-byId('mail-login-address').textContent = MAIL_CONTENT.profile.address;
 byId('mail-account').textContent = MAIL_CONTENT.profile.address;
 byId('lock-note-lines').append(...MAIL_CONTENT.computer.noteLines.map((line) => make('p', '', line)));
 byId('mail-note-lines').append(...MAIL_CONTENT.mailbox.noteLines.map((line) => make('p', '', line)));
@@ -85,10 +84,24 @@ lockHint.addEventListener('click', () => { lockNote.open = !lockNote.open; });
 lockNote.addEventListener('toggle', () => lockHint.setAttribute('aria-expanded', String(lockNote.open)));
 byId('computer-password').addEventListener('input', () => { byId('computer-error').textContent = ''; });
 
-mailLogin.addEventListener('submit', (event) => checkPassword(
-  event, 'mail-password', 'mail-login-error', MAIL_CONTENT.mailbox, () => authenticateMail(true),
-));
-byId('mail-password').addEventListener('input', () => { byId('mail-login-error').textContent = ''; });
+mailLogin.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const address = byId('mail-address');
+  const password = byId('mail-password');
+  const accountMatches = address.value.normalize('NFKC').trim().toLowerCase() === MAIL_CONTENT.profile.address;
+  const passwordMatches = password.value.normalize('NFKC').trim() === MAIL_CONTENT.mailbox.password;
+  if (accountMatches && passwordMatches) {
+    authenticateMail(true);
+    return;
+  }
+  byId('mail-login-error').textContent = MAIL_CONTENT.mailbox.error;
+  const field = accountMatches ? password : address;
+  field.focus();
+  field.select();
+});
+for (const field of [byId('mail-address'), byId('mail-password')]) {
+  field.addEventListener('input', () => { byId('mail-login-error').textContent = ''; });
+}
 byId('mail-logout').addEventListener('click', () => authenticateMail(false));
 
 byId('lock-computer').addEventListener('click', () => {
@@ -96,30 +109,6 @@ byId('lock-computer').addEventListener('click', () => {
   writeSession(sessionKeys.computer, false);
   authenticateMail(false);
   showComputer(false, true);
-});
-
-byId('test-reset').addEventListener('click', () => {
-  closeMenus();
-  byId('test-reset-error').hidden = true;
-  byId('test-reset-dialog').showModal();
-});
-
-byId('test-reset-confirm').addEventListener('click', () => {
-  try {
-    const gameStorage = [window.localStorage, window.sessionStorage];
-    for (const storage of gameStorage) {
-      for (const key of Object.keys(storage)) {
-        if (key.startsWith('yubao:') || key.startsWith('yubao-office:') || key === 'language-desk:v1') {
-          storage.removeItem(key);
-        }
-      }
-    }
-    window.location.reload();
-  } catch {
-    const error = byId('test-reset-error');
-    error.textContent = '无法清除当前浏览器的测试存档。';
-    error.hidden = false;
-  }
 });
 
 function renderSystemMenu(menu) {

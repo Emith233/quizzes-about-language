@@ -20,7 +20,7 @@ const MAIL_CONTENT = {
       '邮箱密码就记这天，月和日各两位。',
       '邮箱：zhouning@yubao.test'
     ],
-    error: '邮箱密码不对，再试一次。'
+    error: '邮箱账号或密码不对，再试一次。'
   },
   personal: [],
   // 自写邮件匹配 { to, subject, body, reply }；默认无剧情回信。

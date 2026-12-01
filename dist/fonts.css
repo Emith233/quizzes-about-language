@@ -1,23 +1,7 @@
 @font-face {
-  font-family: "Office Xiaobiao Song";
-  src: local("FZXiaoBiaoSong-B05S"), local("FZXBSJW--GB1-0"), local("方正小标宋简体");
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
   font-family: "Office Song Title Web";
   src: url("./assets/fonts/noto-serif-sc-office-700.woff2") format("woff2");
   font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Office Fangsong Local";
-  src: local("FangSong_GB2312"), local("仿宋_GB2312"), local("FangSong"), local("STFangsong"), local("华文仿宋");
-  font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
@@ -44,12 +28,12 @@
   --mono: "SF Mono", Menlo, ui-monospace, monospace;
   --browser-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
   --browser-display: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
-  --official-title: "Office Xiaobiao Song", "Office Song Title Web", "Songti SC", "Noto Serif CJK SC", SimSun, "Zhuque Fangsong Web", serif;
-  --official-body: "Office Fangsong Local", "Office Fangsong Web", "Zhuque Fangsong Web", "Songti SC", serif;
+  --official-title: "Office Song Title Web", "Zhuque Fangsong Web", serif;
+  --official-body: "Office Fangsong Web", "Zhuque Fangsong Web", serif;
   --text-font: "SF Mono", Menlo, Consolas, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", ui-monospace, monospace;
 }
 
-/* GB/T 9704—2012 uses 二号小标宋 for titles and 三号仿宋 for body copy. */
+/* Use the same open Song and Fangsong faces on every device. */
 .paper {
   font-family: var(--official-body);
   color: #191a1b;

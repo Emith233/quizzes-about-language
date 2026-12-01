@@ -55,16 +55,6 @@ function setGameAvatar(target, path) {
   ];
   setGameAvatar(document.getElementById('lock-avatar'), accountAvatar);
 
-  async function prepareFont(localFont, webFont) {
-    try {
-      const faces = await document.fonts.load(localFont, '图书馆');
-      if (faces.some((font) => font.status === 'loaded')) return;
-    } catch {
-      // The browser may have no access to the requested local font.
-    }
-    await document.fonts.load(webFont, '图书馆');
-  }
-
   const ready = new Promise((resolve) => {
     if (document.readyState === 'complete') {
       resolve();
@@ -75,8 +65,8 @@ function setGameAvatar(target, path) {
   const tasks = [
     ...imagePaths.map(decodeGameImage),
     ...[...avatarPaths].map((path) => getGameAvatar(path).ready),
-    ready.then(() => prepareFont('16px "Office Fangsong Local"', '16px "Office Fangsong Web"')),
-    ready.then(() => prepareFont('700 22px "Office Xiaobiao Song"', '700 22px "Office Song Title Web"')),
+    ready.then(() => document.fonts.load('16px "Office Fangsong Web"', '图书馆')),
+    ready.then(() => document.fonts.load('700 22px "Office Song Title Web"', '图书馆')),
   ];
 
   let settled = 0;
