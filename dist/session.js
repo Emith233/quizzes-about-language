@@ -83,6 +83,16 @@ lockHint.addEventListener('click', () => { lockNote.open = !lockNote.open; });
 lockNote.addEventListener('toggle', () => lockHint.setAttribute('aria-expanded', String(lockNote.open)));
 byId('computer-code').addEventListener('input', () => { byId('computer-error').textContent = ''; });
 
+for (const id of ['computer-code', 'mail-code']) {
+  const input = byId(id);
+  const mask = input.nextElementSibling;
+  input.addEventListener('input', () => {
+    mask.textContent = '•'.repeat(Array.from(input.value).length);
+  });
+  input.addEventListener('scroll', () => { mask.scrollLeft = input.scrollLeft; });
+  input.form.addEventListener('reset', () => { mask.textContent = ''; });
+}
+
 mailLogin.addEventListener('submit', (event) => {
   event.preventDefault();
   const address = byId('game-mailbox');

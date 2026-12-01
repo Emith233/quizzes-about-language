@@ -41,9 +41,12 @@
       <img class="account-avatar" id="lock-avatar" alt="" width="82" height="82">
       <h1 id="lock-name">周宁</h1>
       <form id="computer-login">
-        <label class="visually-hidden" for="computer-code">游戏电脑口令</label>
+        <label class="visually-hidden" for="computer-code">电脑密码</label>
         <div class="login-entry">
-          <input id="computer-code" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="输入游戏口令" required aria-describedby="computer-error">
+          <div class="code-entry">
+            <input id="computer-code" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="输入密码" required aria-describedby="computer-error">
+            <span class="code-mask" aria-hidden="true"></span>
+          </div>
           <button type="submit" aria-label="解锁电脑">→</button>
           <button type="button" id="lock-hint" aria-label="查看交接便签" aria-controls="lock-note" aria-expanded="false">?</button>
         </div>
@@ -112,8 +115,7 @@
       <div class="editor-empty editor-fonts" id="editor-fonts" hidden>
         <h2>公文字体尚未就绪</h2>
         <p id="editor-font-status" role="status"></p>
-        <label for="editor-font-files">选择本机字体文件（TTF 或 OTF，可多选）</label>
-        <input id="editor-font-files" type="file" accept=".ttf,.otf" multiple>
+        <button class="send" type="button" id="retry-document-fonts" hidden>重新加载</button>
       </div>
       <div class="editor-document" id="editor-document" hidden>
       <div class="editor-strip">
@@ -217,10 +219,13 @@
         <span class="app-icon app-mail" aria-hidden="true"><i></i></span>
         <h2 id="mail-login-title">登录邮箱</h2>
         <form id="mail-login-form" autocomplete="off">
-          <label for="game-mailbox">游戏邮箱账号</label>
-          <input id="game-mailbox" type="text" inputmode="email" autocomplete="off" placeholder="游戏内邮箱地址" spellcheck="false" autocapitalize="none" required aria-describedby="mail-login-error">
-          <label for="mail-code">游戏邮箱口令</label>
-          <input id="mail-code" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" required aria-describedby="mail-login-error">
+          <label for="game-mailbox">邮箱账号</label>
+          <input id="game-mailbox" type="text" inputmode="email" autocomplete="off" placeholder="邮箱地址" spellcheck="false" autocapitalize="none" required aria-describedby="mail-login-error">
+          <label for="mail-code">密码</label>
+          <div class="code-entry">
+            <input id="mail-code" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" required aria-describedby="mail-login-error">
+            <span class="code-mask" aria-hidden="true"></span>
+          </div>
           <p class="login-error" id="mail-login-error" role="status"></p>
           <button type="submit" class="send">登录</button>
         </form>

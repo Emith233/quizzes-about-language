@@ -62,10 +62,11 @@ function setGameAvatar(target, path) {
     }
     document.addEventListener('DOMContentLoaded', resolve, { once: true });
   });
+  const fonts = ready.then(loadDocumentFonts);
   const tasks = [
     ...imagePaths.map(decodeGameImage),
     ...[...avatarPaths].map((path) => getGameAvatar(path).ready),
-    ready.then(loadLocalDocumentFonts),
+    fonts,
   ];
 
   let settled = 0;
@@ -77,7 +78,7 @@ function setGameAvatar(target, path) {
 
   let timer;
   const cutoff = new Promise((resolve) => { timer = setTimeout(resolve, 8000); });
-  Promise.all([ready, Promise.race([progress, cutoff])]).then(() => {
+  Promise.all([fonts, Promise.race([progress, cutoff])]).then(() => {
     clearTimeout(timer);
     screen.hidden = true;
     document.body.classList.remove('startup-active');
