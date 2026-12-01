@@ -219,9 +219,10 @@ h1, h2, h3, p, figure, blockquote { margin: 0; }
 .doc-meta { color: #617085; font: 650 11px/1.5 var(--mono), var(--sans); letter-spacing: .1em; }
 .paper h2 { font: 800 calc(32px * var(--zoom))/1.26 var(--serif); margin: 8px 0 20px; padding-bottom: 15px; border-bottom: 1px solid #e3e2d8; letter-spacing: -.02em; }
 .draft-text { font: 500 calc(19px * var(--zoom))/1.92 var(--serif); line-break: strict; }
+.draft-text p { text-align: justify; text-justify: inter-character; }
+.draft-text::selection, .draft-text ::selection { background: #e9e3d7; }
 .draft-text p + p { margin-top: 8px; }
 .phrase[role="button"] { border-radius: 2px; cursor: text; }
-.phrase[role="button"]:hover, .phrase.selected { background: #dfeaf8; }
 .phrase.edited { color: var(--red); text-decoration: underline #b1555a 1px; text-underline-offset: 4px; }
 .paper mark { background: #fff1ad; color: inherit; }
 .paper .current-match { background: #ffdc71; }

@@ -6,7 +6,7 @@ const documentFontSpecs = [
   },
   {
     family: 'Office Fangsong',
-    source: 'local("FangSong_GB2312"), url("./assets/fonts/zhuque-fangsong-office.woff2") format("woff2")',
+    source: 'local("FangSong_GB2312"), url("./assets/fonts/zhuque-fangsong-0.212.woff2") format("woff2")',
     weight: '400',
   },
 ];

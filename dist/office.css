@@ -332,7 +332,6 @@
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 }
-.phrase[role="button"]:not(.marked):hover { background: #deebf9; }
 .phrase.marked,
 .phrase[role="button"].marked {
   background: #f9e2e5;
@@ -344,7 +343,10 @@
   text-decoration-skip-ink: none;
   text-underline-offset: 4px;
 }
-.phrase[role="button"]:focus-visible { outline-offset: 2px; }
+.phrase[role="button"]:focus-visible {
+  outline: none;
+  text-decoration-thickness: 2px;
+}
 .receipt-result { margin: 13px 0 10px; padding: 10px 13px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; border-radius: 6px; background: #e9f4ed; color: #285640; }
 .receipt-result.returned { background: #f9e8ea; color: #7f3540; }
 @media (max-width: 760px) {
