@@ -12,6 +12,7 @@
   const defaults = { textSize: 'normal', reduceMotion: false };
   const numberOfCases = CASES.length;
   const caseIds = CASES.map((file) => new Set(unitsOf(file).map(({ id }) => id)));
+  for (const id of Object.keys(LEGACY_LIBRARY_MARKS)) caseIds[0].add(id);
   const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
   const isString = (value) => typeof value === 'string';
   const isBoolean = (value) => typeof value === 'boolean';

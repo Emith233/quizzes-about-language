@@ -9,13 +9,20 @@ function freshRecord() {
 
 function loadDesk() {
   const initial = {
-    active: 0, records: CASES.map(freshRecord), downloaded: [],
+    active: 0, records: CASES.map((file) => ({ ...freshRecord(), revision: file.revision })), downloaded: [],
     read: [], drafts: {}, outbox: [], rulesDownloaded: [], localReports: {}, storyInbox: [],
   };
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey));
     if (!saved?.records || saved.records.length !== CASES.length || !CASES[saved.active]) return initial;
-    return { ...initial, ...saved, records: saved.records.map((record) => ({ ...freshRecord(), ...record })) };
+    const restored = { ...initial, ...saved, records: saved.records.map((record) => ({ ...freshRecord(), ...record })) };
+    if (restored.records[0].revision !== CASES[0].revision) {
+      restored.records[0] = { ...initial.records[0], sealed: restored.records[0].sealed };
+      const oldDraft = restored.drafts['work-0'];
+      if (oldDraft) oldDraft.attachment = null;
+      delete restored.localReports[0];
+    }
+    return restored;
   } catch {
     return initial;
   }
@@ -106,7 +113,7 @@ function ruleName(index) {
 
 function ruleText(index) {
   const file = CASES[index];
-  return [file.ruleTitle, ...file.facts.map(([label, content]) => label + '\n' + content)].join('\n\n');
+  return [file.ruleTitle, ...(file.ruleDate ? [file.ruleDate] : []), ...file.facts.map(([label, content]) => label + '\n' + content)].join('\n\n');
 }
 
 function showTextFile(name, content) {
@@ -186,8 +193,12 @@ function renderFiles() {
 
 function reviewText(index, attachment) {
   const file = CASES[index];
-  const lines = unitsOf(file).filter((part) => attachment.marks.includes(part.id)).map((part, i) => (i + 1) + '. ' + part.text);
-  return [file.title + ' · 校对记录', '', '标记 ' + lines.length + ' 处', ...lines].join('\n');
+  const legacy = index === 0 && attachment.name.startsWith('闭馆通知');
+  const texts = legacy
+    ? Object.entries(LEGACY_LIBRARY_MARKS).filter(([id]) => attachment.marks.includes(id)).map(([, text]) => text)
+    : unitsOf(file).filter((part) => attachment.marks.includes(part.id)).map((part) => part.text);
+  const lines = texts.map((text, i) => (i + 1) + '. ' + text);
+  return [(legacy ? '图书馆临时闭馆通知' : file.title) + ' · 校对记录', '', '标记 ' + lines.length + ' 处', ...lines].join('\n');
 }
 
 function matchRanges(text, needle) {

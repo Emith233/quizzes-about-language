@@ -33,12 +33,13 @@ function inboxMessages() {
     });
     const receipts = desk.outbox.filter((item) => item.index === index).map((sent) => {
       const { passed } = sent.result;
+      const isLegacyLibrary = index === 0 && sent.attachment.name.startsWith('闭馆通知');
       const preview = passed
-        ? (index + 1 < CASES.length ? '复核通过。下一份原稿另发。' : '复核通过。今天的稿件都校完了。')
-        : '这份校对记录有出入，麻烦重新核对规则再发。';
+        ? (!isLegacyLibrary && message.passedBody || (index + 1 < CASES.length ? '复核通过。下一份原稿另发。' : '复核通过。今天的稿件都校完了。'))
+        : (!isLegacyLibrary && message.returnedBody || '这份校对记录有出入，麻烦重新核对规则再发。');
       return {
         id: 'receipt-' + sent.id, kind: 'receipt', index, from: message.from, address: message.address,
-        subject: CASES[index].short + (passed ? ' · 复核通过' : ' · 退回重校') + '（第 ' + sent.attachment.attempt + ' 次）',
+        subject: (isLegacyLibrary ? '闭馆通知' : CASES[index].short) + (passed ? ' · 复核通过' : ' · 退回重校') + '（第 ' + sent.attachment.attempt + ' 次）',
         preview, body: [preview], time: recentTime(sent.stamp), result: sent.result,
       };
     });
