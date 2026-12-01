@@ -62,7 +62,7 @@ function viewedFolder(inbox) {
   if (folder === 'work' || folder === 'personal') return inbox[folder];
   if (folder === 'sent') return desk.outbox.map((mail) => ({
     ...mail, kind: 'sent', from: mail.to, address: MAIL_CONTENT.profile.address,
-    preview: mail.body.split('\n')[0], time: recentTime(mail.stamp),
+    subject: mail.subject || '无主题', preview: mail.body.split('\n')[0], time: recentTime(mail.stamp),
   }));
   return Object.values(desk.drafts).map((draft) => ({
     ...draft, kind: 'draft', id: draft.sourceId, from: draft.to || '未填写收件人',
@@ -135,9 +135,9 @@ function renderMailList(messages) {
   list.replaceChildren(heading, ...rows);
 }
 
-function mailAttachment(title, type, action) {
+function mailAttachment(title, type, action, fileType) {
   const card = button('attachment-card', '', action);
-  const extension = title.endsWith('.doc') ? 'doc' : 'txt';
+  const extension = fileType ?? (title.endsWith('.doc') ? 'doc' : 'txt');
   const icon = make('span', 'document-kind kind-' + extension, extension.toUpperCase());
   icon.setAttribute('aria-hidden', 'true');
   const copy = make('span', 'attachment-copy');
@@ -177,11 +177,13 @@ function renderMessage(message) {
       mailAttachment(ruleName(message.index), '规则文件', () => showWorkReference(message.index)),
     );
   }
-  if (message.kind === 'sent' && message.attachment) {
-    attachments.append(mailAttachment(message.attachment.name, '校对记录', () => showReport(message.index, message.attachment)));
+  if (['sent', 'draft'].includes(message.kind) && message.attachment) {
+    const attachment = message.attachment;
+    attachments.append(attachment.type === JIHE_VOLUNTEER.key
+      ? volunteerMailAttachment(attachment)
+      : mailAttachment(attachment.name, '校对记录', () => showReport(message.index, attachment)));
   }
   if (message.kind === 'draft') {
-    if (message.attachment) attachments.append(mailAttachment(message.attachment.name, '校对记录', () => showReport(message.index, message.attachment)));
     attachments.append(
       button('send', '继续编辑', () => openCompose(message.id)),
       button('tool', '删除草稿…', () => askToDeleteDraft(message.id)),
@@ -270,8 +272,35 @@ function updateAttachment(draft) {
   return saved;
 }
 
+function volunteerMailAttachment(attachment) {
+  return mailAttachment(JIHE_VOLUNTEER.file, '报名表', () => openVolunteerForm(attachment.values, true), 'form');
+}
+
 function renderComposerAttachment(draft) {
   const container = byId('compose-attachment');
+  if (draft.newMail) {
+    container.hidden = false;
+    if (draft.attachment?.type === JIHE_VOLUNTEER.key) {
+      container.replaceChildren(volunteerMailAttachment(draft.attachment), button('tool', '移除', () => {
+        draft.attachment = null;
+        saveDesk();
+        renderComposerAttachment(draft);
+      }));
+    } else {
+      container.replaceChildren(button('tool', '添加报名表附件', () => {
+        const status = byId('compose-status');
+        if (!describeDownloadedFile(JIHE_VOLUNTEER.key)) {
+          status.textContent = '请先从校史馆招募公告下载报名表。';
+          return;
+        }
+        draft.attachment = { type: JIHE_VOLUNTEER.key, values: { ...desk.volunteerForm } };
+        draft.stamp = Date.now();
+        status.textContent = saveDesk() ? '已添加报名表附件。' : '附件未能保存在本机。';
+        renderComposerAttachment(draft);
+      }));
+    }
+    return;
+  }
   if (draft.index === undefined) {
     container.replaceChildren();
     container.hidden = true;
@@ -333,6 +362,16 @@ function openCompose(id) {
   openWindow('compose');
   if (fresh) recipient.focus({ preventScroll: true });
   else if (!fixed) body.focus({ preventScroll: true });
+}
+
+function replyToVolunteerApplication(mail) {
+  const accepted = mail.subject === JIHE_VOLUNTEER.subject && mail.attachment?.type === JIHE_VOLUNTEER.key;
+  const reply = accepted ? '您的报名已经收到，请等待初审。' : '请核对您发送的邮件主题或内容。';
+  desk.storyInbox.push({
+    id: 'volunteer-reply-' + mail.id, folder: 'personal', from: '济河大学校史馆',
+    address: JIHE_VOLUNTEER.address, subject: 'Re: ' + (mail.subject || '无主题'),
+    stamp: mail.stamp, preview: reply, body: [reply],
+  });
 }
 
 function replyToConfiguredMail(mail) {
@@ -401,7 +440,8 @@ function sendReply(event) {
   }
   const subject = fixed ? 'Re: ' + source.subject : draft.subject.trim();
   const body = fixed ? source.replyBody : draft.body.trim();
-  if (!subject || !body) {
+  const volunteerApplication = draft.newMail && to.toLowerCase() === JIHE_VOLUNTEER.address;
+  if (!volunteerApplication && (!subject || !body)) {
     byId('compose-status').textContent = '请填写主题和正文。';
     return;
   }
@@ -418,7 +458,8 @@ function sendReply(event) {
   const result = fixed ? assess(source.index, draft.attachment.marks) : undefined;
   const sent = { ...draft, to, subject, body, stamp, id: 'sent-' + composeSource + '-' + (desk.outbox.length + 1), result };
   desk.outbox.unshift(sent);
-  if (draft.newMail) replyToConfiguredMail(sent);
+  if (volunteerApplication) replyToVolunteerApplication(sent);
+  else if (draft.newMail) replyToConfiguredMail(sent);
   if (result?.passed) desk.records[source.index].sealed = true;
   delete desk.drafts[composeSource];
   composeSource = undefined;
@@ -429,7 +470,7 @@ function sendReply(event) {
   selectMailbox('sent', sent.id);
   byId('mail-status').textContent = result
     ? (result.passed ? '复核通过，回执已到。' : '复核退回，请查看工作信函。')
-    : '已发送';
+    : (volunteerApplication ? '已发送，有新回信，请查看私人信函。' : '已发送');
 }
 
 byId('mail-back').addEventListener('click', () => { showMessage = false; renderMail(); });

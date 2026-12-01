@@ -130,3 +130,17 @@
   .mail-tools .tool-glyph { display: none; }
   .app-browser i { scale: .85; }
 }
+
+.volunteer-window { top: clamp(46px, 13vh, 124px); left: max(18px, calc(50% - 255px)); width: min(510px, calc(100% - 36px)); height: min(460px, calc(100% - 115px)); }
+.volunteer-form { flex: 1; min-height: 0; overflow: auto; padding: 18px; background: #fff; }
+.volunteer-fields { display: grid; gap: 11px; }
+.volunteer-field { display: grid; grid-template-columns: minmax(8rem, 1fr) minmax(0, 1.2fr); gap: 10px; align-items: center; }
+.volunteer-field :is(input, select) { width: 100%; min-height: 34px; padding: 4px 8px; border: 1px solid #aebaca; border-radius: 4px; background: #fbfcff; color: #283a51; font: inherit; }
+.volunteer-field select:disabled { opacity: 1; }
+.volunteer-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px; }
+.volunteer-actions p { margin: 0; }
+.document-kind.kind-form { border-color: #a3c2ae; color: #285e43; background: #e4f1e9; }
+.document-kind.kind-form::after { background: #b1ceb9; }
+@media (max-width: 420px) {
+  .volunteer-field { grid-template-columns: 1fr; gap: 4px; }
+}

@@ -1,3 +1,7 @@
+function universityArticleText(text) {
+  return text.split('**').map((part, index) => index % 2 ? make('strong', '', part) : part);
+}
+
 function renderJiheUniversity(page, visit) {
   const content = make('article', 'university');
   const home = JIHE_UNIVERSITY_PAGES[0];
@@ -79,8 +83,35 @@ function renderJiheUniversity(page, visit) {
       const paragraph = make('p', '');
       const clause = line.match(/^(第[一二三四五六七八九十]+条) (.+)$/);
       if (clause) paragraph.append(make('strong', '', clause[1]), '　', clause[2]);
-      else paragraph.textContent = line;
+      else paragraph.append(...universityArticleText(line));
       body.append(paragraph);
+    }
+    for (const section of page.sections ?? []) {
+      body.append(make('h2', '', section.title));
+      if (section.text) {
+        body.append(make('p', '', section.text));
+        continue;
+      }
+      const list = make(section.ordered ? 'ol' : 'ul', 'university-article-list');
+      if (section.application) {
+        const item = make('li', '');
+        const download = button('university-download', '《' + JIHE_VOLUNTEER.file + '》', downloadVolunteerForm);
+        download.setAttribute('aria-label', '下载' + JIHE_VOLUNTEER.file);
+        item.append(make('strong', '', '报名方式'), '：下载附件中的', download, '，填写后发送至邮箱 ',
+          JIHE_VOLUNTEER.address, '（邮件主题请用：', JIHE_VOLUNTEER.subject, '）。');
+        list.append(item);
+      }
+      for (const [label, text] of section.items) {
+        const item = make('li', '');
+        item.append(make('strong', '', label), '：', ...universityArticleText(text));
+        list.append(item);
+      }
+      body.append(list);
+    }
+    if (page.signature) {
+      const signature = make('p', 'university-signature');
+      signature.append(make('strong', '', page.signature[0]), make('br'), page.signature[1]);
+      body.append(signature);
     }
     article.append(body);
     if (page.links?.length) {

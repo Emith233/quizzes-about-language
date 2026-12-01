@@ -18,6 +18,7 @@
   <script src="./mail-content.js" defer></script>
   <script src="./desktop.js" defer></script>
   <script src="./icons.js" defer></script>
+  <script src="./volunteer.js" defer></script>
   <script src="./game.js" defer></script>
   <script src="./mail.js" defer></script>
   <script src="./university-content.js" defer></script>
@@ -196,6 +197,18 @@
       <div class="text-content"><pre class="plain-document" id="plain-text" tabindex="0"></pre></div>
     </section>
 
+    <section class="window volunteer-window" id="volunteer-window" data-window="volunteer" data-name="报名表" aria-labelledby="volunteer-label" hidden>
+      <header class="window-titlebar" data-drag>
+        <div class="window-controls">
+          <button type="button" data-window-action="close" aria-label="关闭报名表" title="关闭"></button>
+          <button type="button" data-window-action="minimize" aria-label="最小化报名表" title="最小化"></button>
+          <button type="button" data-window-action="maximize" aria-label="放大或还原报名表" title="全屏或还原"></button>
+        </div>
+        <div class="window-caption" id="volunteer-label">校史馆志愿讲解员报名表</div>
+      </header>
+      <form class="volunteer-form" id="volunteer-form"></form>
+    </section>
+
     <section class="window notes-window" id="notes-window" data-window="notes" data-name="便签" aria-labelledby="notes-label" hidden>
       <header class="window-titlebar" data-drag>
         <div class="window-controls">
@@ -262,9 +275,9 @@
       <form id="compose-form" class="compose-content">
         <div class="compose-tools"><button class="send" type="submit">发送 <span aria-hidden="true">↗</span></button><p id="compose-status" role="status"></p><button type="button" class="tool" id="compose-delete">删除草稿…</button></div>
         <div class="compose-field"><label for="compose-to">收件人</label><input id="compose-to" maxlength="254" required autocomplete="off"></div>
-        <div class="compose-field"><label for="compose-subject">主题</label><input id="compose-subject" maxlength="140" required></div>
+        <div class="compose-field"><label for="compose-subject">主题</label><input id="compose-subject" maxlength="140"></div>
         <label class="visually-hidden" for="compose-body">邮件正文</label>
-        <textarea id="compose-body" maxlength="5000" required></textarea>
+        <textarea id="compose-body" maxlength="5000"></textarea>
         <div class="compose-attachment" id="compose-attachment"></div>
       </form>
     </section>

@@ -162,6 +162,9 @@ function downloadedFiles() {
       add(index, 'report-' + local.attempt, local.name, 'txt', '未提交', (name) => showReport(index, local, name));
     }
   }
+  if (desk.volunteerForm !== undefined) {
+    files.push({ key: JIHE_VOLUNTEER.key, name: JIHE_VOLUNTEER.file, type: 'form', status: '', open: () => openVolunteerForm() });
+  }
   return files;
 }
 
@@ -180,7 +183,7 @@ function fileRow(file) {
   icon.setAttribute('aria-hidden', 'true');
   const name = make('span', 'file-row-name');
   name.append(icon, make('span', '', file.name));
-  item.append(name, make('span', 'file-row-type', file.type === 'doc' ? 'Word 文稿' : '纯文本'), make('span', 'file-row-status', file.status));
+  item.append(name, make('span', 'file-row-type', { doc: 'Word 文稿', txt: '纯文本', form: '可填写表单' }[file.type]), make('span', 'file-row-status', file.status));
   return item;
 }
 

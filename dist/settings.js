@@ -59,7 +59,9 @@
     return isObject(message) && stringFields(message, ['sourceId', 'to', 'subject', 'body'])
       && isStamp(message.stamp) && either(message.index, isCase)
       && either(message.newMail, isBoolean)
-      && (message.attachment === null || validAttachment(message.attachment, message.index));
+      && (message.attachment === null || validAttachment(message.attachment, message.index)
+        || (message.newMail === true && message.attachment?.type === JIHE_VOLUNTEER.key
+          && validVolunteerForm(message.attachment.values)));
   }
 
   function validSent(message) {
@@ -77,6 +79,7 @@
   function validGame(value) {
     return isObject(value) && isCase(value.active)
       && Array.isArray(value.records) && value.records.length === numberOfCases && value.records.every(validRecord)
+      && either(value.volunteerForm, validVolunteerForm)
       && arrayOf(value.downloaded, isCase) && arrayOf(value.rulesDownloaded, isCase) && arrayOf(value.read, isString)
       && mapOf(value.drafts, (draft, id) => validMessage(draft) && draft.sourceId === id)
       && arrayOf(value.outbox, validSent)

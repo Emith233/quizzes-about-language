@@ -67,3 +67,10 @@
   .university-header-inner { flex-direction: column; align-items: flex-start; gap: .35rem; padding-block: .85rem .45rem; }
   .university-news { grid-template-columns: 1fr; }
 }
+
+.university-copy h2 { margin: 1.4rem 0 .55rem; color: var(--university-green); font: 650 1.2rem/1.5 var(--university-serif); }
+.university-article-list { margin: 0 0 1rem; padding-inline-start: 1.4rem; }
+.university-article-list li + li { margin-top: .4rem; }
+.university .university-download { padding: 0; color: var(--university-green); font-weight: 650; text-decoration: underline; text-underline-offset: .2em; }
+.university-download:hover { text-decoration-thickness: .12em; }
+.university-copy .university-signature { text-align: end; margin-top: 2rem; }
