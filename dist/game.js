@@ -92,7 +92,8 @@ function openFile(index) {
 }
 
 function fileName(index) {
-  return CASES[index].short + '（原稿）.doc';
+  const file = CASES[index];
+  return (file.attachmentTitle ?? file.short) + '（原稿）.doc';
 }
 
 function reviewName(index, attempt) {
@@ -194,7 +195,8 @@ function renderFiles() {
 function reviewText(index, attachment) {
   const file = CASES[index];
   const legacy = index === 0 && attachment.name.startsWith('闭馆通知');
-  const texts = legacy
+  const earlierMarks = index === 0 && attachment.marks.some((id) => Object.hasOwn(LEGACY_LIBRARY_MARKS, id));
+  const texts = earlierMarks
     ? Object.entries(LEGACY_LIBRARY_MARKS).filter(([id]) => attachment.marks.includes(id)).map(([, text]) => text)
     : unitsOf(file).filter((part) => attachment.marks.includes(part.id)).map((part) => part.text);
   const lines = texts.map((text, i) => (i + 1) + '. ' + text);
@@ -252,6 +254,7 @@ function renderDraft() {
   const needle = query.value.trim().toLocaleLowerCase();
   matches = [];
   byId('file-name').textContent = fileName(desk.active);
+  byId('file-name').title = fileName(desk.active);
   const last = desk.outbox.find((message) => message.index === desk.active);
   byId('draft-status').textContent = record.sealed ? '已通过' : last ? '已退回' : '待校对';
   byId('draft-status').classList.toggle('stage-sealed', record.sealed);

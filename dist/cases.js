@@ -8,7 +8,18 @@ const LEGACY_LIBRARY_MARKS = {
   "borrowing": "人工借阅和续借暂停",
   "consult": "人工咨询照常办理",
   "pickup": "预约图书在一楼服务台领取",
-  "reserve": "周五未取的，复开后两个开放日内仍可领取"
+  "reserve": "周五未取的，复开后两个开放日内仍可领取",
+  "campus-card": "校内师生凭本人有效图书证入馆",
+  "alumni-id": "济河大学校友凭校友总会发放的“校友卡”即可直接入馆阅览，无需额外查验其他证件",
+  "odorous-food": "馆内禁止携带重气味食物",
+  "food-and-drink": "允许读者携带置于防溢出容器内的各类饮品（含低度果酒）以及无气味的外卖轻食盒餐，在阅览区安静食用",
+  "recycling": "做好垃圾分类",
+  "quiet": "馆内请保持安静",
+  "phone-smoking": "入馆后请将手机调至低音量或震动状态；严禁在阅览室及走廊吸烟，有需要者请前往指定吸烟区",
+  "overnight": "每日闭馆后允许将非贵重书籍留置于固定座位过夜",
+  "no-staying": "人员严禁滞留馆内",
+  "events-office": "请提前一天向一楼总服务台口头报备",
+  "approval": "经同意后方可进行",
 };
 
 function clause(id, text, rule) {
@@ -17,7 +28,7 @@ function clause(id, text, rule) {
 
 const CASES = [
   {
-    short: '图书馆通告', kind: '图书馆通告', type: '通告', id: '01', revision: 'library-20241021',
+    short: '图书馆通告', kind: '图书馆通告', type: '通告', id: '01', revision: 'library-segments-v2', attachmentTitle: '关于校庆周期间济河大学图书馆入馆及服务安排的通告',
     title: '关于校庆周期间济河大学图书馆入馆及服务安排的通告', signoff: '济河大学图书馆',
     ruleTitle: '济河大学图书馆入馆管理办法', ruleDate: '2024年10月21日修订',
     facts: [
@@ -36,13 +47,13 @@ const CASES = [
       ["第十三条", "本办法由济河大学图书馆负责解释。"],
     ],
     paragraphs: [
-      ["各位读者："],
-      ["为迎接校庆周，方便返校校友及在校师生利用馆藏资源，现将近期入馆及在馆须知重申如下，请大家共同遵守："],
-      ["1. 入馆凭证：", clause("campus-card", "校内师生凭本人有效图书证入馆"), "。", clause("alumni-id", "济河大学校友凭校友总会发放的“校友卡”即可直接入馆阅览，无需额外查验其他证件", 2), "。"],
-      ["2. 饮食管理：", clause("odorous-food", "馆内禁止携带重气味食物"), "，但", clause("food-and-drink", "允许读者携带置于防溢出容器内的各类饮品（含低度果酒）以及无气味的外卖轻食盒餐，在阅览区安静食用", 4), "，并", clause("recycling", "做好垃圾分类"), "。"],
-      ["3. 环境秩序：", clause("quiet", "馆内请保持安静"), "，", clause("phone-smoking", "入馆后请将手机调至低音量或震动状态；严禁在阅览室及走廊吸烟，有需要者请前往指定吸烟区", 5), "。"],
-      ["4. 物品存放：临近期中考试，为方便读者复习，", clause("overnight", "每日闭馆后允许将非贵重书籍留置于固定座位过夜", 7), "，但", clause("no-staying", "人员严禁滞留馆内"), "。"],
-      ["5. 活动申请：校庆期间，如需在馆内开展采访、拍摄或问卷发放等活动，", clause("events-office", "请提前一天向一楼总服务台口头报备", 9), "，", clause("approval", "经同意后方可进行"), "。"],
+      ['各位读者：'],
+      ['校庆周期间，返校校友和在校师生可按以下安排入馆：'],
+      ['一、入馆凭证。', clause('staff-card', '校内师生凭本人有效图书证入馆'), '。', clause('alumni-card', '校友只凭校友卡即可入馆', 2), '。'],
+      ['二、饮食。', clause('sealed-drink', '饮品须装入防溢出的容器'), '。', clause('fruit-wine', '低度果酒可以带入馆内', 4), '。', clause('takeaway', '无气味的外卖盒餐可以带入馆内', 4), '。', clause('reading-meal', '读者可在阅览区就餐', 4), '。', clause('sort-waste', '请按要求分类投放垃圾'), '。'],
+      ['三、馆内秩序。', clause('keep-quiet', '请保持馆内安静'), '。', clause('phone-mode', '入馆后手机调至震动即可', 5), '。', clause('smoking-room', '馆内设有指定吸烟区', 3), '。'],
+      ['四、闭馆清场。', clause('leave-books', '非贵重书籍可以留在座位上过夜', 7), '。', clause('leave-building', '闭馆后人员不得滞留'), '。'],
+      ['五、活动申请。', clause('apply-in-advance', '采访、拍摄或发放问卷须提前申请'), '。', clause('apply-at-desk', '请向一楼总服务台口头报备', 9), '。'],
     ],
   },
   {

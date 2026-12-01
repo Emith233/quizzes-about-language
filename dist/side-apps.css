@@ -33,6 +33,17 @@
 }
 .browser-control:hover:not(:disabled), .chat-back:hover { background: #e4e5e9; }
 .browser-control:disabled { opacity: .4; }
+.browser-refresh { --browser-control-icon: url("./assets/mail-icons/refresh-cw.svg"); }
+.browser-home { --browser-control-icon: url("./assets/mail-icons/house.svg"); }
+.browser-favorite { --browser-control-icon: url("./assets/mail-icons/bookmark.svg"); }
+.browser-icon .side-glyph {
+  display: block;
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  mask: var(--browser-control-icon) center / contain no-repeat;
+}
+.browser-favorite[aria-pressed="true"] { color: #0e579f; background: #dae8f8; }
 .side-glyph { display: block; font: 19px/1 var(--sans, sans-serif); }
 .browser-address-form {
   display: flex;
@@ -161,6 +172,17 @@
   background: currentColor;
   border-radius: 1px;
 }
+.browser-bookmarks {
+  margin: 17px auto 0;
+  color: white;
+}
+.browser-bookmarks h2 { margin: 0 0 7px; font-size: 12px; font-weight: 600; text-shadow: 0 1px 4px #132726; }
+.browser-bookmarks-list { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; padding: 0; margin: 0; list-style: none; }
+.browser-bookmark { display: flex; align-items: center; max-width: 100%; min-width: 0; border-radius: 7px; background: #172d29db; }
+.browser-bookmark button { border: 0; background: transparent; color: inherit; }
+.browser-bookmark button:hover { background: #ffffff26; }
+.browser-bookmark-link { min-width: 0; padding: 5px 7px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-radius: 7px 0 0 7px; }
+.browser-bookmark-remove { flex: none; align-self: stretch; padding: 0 7px; border-radius: 0 7px 7px 0; }
 .browser-result { padding: 14px 0; border-bottom: 1px solid #e1e2e6; }
 .browser-result h2 { font: 650 17px/1.35 var(--sans, sans-serif); margin: 2px 0 5px; }
 .browser-result p { color: #565861; }

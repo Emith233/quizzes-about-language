@@ -332,9 +332,9 @@
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 }
-.phrase[role="button"]:hover { background: #deebf9; }
-.phrase[role="button"].selected { background: transparent; }
-.phrase.marked {
+.phrase[role="button"]:not(.marked):hover { background: #deebf9; }
+.phrase.marked,
+.phrase[role="button"].marked {
   background: #f9e2e5;
   color: #73333a;
   text-decoration-line: underline;
@@ -406,3 +406,10 @@ body.startup-active > #desktop-shell { visibility: hidden; }
   clip-path: polygon(42% 0, 58% 0, 63% 15%, 73% 20%, 87% 15%, 97% 28%, 87% 42%, 89% 53%, 100% 64%, 93% 80%, 77% 79%, 68% 86%, 66% 100%, 47% 100%, 42% 87%, 32% 82%, 18% 88%, 6% 75%, 13% 60%, 10% 49%, 0 40%, 6% 23%, 22% 24%, 33% 17%);
 }
 .app-settings i::after { content: ""; width: 38%; aspect-ratio: 1; border-radius: 50%; background: #75879b; }
+
+
+.editor-tab { min-width: 0; }
+#file-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.attachment-copy { min-width: 0; overflow-wrap: anywhere; }
+#fullscreen-onboarding-status:empty { display: none; }
+#fullscreen-onboarding-status { margin-top: 8px; }

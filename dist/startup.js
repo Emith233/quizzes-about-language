@@ -50,7 +50,7 @@ function setGameAvatar(target, path) {
   const imagePaths = [
     './assets/desktop-wallpaper.webp',
     './assets/browser-start.webp',
-    ...['briefcase-business', 'mail', 'file-pen-line', 'send', 'refresh-cw', 'square-pen', 'reply', 'chevron-left']
+    ...['briefcase-business', 'mail', 'file-pen-line', 'send', 'refresh-cw', 'square-pen', 'reply', 'chevron-left', 'house', 'bookmark']
       .map((icon) => './assets/mail-icons/' + icon + '.svg'),
   ];
   setGameAvatar(document.getElementById('lock-avatar'), accountAvatar);
@@ -82,8 +82,9 @@ function setGameAvatar(target, path) {
     clearTimeout(timer);
     screen.hidden = true;
     document.body.classList.remove('startup-active');
+    document.dispatchEvent(new Event('game-ready'));
     const lock = document.getElementById('lock-screen');
-    if (!lock.hidden && window.matchMedia('(min-width: 761px) and (pointer: fine)').matches) {
+    if (!document.querySelector('dialog[open]') && !lock.hidden && window.matchMedia('(min-width: 761px) and (pointer: fine)').matches) {
       document.getElementById('computer-code').focus({ preventScroll: true });
     }
   });

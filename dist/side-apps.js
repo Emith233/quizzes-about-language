@@ -48,11 +48,12 @@
   address.setAttribute('aria-label', '搜索或输入网址');
   const back = appButton('browser-control', '后退', '‹', () => travel(-1));
   const forward = appButton('browser-control', '前进', '›', () => travel(1));
-  const refresh = appButton('browser-control', '重新载入', '↻', () => renderBrowser());
-  const home = appButton('browser-control browser-home', '打开起始页', '⌂', () => navigate({ type: 'start' }));
+  const favorite = appButton('browser-control browser-icon browser-favorite', '收藏此网页', '', toggleFavorite);
+  const refresh = appButton('browser-control browser-icon browser-refresh', '重新载入', '', renderBrowser);
+  const home = appButton('browser-control browser-icon browser-home', '打开起始页', '', () => navigate({ type: 'start' }));
   const go = appButton('browser-control browser-go', '前往', '→', submitAddress);
   addressForm.append(address, go);
-  browserToolbar.append(back, forward, addressForm, refresh, home);
+  browserToolbar.append(back, forward, addressForm, favorite, refresh, home);
   browserRoot.append(browserToolbar, browserTabs, browserBody);
   addressForm.addEventListener('submit', (event) => {
     event.preventDefault();
@@ -78,7 +79,8 @@
     const activeId = tabs.some(({ id }) => id === saved.activeId) ? saved.activeId : tabs[0].id;
     const lastId = tabs.reduce((max, { id }) => Math.max(max, id), 0);
     const nextId = Number.isSafeInteger(saved.nextId) && saved.nextId > lastId ? saved.nextId : lastId + 1;
-    return { tabs, activeId, nextId };
+    const bookmarks = new Set(Array.isArray(saved.bookmarks) ? saved.bookmarks.filter((id) => browserPages.has(id)) : []);
+    return { tabs, activeId, nextId, bookmarks: [...bookmarks] };
   }
 
   function activeTab() {
@@ -195,6 +197,29 @@
     navigate({ type: 'page', id: page.id });
   }
 
+  function syncFavorite(page) {
+    const saved = Boolean(page && browserState.bookmarks.includes(page.id));
+    const label = saved ? '取消收藏此网页' : '收藏此网页';
+    favorite.disabled = !page;
+    favorite.title = label;
+    favorite.setAttribute('aria-label', label);
+    favorite.setAttribute('aria-pressed', String(saved));
+  }
+
+  function toggleFavorite() {
+    const tab = activeTab();
+    const route = tab.entries[tab.index];
+    const page = route?.type === 'page' && browserPages.get(route.id);
+    if (!page) return;
+    if (browserState.bookmarks.includes(page.id)) {
+      browserState.bookmarks = browserState.bookmarks.filter((id) => id !== page.id);
+    } else {
+      browserState.bookmarks.push(page.id);
+    }
+    syncFavorite(page);
+    saveState(browserStorageKey, browserState);
+  }
+
   function pageLink(page, className = 'browser-link') {
     return button(className, page.searchTitle ?? page.title, () => visit(page));
   }
@@ -235,6 +260,27 @@
       if (field.value.trim()) openAddress(field.value);
     });
     center.append(time, date, quickSearch);
+    if (browserState.bookmarks.length) {
+      const bookmarks = make('nav', 'browser-bookmarks');
+      bookmarks.setAttribute('aria-label', '个人收藏');
+      bookmarks.append(make('h2', '', '个人收藏'));
+      const list = make('ul', 'browser-bookmarks-list');
+      for (const id of browserState.bookmarks) {
+        const page = browserPages.get(id);
+        const item = make('li', 'browser-bookmark');
+        const link = pageLink(page, 'browser-bookmark-link');
+        link.title = page.searchTitle ?? page.title;
+        const remove = appButton('browser-bookmark-remove', '移除收藏：' + link.title, '×', () => {
+          browserState.bookmarks = browserState.bookmarks.filter((item) => item !== id);
+          renderBrowser();
+          browserBody.querySelector('.browser-bookmark-link, .browser-start-search input')?.focus();
+        });
+        item.append(link, remove);
+        list.append(item);
+      }
+      bookmarks.append(list);
+      center.append(bookmarks);
+    }
     content.append(center);
     return content;
   }
@@ -298,6 +344,7 @@
       content = renderStart();
       address.value = '';
     }
+    syncFavorite(page);
     back.disabled = browserHistory.index === 0;
     forward.disabled = browserHistory.index >= browserHistory.entries.length - 1;
     browserBody.replaceChildren(content);

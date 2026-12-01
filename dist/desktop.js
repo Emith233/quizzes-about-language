@@ -1,7 +1,8 @@
 const desktop = document.querySelector('.desktop');
 const desktopShell = document.getElementById('desktop-shell');
 const windows = new Map([...desktop.querySelectorAll('[data-window]')].map((panel) => [panel.dataset.window, panel]));
-const dockButtons = [...document.querySelectorAll('.dock [data-app]')];
+const dock = desktopShell.querySelector('.dock');
+const dockButtons = [...dock.querySelectorAll('[data-app]')];
 const runningApps = new Set(['files']);
 const narrowDesktop = window.matchMedia('(max-width: 760px)');
 const resizeDirections = ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'];
@@ -34,6 +35,7 @@ function openWindow(name) {
   if (fullScreenWindow && fullScreenWindow !== panel) leaveFullScreen();
   runningApps.add(name === 'compose' ? 'mail' : name);
   panel.hidden = false;
+  if (panel.classList.contains('window-zoomed')) fitWindow(panel);
   delete panel.dataset.minimized;
   bringToFront(panel);
   const caption = panel.querySelector('.window-caption');
@@ -72,8 +74,10 @@ function leaveFullScreen() {
   desktopShell.classList.remove('window-fullscreen');
   panel.classList.remove('immersive-window');
   setFullScreenButton(panel, false);
-  for (const other of windows.values()) other.inert = false;
-  fitWindow(panel);
+  for (const other of windows.values()) {
+    other.inert = false;
+    if (other === panel || other.classList.contains('window-zoomed')) fitWindow(other);
+  }
 }
 
 function toggleFullScreen(panel) {
@@ -91,7 +95,6 @@ function toggleFullScreen(panel) {
 }
 
 function deskLimits() {
-  const dock = document.querySelector('.dock');
   const frame = desktop.getBoundingClientRect();
   const bottom = dock.getBoundingClientRect().top - frame.top - 5;
   return {
@@ -110,8 +113,20 @@ function limitPosition(panel, left, top) {
   panel.style.top = between(top, bounds.top, bounds.bottom - panel.offsetHeight) + 'px';
 }
 
+function toggleWindowZoom(panel) {
+  if (panel === fullScreenWindow) return;
+  bringToFront(panel);
+  panel.classList.toggle('window-zoomed');
+  fitWindow(panel);
+}
+
 function fitWindow(panel) {
-  if (panel.hidden || !panel.style.left || panel === fullScreenWindow || narrowDesktop.matches || !desktop.clientWidth) return;
+  if (panel.hidden || fullScreenWindow || !desktop.clientWidth) return;
+  if (panel.classList.contains('window-zoomed')) {
+    panel.style.setProperty('--zoom-height', deskLimits().bottom + 'px');
+    return;
+  }
+  if (!panel.style.left || narrowDesktop.matches) return;
   const bounds = deskLimits();
   if (panel.classList.contains('window-sized')) {
     panel.style.width = Math.min(panel.offsetWidth, bounds.right - bounds.left) + 'px';
@@ -125,13 +140,17 @@ function enableDrag(panel) {
   let origin;
   handle.addEventListener('pointerdown', (event) => {
     if (event.button !== 0 || event.target.closest('button, input, a, label')) return;
-    if (narrowDesktop.matches || panel === fullScreenWindow) return;
-    origin = { id: event.pointerId, x: event.clientX - panel.offsetLeft, y: event.clientY - panel.offsetTop };
+    if (narrowDesktop.matches || panel === fullScreenWindow || panel.classList.contains('window-zoomed')) return;
+    origin = { id: event.pointerId, x: event.clientX, y: event.clientY, left: panel.offsetLeft, top: panel.offsetTop, moved: false };
     handle.setPointerCapture(event.pointerId);
   });
   handle.addEventListener('pointermove', (event) => {
     if (origin?.id !== event.pointerId) return;
-    limitPosition(panel, event.clientX - origin.x, event.clientY - origin.y);
+    const dx = event.clientX - origin.x;
+    const dy = event.clientY - origin.y;
+    if (!origin.moved && Math.hypot(dx, dy) < 4) return;
+    origin.moved = true;
+    limitPosition(panel, origin.left + dx, origin.top + dy);
   });
   handle.addEventListener('lostpointercapture', () => { origin = undefined; });
 }
@@ -145,7 +164,7 @@ function enableResize(panel) {
     panel.append(handle);
     let origin;
     handle.addEventListener('pointerdown', (event) => {
-      if (event.button !== 0 || narrowDesktop.matches || panel === fullScreenWindow) return;
+      if (event.button !== 0 || narrowDesktop.matches || panel === fullScreenWindow || panel.classList.contains('window-zoomed')) return;
       event.preventDefault();
       const left = panel.offsetLeft;
       const top = panel.offsetTop;
@@ -191,6 +210,10 @@ for (const panel of windows.values()) {
     const action = event.target.dataset.windowAction;
     if (action === 'maximize') toggleFullScreen(panel);
     if (action === 'close' || action === 'minimize') hideWindow(panel, action === 'minimize');
+  });
+  panel.addEventListener('dblclick', (event) => {
+    if (!event.target.closest('[data-drag], .window-resize') || event.target.closest('button, input, a, label')) return;
+    toggleWindowZoom(panel);
   });
   enableDrag(panel);
   enableResize(panel);

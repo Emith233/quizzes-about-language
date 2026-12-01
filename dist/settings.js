@@ -110,7 +110,7 @@
   }
 
   function validBrowser(value) {
-    if (!isObject(value)) return false;
+    if (!isObject(value) || (value.bookmarks !== undefined && !arrayOf(value.bookmarks, isString))) return false;
     if (value.tabs === undefined) return validHistory(value);
     if (!arrayOf(value.tabs, (tab) => validHistory(tab) && isPositiveInteger(tab.id))
       || !isPositiveInteger(value.nextId) || !isPositiveInteger(value.activeId)) return false;
@@ -291,10 +291,57 @@
   fontSize.addEventListener('change', saveSettings);
   reduced.addEventListener('change', saveSettings);
 
+  function setGameFullscreen(enabled) {
+    if (enabled === Boolean(document.fullscreenElement)) return Promise.resolve();
+    if (!document.fullscreenEnabled) return Promise.reject(new Error('Fullscreen unavailable'));
+    return enabled ? document.documentElement.requestFullscreen() : document.exitFullscreen();
+  }
+
+  const fullscreenSelect = make('select', 'settings-select');
+  for (const [value, label] of [['window', '窗口'], ['fullscreen', '全屏']]) {
+    const option = make('option', '', label);
+    option.value = value;
+    fullscreenSelect.append(option);
+  }
+  function syncFullscreen() {
+    fullscreenSelect.value = document.fullscreenElement ? 'fullscreen' : 'window';
+  }
+  fullscreenSelect.addEventListener('change', async () => {
+    try {
+      await setGameFullscreen(fullscreenSelect.value === 'fullscreen');
+      report('');
+    } catch {
+      report('当前浏览器无法进入全屏。', true);
+    }
+    syncFullscreen();
+  });
+  document.addEventListener('fullscreenchange', syncFullscreen);
+  syncFullscreen();
+
+  const intro = byId('fullscreen-onboarding');
+  const introKey = 'yubao:fullscreen-prompt';
+  document.addEventListener('game-ready', () => {
+    try { if (sessionStorage.getItem(introKey) === 'seen') return; } catch {}
+    intro.showModal();
+  }, { once: true });
+  intro.addEventListener('close', () => {
+    try { sessionStorage.setItem(introKey, 'seen'); } catch {}
+    if (!byId('lock-screen').hidden) byId('computer-code').focus({ preventScroll: true });
+  });
+  byId('start-windowed').addEventListener('click', () => intro.close());
+  byId('start-fullscreen').addEventListener('click', async () => {
+    try {
+      await setGameFullscreen(true);
+      intro.close();
+    } catch {
+      byId('fullscreen-onboarding-status').textContent = '当前浏览器无法进入全屏，可以用窗口继续。';
+    }
+  });
+
   const appearance = make('section', 'settings-section');
   appearance.append(make('h2', '', '辅助功能'));
   const appearanceRows = make('div', 'settings-group');
-  appearanceRows.append(settingRow('界面文字大小', fontSize), settingRow('减少动画', reduced));
+  appearanceRows.append(settingRow('显示模式', fullscreenSelect), settingRow('界面文字大小', fontSize), settingRow('减少动画', reduced));
   appearance.append(appearanceRows);
 
   const storage = make('section', 'settings-section');

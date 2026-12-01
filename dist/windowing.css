@@ -20,9 +20,19 @@
   border-radius: 0;
   box-shadow: none;
 }
+.window.window-zoomed:not(.immersive-window) {
+  inset: 0 0 auto !important;
+  width: 100% !important;
+  height: var(--zoom-height) !important;
+  max-width: none;
+  max-height: none;
+  border-radius: 0 0 9px 9px;
+}
+.window-zoomed .window-resize { display: none; }
 .window .window-titlebar[data-drag] { cursor: grab; }
+.window .window-titlebar[data-drag] { user-select: none; }
 .window .window-titlebar[data-drag]:active { cursor: grabbing; }
-.window.immersive-window .window-titlebar[data-drag] { cursor: default; }
+.window:is(.immersive-window, .window-zoomed) .window-titlebar[data-drag] { cursor: default; }
 .window.immersive-window .window-controls button:nth-child(3):hover::after { content: "↘"; }
 
 .window-resize {
