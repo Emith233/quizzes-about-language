@@ -306,14 +306,27 @@
 .dock button.dragging-icon .dock-label { display: none; }
 .phrase[role="button"] {
   cursor: pointer;
-  text-decoration: underline dotted #7a8694 1px;
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: #596778;
+  text-decoration-thickness: 1px;
+  text-decoration-skip-ink: none;
   text-underline-offset: 4px;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 }
 .phrase[role="button"]:hover { background: #deebf9; }
 .phrase[role="button"].selected { background: transparent; }
-.phrase.marked, .phrase[role="button"].marked { background: #f9e2e5; color: #73333a; text-decoration: underline solid #b34e59 2px; text-underline-offset: 4px; }
+.phrase.marked {
+  background: #f9e2e5;
+  color: #73333a;
+  text-decoration-line: underline;
+  text-decoration-style: solid;
+  text-decoration-color: #b34e59;
+  text-decoration-thickness: 2px;
+  text-decoration-skip-ink: none;
+  text-underline-offset: 4px;
+}
 .phrase[role="button"]:focus-visible { outline-offset: 2px; }
 .receipt-result { margin: 13px 0 10px; padding: 10px 13px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; border-radius: 6px; background: #e9f4ed; color: #285640; }
 .receipt-result.returned { background: #f9e8ea; color: #7f3540; }
