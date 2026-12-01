@@ -1,6 +1,16 @@
 // pages 中的游戏站点使用 { id, address, site, title, description, body: ['正文'], links: ['其他站点 id'] }。
 // searches 使用 { keywords: ['完整搜索词'], results: ['对应站点 id'] }。
-const GAME_BROWSER_CONTENT = { pages: [], searches: [] };
+const GAME_BROWSER_CONTENT = {
+  pages: JIHE_UNIVERSITY_PAGES,
+  searches: [
+    { keywords: ['济河大学', '济河大学官网', '济河大学 官网'], results: ['jihe'] },
+    { keywords: ['济河大学图书馆', '济河大学 图书馆'], results: ['jihe-library'] },
+    {
+      keywords: ['济河大学图书馆入馆管理办法', '济河大学图书馆 入馆管理办法', '济河大学 图书馆 入馆管理办法'],
+      results: ['jihe-library-rules'],
+    },
+  ],
+};
 
 const GAME_CHAT_SELF = { icon: '周', tint: 'blue', avatar: './assets/editor-avatar.webp' };
 

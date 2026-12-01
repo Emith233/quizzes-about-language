@@ -196,7 +196,7 @@
   }
 
   function pageLink(page, className = 'browser-link') {
-    return button(className, page.title, () => visit(page));
+    return button(className, page.searchTitle ?? page.title, () => visit(page));
   }
 
   const startClockFormat = new Intl.DateTimeFormat('zh-CN', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
@@ -280,7 +280,12 @@
     const page = route.type === 'page' ? browserPages.get(route.id) : undefined;
     let content;
     if (page) {
-      content = renderPage(page);
+      content = JIHE_UNIVERSITY_PAGES.includes(page)
+        ? renderJiheUniversity(page, (linked) => {
+          visit(linked);
+          browserBody.querySelector('.university h1')?.focus({ preventScroll: true });
+        })
+        : renderPage(page);
       address.value = page.address;
     } else if (route.type === 'search') {
       content = renderSearch(route.text);
