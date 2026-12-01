@@ -45,7 +45,7 @@
   border: 1px solid #dedfe3;
   border-radius: 7px;
 }
-.browser-address-form:focus-within { border-color: #2778d3; box-shadow: 0 0 0 2px #2778d34a; background: #fff; }
+.browser-address-form:focus-within { border-color: #7196bc; background: #fff; }
 .browser-address {
   flex: 1;
   min-width: 0;
@@ -56,7 +56,7 @@
   text-align: center;
   font-size: 12px;
 }
-.browser-address:focus-visible { outline: none; text-align: start; }
+.browser-address:focus { text-align: start; }
 .browser-go { min-height: 24px; width: 24px; margin-right: 2px; }
 .browser-tabs {
   display: flex;
@@ -120,7 +120,7 @@
   box-shadow: 0 9px 32px #0e222159;
   overflow: hidden;
 }
-.browser-start-search:focus-within { border-color: #fefff7; background: #f8fbf1e8; box-shadow: 0 0 0 2px #f9fff46e; }
+.browser-start-search:focus-within { border-color: #fefff7; background: #f8fbf1e8; }
 .browser-start-search input {
   flex: 1 1 auto;
   width: 100%;
@@ -132,7 +132,6 @@
   font-size: 13px;
 }
 .browser-start-search input::placeholder { color: #2f493f; opacity: 1; }
-.browser-start-search input:focus-visible { outline: none; }
 .browser-start-submit {
   display: grid;
   place-items: center;
@@ -205,6 +204,7 @@
   border-radius: 5px;
   font-size: 12px;
 }
+.chat-search:focus { border-color: #779685; }
 .chat-list { min-height: 0; overflow: auto; }
 .chat-thread {
   display: grid;
@@ -280,6 +280,7 @@
 .chat-message.outgoing .chat-bubble { background: #d9eedb; border-color: #c9e2cb; }
 .chat-form { display: grid; justify-items: end; flex: 0 0 auto; gap: 3px; padding: 7px 12px; border-top: 1px solid #e0e2e0; background: #fafbfa; }
 .chat-input { width: 100%; min-height: 44px; resize: none; padding: 7px; border: 0; background: #fafbfa; border-radius: 4px; font: 13px/1.45 var(--sans, sans-serif); }
+.chat-input:focus { background-color: #eef4ef; }
 .chat-send { padding: 4px 15px; border: 0; border-radius: 4px; background: #237847; color: #ffffff; font-size: 12px; }
 .chat-send:not(:disabled):hover { background: #18673a; }
 .chat-send:disabled { opacity: .44; }

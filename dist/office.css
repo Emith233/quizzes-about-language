@@ -34,7 +34,6 @@
 #computer-login { width: min(100%, 238px); }
 .login-entry { display: flex; align-items: center; position: relative; min-height: 38px; background: #173b5d91; border: 1px solid #d2e9ff7c; border-radius: 9px; backdrop-filter: blur(14px); }
 .login-entry input { min-width: 0; width: 100%; min-height: 36px; background: transparent; color: #fff; border: 0; border-radius: 7px; padding: 5px 11px; }
-.login-entry input:focus { outline: none; }
 .login-entry:focus-within { border-color: #d6eaff; }
 .login-entry input::placeholder { color: #edf6ffe3; }
 .login-entry button { width: 26px; height: 26px; flex: 0 0 auto; border: 1px solid #d0e7ff70; padding: 0; margin-right: 6px; background: #d8e9ff24; color: #fff; border-radius: 50%; line-height: 1; }
@@ -141,7 +140,6 @@
 .mail-login form { margin-top: 11px; display: grid; gap: 5px; width: min(100%, 250px); }
 .mail-login label { font-size: 12px; color: #505865; }
 .mail-login input { width: 100%; border: 1px solid #adb7c8; border-radius: 5px; background: #fff; padding: 6px 7px; }
-.mail-login input:focus { outline: none; border-color: #4773a9; }
 .code-entry { position: relative; min-width: 0; }
 .login-entry .code-entry { flex: 1; color: #fff; }
 .code-entry input, .code-mask { font-family: var(--mono); }
@@ -234,6 +232,7 @@
 .compose-field label { color: #5b6474; width: 48px; white-space: nowrap; }
 .compose-field input { width: 100%; border: 0; border-radius: 3px; padding: 4px 5px; }
 .compose-field input[readonly] { color: #294c70; }
+:is(.compose-field input, .compose-content textarea):focus { background-color: #eef4fc; }
 .compose-content textarea { flex: 1; min-height: 74px; width: calc(100% - 14px); margin: 5px 7px; padding: 7px 8px; border: 0; border-radius: 3px; resize: none; font-size: 14px; }
 .compose-attachment { display: flex; align-items: center; gap: 8px; justify-content: space-between; min-height: 34px; padding: 6px 11px; border-top: 1px solid #e3e6ee; background: #f8f9fe; color: #435776; font-size: 12px; }
 .compose-attachment .tool { min-height: 25px; }

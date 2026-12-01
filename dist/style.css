@@ -25,7 +25,9 @@ body {
 button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
 button:disabled { cursor: default; }
-button:focus-visible, [tabindex]:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid #174d90; outline-offset: 3px; }
+button:focus-visible, [tabindex]:not(input, textarea, select, [contenteditable]):focus-visible, summary:focus-visible { outline: 2px solid #174d90; outline-offset: 3px; }
+:where(input, textarea, select, [contenteditable]:not([contenteditable="false"])):focus { outline: none; }
+:is(.find-bar input, .zoom select, .mail-login input, .settings-select):focus { border-color: #4773a9; }
 h1, h2, h3, p, figure, blockquote { margin: 0; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
 

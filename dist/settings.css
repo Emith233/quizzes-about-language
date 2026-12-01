@@ -44,6 +44,7 @@
   min-height: 45px;
   padding: 9px 11px;
 }
+.settings-row:has(.settings-toggle:focus-visible) { background-color: #eef4fc; }
 .settings-row + .settings-row { border-top: 1px solid #e8edf3; }
 .settings-row-copy { display: grid; gap: 2px; color: #2d4159; }
 .settings-row-copy > span { color: #59697c; font-size: 11px; }
