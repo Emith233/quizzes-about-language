@@ -272,9 +272,8 @@
     if (thread.avatar) {
       const photo = make('img', 'chat-avatar-image');
       photo.alt = '';
-      photo.decoding = 'async';
       photo.addEventListener('error', () => photo.remove(), { once: true });
-      photo.src = thread.avatar;
+      setGameAvatar(photo, thread.avatar);
       tile.append(photo);
     }
     return tile;
