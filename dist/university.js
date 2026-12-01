@@ -91,7 +91,7 @@ function renderJiheUniversity(page, visit) {
 
   const footer = make('footer', 'university-footer');
   const footerInner = make('div', 'university-wrap');
-  footerInner.append(make('span', '', '济河大学'), make('span', '', '济河大学党委宣传部'));
+  footerInner.append(make('span', '', '济河大学'), make('span', '', 'Powered by Emith'));
   footer.append(footerInner);
   content.append(footer);
   return content;
