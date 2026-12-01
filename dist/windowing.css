@@ -1,0 +1,158 @@
+#desktop-shell.window-fullscreen > .menu-bar,
+#desktop-shell.window-fullscreen > .dock {
+  display: none;
+}
+#desktop-shell.window-fullscreen > .desktop {
+  height: 100dvh;
+}
+.window-fullscreen .window:not(.immersive-window),
+.window-fullscreen .desktop-files {
+  visibility: hidden;
+  pointer-events: none;
+}
+.window.immersive-window {
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.window .window-titlebar[data-drag] { cursor: grab; }
+.window .window-titlebar[data-drag]:active { cursor: grabbing; }
+.window.immersive-window .window-titlebar[data-drag] { cursor: default; }
+.window.immersive-window .window-controls button:nth-child(3):hover::after { content: "↘"; }
+
+.window-resize {
+  position: absolute;
+  z-index: 20;
+  display: block;
+  touch-action: none;
+}
+.window-resize-n, .window-resize-s { left: 12px; right: 12px; height: 7px; cursor: ns-resize; }
+.window-resize-n { top: 0; }
+.window-resize-s { bottom: 0; }
+.window-resize-e, .window-resize-w { top: 12px; bottom: 12px; width: 7px; cursor: ew-resize; }
+.window-resize-e { right: 0; }
+.window-resize-w { left: 0; }
+.window-resize-ne, .window-resize-nw, .window-resize-se, .window-resize-sw { width: 12px; height: 12px; }
+.window-resize-ne { right: 0; top: 0; cursor: nesw-resize; }
+.window-resize-nw { left: 0; top: 0; cursor: nwse-resize; }
+.window-resize-se { right: 0; bottom: 0; cursor: nwse-resize; }
+.window-resize-sw { left: 0; bottom: 0; cursor: nesw-resize; }
+.immersive-window .window-resize { display: none; }
+.window-resizing { user-select: none; }
+@media (min-width: 761px) {
+  .window.window-sized:not(.immersive-window) { max-height: none; max-width: none; }
+}
+@media (max-width: 760px) {
+  .window-resize { display: none; }
+  .window .window-titlebar[data-drag] { cursor: default; }
+}
+
+.dock button[data-app="files"] { margin-left: 8px; }
+.dock button[data-app="files"]::before {
+  content: "";
+  position: absolute;
+  left: -8px;
+  top: 2px;
+  bottom: 6px;
+  width: 1px;
+  background: #263e556d;
+  box-shadow: 1px 0 #ffffff70;
+}
+.dock button { position: relative; }
+.dock button[data-app="files"].dragging-icon { cursor: default; }
+.dock button[data-app="files"].active::after,
+.dock button[data-app="files"].running::after { background: transparent; }
+
+#desktop-shortcuts { position: absolute; inset: 0; pointer-events: none; }
+#desktop-shortcuts .desktop-file { pointer-events: auto; gap: 4px; }
+.desktop-shortcut .desktop-shortcut-name {
+  display: -webkit-box;
+  max-width: 100%;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-height: 1.22;
+}
+.desktop-file .desktop-doc.shortcut-doc { background: linear-gradient(135deg, #f7fbff, #daecff); color: #2163a9; }
+.desktop-file .desktop-doc.shortcut-txt { background: linear-gradient(135deg, #fff, #eeeeed); color: #5d6670; }
+.desktop-shortcut .desktop-doc::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  bottom: 2px;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: #467094;
+  box-shadow: inset 0 0 0 1px #fff7;
+}
+.desktop-copy-menu {
+  position: fixed;
+  z-index: 2147483646;
+  display: grid;
+  padding: 4px;
+  min-width: 145px;
+  border: 1px solid #bac3cb;
+  background: #f5f7fbf5;
+  border-radius: 8px;
+  color: #293f58;
+  box-shadow: 0 8px 28px #142b4350;
+  backdrop-filter: blur(16px);
+}
+.desktop-copy-menu button {
+  cursor: pointer;
+  border: 0;
+  border-radius: 5px;
+  color: inherit;
+  background: transparent;
+  text-align: start;
+  padding: 6px 9px;
+  font: inherit;
+}
+.desktop-copy-menu button:is(:hover, :focus-visible) { background: #2375ce; color: white; outline: none; }
+
+#file-list [data-file-key] { touch-action: pan-y; }
+#file-list [data-file-key]:active { cursor: grabbing; }
+.desktop.dragging-file .window:not(.immersive-window) { opacity: .33; }
+.file-copy-ghost {
+  position: fixed;
+  z-index: 2147483647;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+  user-select: none;
+  padding: 6px 9px;
+  border-radius: 7px;
+  color: #17364e;
+  background: #f6fbffef;
+  box-shadow: 0 5px 18px #172d4855;
+  border: 1px solid #7599b28c;
+  font-size: 12px;
+  max-width: min(280px, calc(100vw - 14px));
+  overflow: hidden;
+  white-space: nowrap;
+  transform: translate(10px, 7px);
+}
+.file-copy-ghost::before {
+  content: "+";
+  width: 17px;
+  height: 17px;
+  flex: none;
+  text-align: center;
+  line-height: 16px;
+  border-radius: 50%;
+  background: #33874d;
+  color: white;
+}
+@media (max-width: 440px) {
+  .dock { gap: 4px; padding-inline: 5px; }
+  .dock button { min-width: 0; }
+  .dock .app-icon { width: clamp(26px, 9.5vw, 36px); height: clamp(26px, 9.5vw, 36px); }
+}

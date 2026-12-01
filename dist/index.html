@@ -8,12 +8,18 @@
   <title>我们的工作是语言</title>
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./office.css">
+  <link rel="stylesheet" href="./file-ui.css">
+  <link rel="stylesheet" href="./side-apps.css">
+  <link rel="stylesheet" href="./windowing.css">
+  <link rel="stylesheet" href="./fonts.css">
   <script src="./cases.js" defer></script>
   <script src="./mail-content.js" defer></script>
   <script src="./desktop.js" defer></script>
   <script src="./icons.js" defer></script>
   <script src="./game.js" defer></script>
   <script src="./mail.js" defer></script>
+  <script src="./side-content.js" defer></script>
+  <script src="./side-apps.js" defer></script>
   <script src="./session.js" defer></script>
 </head>
 <body>
@@ -48,7 +54,7 @@
           <button type="button" data-app="notes">便签</button>
         </div>
       </details>
-      <strong id="active-app">档案</strong>
+      <strong id="active-app">访达</strong>
       <div class="os-actions">
         <details class="system-menu">
           <summary>文件</summary>
@@ -72,9 +78,7 @@
       <button type="button" class="desktop-file desktop-note" id="desktop-note" data-desktop-icon="notes">
         <span class="desktop-sticky" aria-hidden="true"></span><span id="desktop-note-label">私人备忘</span>
       </button>
-      <button type="button" class="desktop-file" id="desktop-downloads" data-desktop-icon="files">
-        <span class="desktop-folder" aria-hidden="true"></span><span>下载</span>
-      </button>
+      <div id="desktop-shortcuts"></div>
     </section>
 
     <section class="window editor-window" id="editor-window" data-window="editor" data-name="校对" aria-labelledby="editor-window-label" hidden>
@@ -105,7 +109,6 @@
         <button type="button" class="tool" id="proof"><span class="icon-pencil" aria-hidden="true">⌖</span>标错</button>
         <button type="button" class="tool" id="original" aria-pressed="true"><span class="tiny-compare" aria-hidden="true">◫</span>显示标记</button>
         <span class="toolbar-spacer"></span>
-        <button type="button" class="tool tool-reference" id="document-reference"><span class="icon-notes" aria-hidden="true"></span>规则对照</button>
         <button type="button" class="send" id="attach-draft">附上校对记录 <span aria-hidden="true">↗</span></button>
         <button type="button" class="send" id="open-receipt" hidden>查看通过回执 <span aria-hidden="true">↗</span></button>
       </div>
@@ -120,7 +123,6 @@
       <div class="document-scroll" id="document-scroll">
         <div class="ruler" aria-hidden="true"><span>0</span><span>2</span><span>4</span><span>6</span><span>8</span><span>10</span><span>12</span><span>14</span><span>16</span></div>
         <article class="paper" aria-labelledby="document-title">
-          <div class="doc-meta" id="doc-meta"></div>
           <h2 id="document-title" tabindex="-1"></h2>
           <div class="draft-text" id="doc-content"></div>
           <p class="doc-signoff" id="doc-signoff"></p>
@@ -136,35 +138,38 @@
       </div>
     </section>
 
-    <section class="window files-window" id="files-window" data-window="files" data-name="档案" aria-labelledby="files-label" hidden>
+    <section class="window files-window" id="files-window" data-window="files" data-name="访达" aria-labelledby="files-label" hidden>
       <header class="window-titlebar" data-drag>
         <div class="window-controls">
-          <button type="button" data-window-action="close" aria-label="关闭档案" title="关闭"></button>
-          <button type="button" data-window-action="minimize" aria-label="最小化档案" title="最小化"></button>
-          <button type="button" data-window-action="maximize" aria-label="放大或还原档案" title="放大或还原"></button>
+          <button type="button" data-window-action="close" aria-label="关闭下载" title="关闭"></button>
+          <button type="button" data-window-action="minimize" aria-label="最小化下载" title="最小化"></button>
+          <button type="button" data-window-action="maximize" aria-label="全屏或还原下载" title="放大或还原"></button>
         </div>
-        <div class="window-caption" id="files-label">档案</div>
+        <div class="window-caption" id="files-label">下载</div>
       </header>
-      <div class="folder-content">
-        <div class="folder-header"><h2>下载</h2><p id="file-progress"></p></div>
-        <div class="file-list" id="file-list"></div>
+      <div class="downloads-layout">
+        <div class="downloads-sidebar">
+          <span>个人收藏</span>
+          <div class="downloads-selected" aria-current="page"><i aria-hidden="true">↓</i> 下载</div>
+        </div>
+        <div class="folder-content">
+          <div class="download-columns" aria-hidden="true"><span>名称</span><span>种类</span><span>状态</span></div>
+          <div class="file-list" id="file-list"></div>
+          <footer class="download-status"><span>周宁 › 下载</span><span id="file-progress"></span></footer>
+        </div>
       </div>
     </section>
 
-    <section class="window reference-window" id="reference-window" data-window="reference" data-name="规则对照" aria-labelledby="reference-label" hidden>
+    <section class="window reference-window" id="reference-window" data-window="reference" data-name="文本查看器" aria-labelledby="reference-label" hidden>
       <header class="window-titlebar" data-drag>
         <div class="window-controls">
-          <button type="button" data-window-action="close" aria-label="关闭规则对照" title="关闭"></button>
-          <button type="button" data-window-action="minimize" aria-label="最小化规则对照" title="最小化"></button>
-          <button type="button" data-window-action="maximize" aria-label="放大或还原规则对照" title="放大或还原"></button>
+          <button type="button" data-window-action="close" aria-label="关闭文本查看器" title="关闭"></button>
+          <button type="button" data-window-action="minimize" aria-label="最小化文本查看器" title="最小化"></button>
+          <button type="button" data-window-action="maximize" aria-label="全屏或还原文本查看器" title="全屏或还原"></button>
         </div>
-        <div class="window-caption" id="reference-label">规则对照</div>
+        <div class="window-caption" id="reference-label">文本查看器</div>
       </header>
-      <div class="aux-content">
-        <h2 id="reference-title"></h2>
-        <p class="source" id="ref-source"></p>
-        <div id="facts"></div>
-      </div>
+      <div class="text-content"><pre class="plain-document" id="plain-text" tabindex="0"></pre></div>
     </section>
 
     <section class="window notes-window" id="notes-window" data-window="notes" data-name="便签" aria-labelledby="notes-label" hidden>
@@ -204,6 +209,7 @@
         <div class="mail-tools">
           <button class="tool" id="mail-back" type="button"><span aria-hidden="true">‹</span> 邮件列表</button>
           <button class="tool" id="mail-refresh" type="button"><span class="tool-glyph" aria-hidden="true">↻</span> 收取邮件</button>
+          <button class="tool" id="mail-compose" type="button"><span class="tool-glyph" aria-hidden="true">✎</span> 写邮件</button>
           <button class="tool" id="mail-reply" type="button"><span class="tool-glyph" aria-hidden="true">↩</span> 回复</button>
           <p class="mail-status" id="mail-status" role="status"></p>
           <button class="tool" id="mail-logout" type="button">退出登录</button>
@@ -227,21 +233,46 @@
       </header>
       <form id="compose-form" class="compose-content">
         <div class="compose-tools"><button class="send" type="submit">发送 <span aria-hidden="true">↗</span></button><p id="compose-status" role="status"></p></div>
-        <div class="compose-field"><label for="compose-to">收件人</label><input id="compose-to" readonly></div>
+        <div class="compose-field"><label for="compose-to">收件人</label><input id="compose-to" maxlength="254" required autocomplete="off"></div>
         <div class="compose-field"><label for="compose-subject">主题</label><input id="compose-subject" maxlength="140" required></div>
         <label class="visually-hidden" for="compose-body">邮件正文</label>
         <textarea id="compose-body" maxlength="5000" required></textarea>
         <div class="compose-attachment" id="compose-attachment"></div>
       </form>
     </section>
+
+    <section class="window browser-window" id="browser-window" data-window="browser" data-name="浏览器" aria-labelledby="browser-label" hidden>
+      <header class="window-titlebar" data-drag>
+        <div class="window-controls">
+          <button type="button" data-window-action="close" aria-label="关闭浏览器" title="关闭"></button>
+          <button type="button" data-window-action="minimize" aria-label="最小化浏览器" title="最小化"></button>
+          <button type="button" data-window-action="maximize" aria-label="全屏或还原浏览器" title="全屏或还原"></button>
+        </div>
+        <div class="window-caption" id="browser-label">浏览器</div>
+      </header>
+      <div id="browser-view" class="side-app-view"></div>
+    </section>
+
+    <section class="window chat-window" id="chat-window" data-window="chat" data-name="微信" aria-labelledby="chat-label" hidden>
+      <header class="window-titlebar" data-drag>
+        <div class="window-controls">
+          <button type="button" data-window-action="close" aria-label="关闭微信" title="关闭"></button>
+          <button type="button" data-window-action="minimize" aria-label="最小化微信" title="最小化"></button>
+          <button type="button" data-window-action="maximize" aria-label="全屏或还原微信" title="全屏或还原"></button>
+        </div>
+        <div class="window-caption" id="chat-label">微信</div>
+      </header>
+      <div id="chat-view" class="side-app-view"></div>
+    </section>
   </main>
 
   <nav class="dock" aria-label="程序坞">
-    <button type="button" data-app="files" title="档案" aria-label="档案"><span class="app-icon app-files" aria-hidden="true"><i></i></span><span class="dock-label">档案</span></button>
     <button type="button" data-app="mail" title="邮件" aria-label="邮件"><span class="app-icon app-mail" aria-hidden="true"><i></i></span><span class="dock-label">邮件</span><span class="dock-badge" id="mail-unread" hidden></span></button>
     <button type="button" data-app="editor" title="校对" aria-label="校对"><span class="app-icon app-editor" aria-hidden="true">校</span><span class="dock-label">校对</span></button>
     <button type="button" data-app="notes" title="便签" aria-label="便签"><span class="app-icon app-notes" aria-hidden="true"><i></i></span><span class="dock-label">便签</span></button>
-    <button type="button" data-app="reference" title="规则对照" aria-label="规则对照"><span class="app-icon app-reference" aria-hidden="true"><i></i></span><span class="dock-label">规则对照</span></button>
+    <button type="button" data-app="browser" title="浏览器" aria-label="浏览器"><span class="app-icon app-browser" aria-hidden="true"><i></i></span><span class="dock-label">浏览器</span></button>
+    <button type="button" data-app="chat" title="微信" aria-label="微信"><span class="app-icon app-chat" aria-hidden="true"><i></i></span><span class="dock-label">微信</span></button>
+    <button type="button" data-app="files" title="下载" aria-label="下载"><span class="app-icon app-files" aria-hidden="true"><i></i></span><span class="dock-label">下载</span></button>
   </nav>
   </div>
 

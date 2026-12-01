@@ -10,7 +10,7 @@ function freshRecord() {
 function loadDesk() {
   const initial = {
     active: 0, records: CASES.map(freshRecord), downloaded: [],
-    read: [], drafts: {}, outbox: [],
+    read: [], drafts: {}, outbox: [], rulesDownloaded: [], localReports: {}, storyInbox: [],
   };
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey));
@@ -24,7 +24,6 @@ function loadDesk() {
 const desk = loadDesk();
 let selectedId;
 let original = false;
-let referenceIndex = desk.downloaded.includes(desk.active) ? desk.active : undefined;
 let matchIndex = 0;
 let matches = [];
 
@@ -80,14 +79,13 @@ function openFile(index) {
     byId('document-scroll').scrollTop = 0;
     saveDesk();
   }
-  referenceIndex = index;
   openWindow('editor');
   render();
   byId('document-title').focus({ preventScroll: true });
 }
 
 function fileName(index) {
-  return CASES[index].short + '（原稿）.txt';
+  return CASES[index].short + '（原稿）.doc';
 }
 
 function reviewName(index, attempt) {
@@ -102,31 +100,88 @@ function openAttachment(index) {
   openFile(index);
 }
 
-function fileRow(name, detail, status, action) {
-  const item = button('file-row', '', action);
-  const icon = make('span', 'file-sheet', '校');
+function ruleName(index) {
+  return CASES[index].ruleTitle + '.txt';
+}
+
+function ruleText(index) {
+  const file = CASES[index];
+  return [file.ruleTitle, ...file.facts.map(([label, content]) => label + '\n' + content)].join('\n\n');
+}
+
+function showTextFile(name, content) {
+  byId('reference-label').textContent = name;
+  const text = byId('plain-text');
+  text.textContent = content;
+  text.parentElement.scrollTop = 0;
+  openWindow('reference');
+}
+
+function showReport(index, attachment, name = attachment.name) {
+  showTextFile(name, reviewText(index, attachment));
+}
+
+function showWorkReference(index) {
+  if (!desk.rulesDownloaded.includes(index)) {
+    desk.rulesDownloaded.push(index);
+    saveDesk();
+    renderFiles();
+  }
+  showTextFile(ruleName(index), ruleText(index));
+}
+
+function downloadedFiles() {
+  const files = [];
+  const add = (index, key, name, type, status, open) => {
+    const display = CASES[index].id + name;
+    files.push({ key: key + ':' + index, name: display, type, status, open: () => open(display) });
+  };
+  for (const [index] of CASES.entries()) {
+    if (desk.downloaded.includes(index)) {
+      add(index, 'doc', fileName(index), 'doc', desk.records[index].sealed ? '已通过' : '待校对', () => openFile(index));
+    }
+    if (desk.rulesDownloaded.includes(index)) {
+      add(index, 'rule', ruleName(index), 'txt', '', (name) => showTextFile(name, ruleText(index)));
+    }
+    const sent = desk.outbox.filter((message) => message.index === index).sort((a, b) => a.attachment.attempt - b.attachment.attempt);
+    for (const item of sent) {
+      const attachment = item.attachment;
+      add(index, 'report-' + attachment.attempt, attachment.name, 'txt', item.result.passed ? '已通过' : '已退回',
+        (name) => showReport(index, attachment, name));
+    }
+    const local = desk.localReports[index] ?? desk.drafts['work-' + index]?.attachment;
+    if (local && !sent.some((item) => item.attachment.attempt === local.attempt)) {
+      add(index, 'report-' + local.attempt, local.name, 'txt', '未提交', (name) => showReport(index, local, name));
+    }
+  }
+  return files;
+}
+
+function describeDownloadedFile(key) {
+  return downloadedFiles().find((file) => file.key === key);
+}
+
+function openDownloadedFile(key) {
+  describeDownloadedFile(key)?.open();
+}
+
+function fileRow(file) {
+  const item = button('file-row', '', () => openDownloadedFile(file.key));
+  item.dataset.fileKey = file.key;
+  const icon = make('span', 'document-kind kind-' + file.type, file.type.toUpperCase());
   icon.setAttribute('aria-hidden', 'true');
-  const labels = make('span', 'file-row-labels');
-  labels.append(make('strong', '', name), make('small', '', detail));
-  item.append(icon, labels, make('span', 'file-row-status', status));
+  const name = make('span', 'file-row-name');
+  name.append(icon, make('span', '', file.name));
+  item.append(name, make('span', 'file-row-type', file.type === 'doc' ? 'Word 文稿' : '纯文本'), make('span', 'file-row-status', file.status));
   return item;
 }
 
 function renderFiles() {
-  const entries = [];
-  for (const index of [...desk.downloaded].sort((a, b) => a - b)) {
-    const record = desk.records[index];
-    entries.push(fileRow(fileName(index), '原稿', record.sealed ? '已通过' : '待校对', () => openFile(index)));
-    const attachment = desk.drafts['work-' + index]?.attachment;
-    if (attachment) entries.push(fileRow(attachment.name, '校对记录', '草稿', () => downloadAttachment(index, attachment)));
-    for (const item of desk.outbox.filter((message) => message.index === index)) {
-      const status = item.result.passed ? '已通过' : '已退回';
-      entries.push(fileRow(item.attachment.name, '校对记录', status, () => downloadAttachment(index, item.attachment)));
-    }
-  }
-  byId('file-progress').textContent = entries.length + ' 个项目';
-  if (!entries.length) entries.push(make('p', 'downloads-empty', '从邮件打开的原稿和生成的校对记录会保存在这里。'));
+  const files = downloadedFiles();
+  byId('file-progress').textContent = files.length + ' 个项目';
+  const entries = files.length ? files.map(fileRow) : [make('p', 'downloads-empty', '没有文件')];
   byId('file-list').replaceChildren(...entries);
+  if (typeof renderDesktopShortcuts === 'function') renderDesktopShortcuts();
 }
 
 function reviewText(index, attachment) {
@@ -188,7 +243,6 @@ function renderDraft() {
   byId('draft-status').textContent = record.sealed ? '已通过' : last ? '已退回' : '待校对';
   byId('draft-status').classList.toggle('stage-sealed', record.sealed);
   byId('draft-status').classList.toggle('stage-returned', !!last && !record.sealed);
-  byId('doc-meta').textContent = file.type + '　·　' + file.id;
   const title = byId('document-title');
   title.replaceChildren();
   addText(title, file.title, matchRanges(file.title, needle));
@@ -237,29 +291,6 @@ function renderDraft() {
   updateMatches();
 }
 
-function showWorkReference(index) {
-  referenceIndex = index;
-  renderReference();
-  openWindow('reference');
-}
-
-function renderReference() {
-  if (referenceIndex === undefined) {
-    byId('reference-title').textContent = '没有打开的规则文件';
-    byId('ref-source').textContent = '请打开工作来信里的规则附件。';
-    byId('facts').replaceChildren();
-    return;
-  }
-  const file = CASES[referenceIndex];
-  byId('reference-title').textContent = file.ruleTitle;
-  byId('ref-source').textContent = '规则文件';
-  byId('facts').replaceChildren(...file.facts.map(([label, value]) => {
-    const fact = make('div', 'fact');
-    fact.append(make('h3', '', label), make('p', '', value));
-    return fact;
-  }));
-}
-
 function resetMessage() {
   if (currentRecord().sealed) announce('复核通过');
   else if (original) announce('标记已隐藏');
@@ -269,7 +300,6 @@ function resetMessage() {
 function render() {
   renderFiles();
   renderDraft();
-  renderReference();
   resetMessage();
 }
 
@@ -342,28 +372,11 @@ function assess(index, marks) {
 }
 
 function renderReceipt(index, result) {
-  const file = CASES[index];
-  if (!result.passed) {
-    const resultText = [];
-    if (result.missing) resultText.push('漏标 ' + result.missing + ' 处');
-    if (result.extra) resultText.push('多标 ' + result.extra + ' 处');
-    const box = make('div', 'receipt-result returned');
-    box.append(make('strong', '', resultText.join('，') + '。'));
-    box.append(button('send', '重新校对', () => openAttachment(index)));
-    return [box];
-  }
-  const box = make('div', 'receipt-result accepted');
-  box.append(make('strong', '', '标记与规则核对结果一致。'));
-  const review = make('details', 'review');
-  const list = make('ul');
-  for (const part of unitsOf(file).filter((item) => item.rule !== undefined)) {
-    const item = make('li', 'verdict fixed');
-    const [clause, content] = file.facts[part.rule];
-    item.append(make('strong', '', part.text), make('small', '', clause + ' · ' + content));
-    list.append(item);
-  }
-  review.append(make('summary', '', '查看核对依据'), list);
-  return [box, review];
+  if (result.passed) return [];
+  const box = make('div', 'receipt-result returned');
+  box.append(make('strong', '', '本次校对有 ' + (result.missing + result.extra) + ' 处错误。'));
+  box.append(button('send', '重新校对', () => openAttachment(index)));
+  return [box];
 }
 
 function toggleFind(show) {
@@ -403,7 +416,6 @@ byId('original').addEventListener('click', () => {
   resetMessage();
 });
 byId('show-edits').addEventListener('click', openChanges);
-byId('document-reference').addEventListener('click', () => showWorkReference(desk.active));
 byId('zoom').addEventListener('change', (event) => {
   byId('document-scroll').style.setProperty('--zoom', parseInt(event.target.value, 10) / 100);
 });

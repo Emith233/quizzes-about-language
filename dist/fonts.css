@@ -1,0 +1,62 @@
+@font-face {
+  font-family: "Office Xiaobiao Song";
+  src: local("FZXiaoBiaoSong-B05S"), local("FZXBSJW--GB1-0"), local("方正小标宋简体");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Zhuque Fangsong Web";
+  src: url("./assets/fonts/zhuque-fangsong-0.212.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+  --mono: "SF Mono", Menlo, ui-monospace, monospace;
+  --official-title: "Office Xiaobiao Song", "Songti SC", "Noto Serif CJK SC", SimSun, "Zhuque Fangsong Web", serif;
+  --official-body: "FangSong_GB2312", "仿宋_GB2312", FangSong, 仿宋, STFangsong, "华文仿宋", "Zhuque Fangsong Web", "Songti SC", serif;
+  --text-font: "SF Mono", Menlo, Consolas, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", ui-monospace, monospace;
+}
+
+/* GB/T 9704—2012 uses 二号小标宋 for titles and 三号仿宋 for body copy. */
+.paper {
+  font-family: var(--official-body);
+  color: #191a1b;
+}
+
+.paper h2 {
+  font-family: var(--official-title);
+  font-size: calc((22rem / 12) * var(--zoom, 1));
+  font-weight: 700;
+  line-height: 1.45;
+  text-align: center;
+  letter-spacing: normal;
+}
+
+.draft-text,
+.doc-signoff {
+  font-family: var(--official-body);
+  font-size: calc((4rem / 3) * var(--zoom, 1));
+  font-weight: 400;
+  line-height: 1.85;
+}
+
+.plain-document,
+.plain-document pre {
+  font-family: var(--text-font);
+}
+
+@media (max-width: 760px) {
+  .paper h2 {
+    font-size: calc(1.45rem * var(--zoom, 1));
+  }
+
+  .draft-text,
+  .doc-signoff {
+    font-size: calc(1.12rem * var(--zoom, 1));
+  }
+}

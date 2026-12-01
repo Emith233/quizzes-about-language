@@ -22,32 +22,10 @@ const MAIL_CONTENT = {
     ],
     error: '邮箱密码不对，再试一次。'
   },
-  personal: [
-    {
-      id: 'maomi',
-      from: '许葵',
-      address: 'kui@letters.test',
-      subject: '豆包今天肯吃药了',
-      preview: '我把药拌在罐头里，它没挑出来。',
-      body: [
-        '我把药拌在罐头里，它没挑出来。你下班路上不用再买新的了。',
-        '猫碗洗好放回去了。它现在占着你那把椅子睡觉。'
-      ],
-      time: '08:16'
-    },
-    {
-      id: 'book',
-      from: '陈俞',
-      address: 'chenyu@letters.test',
-      subject: '你的书在我这儿',
-      preview: '上次你把书落在我包里了。',
-      body: [
-        '上次你把书落在我包里了，我翻到扉页才看见你的名字。',
-        '中午我会经过编辑部。你要是不在，我就放前台。'
-      ],
-      time: '08:42'
-    }
-  ],
+  personal: [],
+  // 自写邮件匹配 { to, subject, body, reply }；默认无剧情回信。
+  // reply 使用 { from, address, subject, body: ['正文段落'], folder: 'work' 或 'personal' }。
+  storyReplies: [],
   tasks: [
     {
       from: '邵祺 · 编辑组',

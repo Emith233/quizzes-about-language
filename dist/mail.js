@@ -43,6 +43,11 @@ function inboxMessages() {
     });
     work.unshift(...receipts);
   }
+  for (const item of desk.storyInbox) {
+    (item.folder === 'work' ? work : personal).unshift({
+      ...item, kind: item.folder === 'work' ? 'story-work' : 'personal', time: recentTime(item.stamp),
+    });
+  }
   return { work, personal };
 }
 
@@ -58,13 +63,13 @@ function viewedFolder(inbox) {
     preview: mail.body.split('\n')[0], time: recentTime(mail.stamp),
   }));
   return Object.values(desk.drafts).map((draft) => ({
-    ...draft, kind: 'draft', id: draft.sourceId, from: draft.to, address: MAIL_CONTENT.profile.address,
+    ...draft, kind: 'draft', id: draft.sourceId, from: draft.to || '未填写收件人', address: MAIL_CONTENT.profile.address,
     preview: draft.body.split('\n')[0], time: recentTime(draft.stamp),
   })).sort((a, b) => b.stamp - a.stamp);
 }
 
 function isUnread(message) {
-  return ['work', 'personal', 'receipt'].includes(message.kind) && !desk.read.includes(message.id);
+  return ['work', 'personal', 'receipt', 'story-work'].includes(message.kind) && !desk.read.includes(message.id);
 }
 
 function canReply(message) {
@@ -122,13 +127,15 @@ function renderMailList(messages) {
     row.append(top, make('span', 'mail-row-subject', message.subject), make('span', 'mail-row-preview', message.preview));
     return row;
   });
-  if (!rows.length) rows.push(make('p', 'mail-empty', folder === 'drafts' ? '没有草稿' : '没有已发送的邮件'));
+  const emptyLabels = { drafts: '没有草稿', sent: '没有已发送的邮件', work: '暂无工作信函', personal: '暂无私人信函' };
+  if (!rows.length) rows.push(make('p', 'mail-empty', emptyLabels[folder]));
   list.replaceChildren(heading, ...rows);
 }
 
 function mailAttachment(title, type, action) {
   const card = button('attachment-card', '', action);
-  const icon = make('span', 'file-sheet', type === '规则文件' ? '单' : '校');
+  const extension = title.endsWith('.doc') ? 'doc' : 'txt';
+  const icon = make('span', 'document-kind kind-' + extension, extension.toUpperCase());
   icon.setAttribute('aria-hidden', 'true');
   const copy = make('span', 'attachment-copy');
   copy.append(make('strong', '', title), make('small', '', type));
@@ -136,18 +143,6 @@ function mailAttachment(title, type, action) {
   arrow.setAttribute('aria-hidden', 'true');
   card.append(icon, copy, arrow);
   return card;
-}
-
-function downloadAttachment(index, attachment) {
-  const file = new Blob([reviewText(index, attachment)], { type: 'text/plain;charset=utf-8' });
-  const url = URL.createObjectURL(file);
-  const link = make('a');
-  link.href = url;
-  link.download = attachment.name;
-  document.body.append(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 function renderMessage(message) {
@@ -176,13 +171,14 @@ function renderMessage(message) {
   if (message.kind === 'work') {
     attachments.append(
       mailAttachment(fileName(message.index), '原稿', () => openAttachment(message.index)),
-      mailAttachment(CASES[message.index].ruleTitle, '规则文件', () => showWorkReference(message.index)),
+      mailAttachment(ruleName(message.index), '规则文件', () => showWorkReference(message.index)),
     );
   }
   if (message.kind === 'sent' && message.attachment) {
-    attachments.append(mailAttachment(message.attachment.name, '下载校对记录', () => downloadAttachment(message.index, message.attachment)));
+    attachments.append(mailAttachment(message.attachment.name, '校对记录', () => showReport(message.index, message.attachment)));
   }
   if (message.kind === 'draft') {
+    if (message.attachment) attachments.append(mailAttachment(message.attachment.name, '校对记录', () => showReport(message.index, message.attachment)));
     attachments.append(button('send', '继续编辑', () => openCompose(message.id)));
   }
   if (message.kind === 'receipt') body.append(...renderReceipt(message.index, message.result));
@@ -261,6 +257,7 @@ function isAttachmentCurrent(draft) {
 function updateAttachment(draft) {
   const attempt = desk.outbox.filter((message) => message.index === draft.index).length + 1;
   draft.attachment = { name: reviewName(draft.index, attempt), attempt, marks: [...desk.records[draft.index].marks] };
+  desk.localReports[draft.index] = draft.attachment;
   draft.stamp = Date.now();
   const saved = saveDesk();
   renderFiles();
@@ -279,7 +276,7 @@ function renderComposerAttachment(draft) {
     container.replaceChildren(make('p', '', '请先附上校对记录。'), button('tool', '打开文稿', () => openAttachment(draft.index)));
     return;
   }
-  const file = make('p', 'compose-file', draft.attachment.name);
+  const file = mailAttachment(draft.attachment.name, '校对记录', () => showReport(draft.index, draft.attachment));
   const remove = button('tool', '移除', () => {
     draft.attachment = null;
     saveDesk();
@@ -299,19 +296,48 @@ function renderComposerAttachment(draft) {
   container.replaceChildren(file, controls);
 }
 
+function startNewMail() {
+  if (!mailboxOpen) return;
+  const id = 'new-' + crypto.randomUUID();
+  desk.drafts[id] = { sourceId: id, newMail: true, to: '', subject: '', body: '', stamp: Date.now(), attachment: null };
+  saveDesk();
+  openCompose(id);
+}
+
 function openCompose(id) {
   const source = sourceMessage(id);
-  if (!canReply(source)) return;
-  const item = draftReply(source);
+  const fresh = desk.drafts[id]?.newMail === true;
+  if (!mailboxOpen || (!fresh && !canReply(source))) return;
+  const item = fresh ? desk.drafts[id] : draftReply(source);
+  const fixed = source?.kind === 'work';
+  const recipient = byId('compose-to');
+  const subject = byId('compose-subject');
+  const body = byId('compose-body');
   composeSource = id;
-  byId('compose-to').value = item.to;
-  byId('compose-subject').value = item.subject;
-  byId('compose-body').value = item.body;
+  recipient.value = item.to;
+  recipient.readOnly = !fresh;
+  subject.value = fixed ? 'Re: ' + source.subject : item.subject;
+  subject.readOnly = fixed;
+  body.value = fixed ? source.replyBody : item.body;
+  body.readOnly = fixed;
+  byId('compose-label').textContent = fresh ? '新邮件' : '回复';
   byId('compose-status').textContent = '草稿已保存';
   renderComposerAttachment(item);
   renderMail();
   openWindow('compose');
-  byId('compose-body').focus({ preventScroll: true });
+  if (fresh) recipient.focus({ preventScroll: true });
+  else if (!fixed) body.focus({ preventScroll: true });
+}
+
+function replyToConfiguredMail(mail) {
+  for (const [index, rule] of (MAIL_CONTENT.storyReplies ?? []).entries()) {
+    if (desk.storyInbox.some((entry) => entry.id === 'story-' + index)) continue;
+    if (mail.to.toLowerCase() !== rule.to.toLowerCase() || mail.subject !== rule.subject || mail.body !== rule.body) continue;
+    desk.storyInbox.push({
+      ...rule.reply, id: 'story-' + index, stamp: Date.now(),
+      preview: rule.reply.preview ?? rule.reply.body[0],
+    });
+  }
 }
 
 function attachReview() {
@@ -336,26 +362,33 @@ function sendReply(event) {
   event.preventDefault();
   const source = sourceMessage(composeSource);
   const draft = desk.drafts[composeSource];
-  if (!canReply(source) || !draft) return;
-  const subject = draft.subject.trim();
-  const body = draft.body.trim();
+  if (!mailboxOpen || !draft || (!draft.newMail && !canReply(source))) return;
+  const fixed = source?.kind === 'work';
+  const to = draft.to.trim();
+  if (draft.newMail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) {
+    byId('compose-status').textContent = '请填写有效的收件地址。';
+    return;
+  }
+  const subject = fixed ? 'Re: ' + source.subject : draft.subject.trim();
+  const body = fixed ? source.replyBody : draft.body.trim();
   if (!subject || !body) {
     byId('compose-status').textContent = '请填写主题和正文。';
     return;
   }
-  if (source.kind === 'work' && !draft.attachment) {
+  if (fixed && !draft.attachment) {
     byId('compose-status').textContent = '请先附上校对记录。';
     return;
   }
-  if (source.kind === 'work' && !isAttachmentCurrent(draft)) {
+  if (fixed && !isAttachmentCurrent(draft)) {
     byId('compose-status').textContent = '标记有变动，请更新附件。';
     renderComposerAttachment(draft);
     return;
   }
   const stamp = Date.now();
-  const result = source.kind === 'work' ? assess(source.index, draft.attachment.marks) : undefined;
-  const sent = { ...draft, subject, body, stamp, id: 'sent-' + composeSource + '-' + (desk.outbox.length + 1), result };
+  const result = fixed ? assess(source.index, draft.attachment.marks) : undefined;
+  const sent = { ...draft, to, subject, body, stamp, id: 'sent-' + composeSource + '-' + (desk.outbox.length + 1), result };
   desk.outbox.unshift(sent);
+  if (draft.newMail) replyToConfiguredMail(sent);
   if (result?.passed) desk.records[source.index].sealed = true;
   delete desk.drafts[composeSource];
   composeSource = undefined;
@@ -374,6 +407,7 @@ byId('mail-refresh').addEventListener('click', () => {
   renderMail();
   byId('mail-status').textContent = '收取完成';
 });
+byId('mail-compose').addEventListener('click', startNewMail);
 byId('mail-reply').addEventListener('click', () => openCompose(selectedMail));
 byId('attach-draft').addEventListener('click', attachReview);
 byId('open-receipt').addEventListener('click', showAccepted);
@@ -381,8 +415,9 @@ byId('compose-form').addEventListener('submit', sendReply);
 byId('compose-form').addEventListener('input', () => {
   const draft = desk.drafts[composeSource];
   if (!draft) return;
-  draft.subject = byId('compose-subject').value;
-  draft.body = byId('compose-body').value;
+  if (draft.newMail) draft.to = byId('compose-to').value;
+  if (!byId('compose-subject').readOnly) draft.subject = byId('compose-subject').value;
+  if (!byId('compose-body').readOnly) draft.body = byId('compose-body').value;
   draft.stamp = Date.now();
   byId('compose-status').textContent = saveDesk() ? '草稿已保存' : '草稿未能保存在本机';
 });
