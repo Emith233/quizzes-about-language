@@ -31,7 +31,7 @@
   <link rel="stylesheet" href="./desktop-theme.css">
   <link rel="stylesheet" href="./title-screen.css">
   <link rel="stylesheet" href="./endings.css">
-  <script src="./focus-input.js" defer></script>
+  <script src="./focus-input.js?v=2" defer></script>
   <script src="./game-audio.js?v=10" defer></script>
   <script src="./notification-sounds.js?v=8" defer></script>
   <script src="./cases.js" defer></script>
@@ -817,6 +817,12 @@
         <button type="button" id="ending-resume" autofocus>回到贺卡任务开始前</button>
       </div>
     </div>
+  </dialog>
+  <dialog id="game-play-notice" aria-labelledby="game-play-notice-text">
+    <p id="game-play-notice-text">为了游玩体验，不建议使用开放者工具。</p>
+    <form method="dialog" class="dialog-actions">
+      <button type="submit" class="send" autofocus>知道了</button>
+    </form>
   </dialog>
   <dialog id="fullscreen-onboarding" aria-labelledby="fullscreen-onboarding-title">
     <div class="dialog-head"><h2 id="fullscreen-onboarding-title">进入全屏？</h2></div>
