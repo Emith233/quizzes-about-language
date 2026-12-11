@@ -4,64 +4,178 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#142437">
-  <meta name="description" content="编辑部的电脑。来信、文稿与校对记录。">
+  <meta name="description" content="综合办的电脑。来信、文稿与校对记录。">
   <title>我们的工作是语言</title>
+  <link rel="stylesheet" href="./ui-glyphs.css">
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./office.css">
   <link rel="stylesheet" href="./file-ui.css">
-  <link rel="stylesheet" href="./side-apps.css">
+  <link rel="stylesheet" href="./side-apps.css?v=3">
+  <link rel="stylesheet" href="./mizu.css">
+  <link rel="stylesheet" href="./story-browser.css">
+  <link rel="stylesheet" href="./mk-pages.css">
+  <link rel="stylesheet" href="./ermian.css">
+  <link rel="stylesheet" href="./zhou-ping-pages.css">
+  <link rel="stylesheet" href="./canglan-pages.css">
+  <link rel="stylesheet" href="./yunting-pages.css">
   <link rel="stylesheet" href="./university.css">
   <link rel="stylesheet" href="./windowing.css">
   <link rel="stylesheet" href="./fonts.css">
-  <link rel="stylesheet" href="./settings.css">
+  <link rel="stylesheet" href="./settings.css?v=2">
+  <link rel="stylesheet" href="./stickies.css">
+  <link rel="stylesheet" href="./app-store.css">
+  <link rel="stylesheet" href="./achievements.css">
+  <link rel="stylesheet" href="./bmail.css">
+  <link rel="stylesheet" href="./elephant-notes.css">
+  <link rel="stylesheet" href="./treehole.css">
+  <link rel="stylesheet" href="./desktop-theme.css">
+  <link rel="stylesheet" href="./title-screen.css">
+  <link rel="stylesheet" href="./endings.css">
+  <script src="./focus-input.js" defer></script>
+  <script src="./game-audio.js?v=10" defer></script>
+  <script src="./notification-sounds.js?v=8" defer></script>
   <script src="./cases.js" defer></script>
   <script src="./mail-content.js" defer></script>
+  <script src="./game-clock.js" defer></script>
   <script src="./desktop.js" defer></script>
+  <script src="./achievements.js" defer></script>
   <script src="./icons.js" defer></script>
+  <script src="./app-store-catalog.js" defer></script>
+  <script src="./app-store.js" defer></script>
+  <script src="./elephant-notes-content.js" defer></script>
+  <script src="./stickies.js" defer></script>
   <script src="./volunteer.js" defer></script>
+  <script src="./mizu.js" defer></script>
   <script src="./game.js" defer></script>
+  <script src="./cognitive-bias.js" defer></script>
   <script src="./mail.js" defer></script>
   <script src="./university-content.js" defer></script>
-  <script src="./side-content.js" defer></script>
+  <script src="./story-browser-content.js" defer></script>
+  <script src="./story-browser.js" defer></script>
+  <script src="./ermian.js" defer></script>
+  <script src="./side-content.js?v=2" defer></script>
+  <script src="./university-campus-content.js" defer></script>
+  <script src="./university-campus.js" defer></script>
   <script src="./university.js" defer></script>
   <script src="./document-fonts.js" defer></script>
   <script src="./startup.js" defer></script>
-  <script src="./side-apps.js" defer></script>
-  <script src="./session.js" defer></script>
-  <script src="./settings.js" defer></script>
+  <script src="./preload-assets.js" defer></script>
+  <script src="./title-tools.js" defer></script>
+  <script src="./side-apps.js?v=7" defer></script>
+  <script src="./session.js?v=4" defer></script>
+  <script src="./endings.js?v=3" defer></script>
+  <script src="./bmail.js" defer></script>
+  <script src="./elephant-notes.js" defer></script>
+  <script src="./treehole-content.js" defer></script>
+  <script src="./treehole.js" defer></script>
+  <script src="./mindflow-nodes.js" defer></script>
+  <script src="./mindflow-game.js" defer></script>
+  <script src="./settings.js?v=3" defer></script>
 </head>
 <body class="startup-active">
   <section class="startup-screen" id="startup-screen" aria-label="游戏启动">
     <div class="startup-panel">
-      <p class="startup-title">我们的工作是语言</p>
-      <label for="startup-progress">正在准备游戏资源</label>
+      <p class="startup-title">我们的工作是<span>语言</span></p>
+      <label class="visually-hidden" for="startup-progress">正在准备游戏资源</label>
       <progress id="startup-progress" max="100" value="0"></progress>
       <p class="startup-percent" id="startup-percent" aria-hidden="true">0%</p>
     </div>
   </section>
-  <section class="lock-screen" id="lock-screen" aria-labelledby="lock-name">
-    <div class="lock-clock"><p id="lock-date"></p><time id="lock-time"></time></div>
-    <div class="login-card">
-      <img class="account-avatar" id="lock-avatar" alt="" width="82" height="82">
-      <h1 id="lock-name">周宁</h1>
-      <form id="computer-login">
-        <label class="visually-hidden" for="computer-code">电脑密码</label>
-        <div class="login-entry">
-          <div class="code-entry">
-            <input id="computer-code" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="输入密码" required aria-describedby="computer-error">
-            <span class="code-mask" aria-hidden="true"></span>
-          </div>
-          <button type="submit" aria-label="解锁电脑">→</button>
-          <button type="button" id="lock-hint" aria-label="查看交接便签" aria-controls="lock-note" aria-expanded="false">?</button>
-        </div>
-        <p class="login-error" id="computer-error" role="status"></p>
-      </form>
+  <section class="lock-screen" id="lock-screen" aria-labelledby="game-title">
+    <div class="lock-particles" aria-hidden="true"></div>
+    <header class="lock-topbar">
+      <div class="lock-brand">
+        <span class="system-mark" aria-hidden="true"><span class="carrot-mark"><i></i></span></span>
+        <h1 id="game-title">我们的工作是<span>语言</span></h1>
+      </div>
+      <span class="title-version" aria-label="版本 1.0">1.0</span>
+    </header>
+    <div class="lock-clock">
+      <p><time id="lock-date"></time></p>
+      <time id="lock-system-time"></time>
     </div>
-    <details class="lock-note" id="lock-note">
-      <summary><span aria-hidden="true" class="note-symbol"></span><span id="lock-note-title">交接便签</span></summary>
-      <div class="note-paper" id="lock-note-lines"></div>
-    </details>
+    <div class="title-layout">
+      <div class="login-card">
+        <img class="account-avatar" id="lock-avatar" alt="" width="96" height="96">
+        <h2 id="lock-name">林夏</h2>
+        <form id="computer-login">
+          <label class="visually-hidden" for="computer-code">电脑密码</label>
+          <div class="login-entry">
+            <div class="code-entry">
+              <input id="computer-code" type="password" inputmode="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="输入密码" required aria-describedby="computer-error">
+            </div>
+            <button type="submit" aria-label="解锁电脑">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"></path></svg>
+            </button>
+          </div>
+          <p class="login-error" id="computer-error" role="status"></p>
+        </form>
+        <nav class="title-actions" aria-label="工作档">
+          <button type="button" id="continue-game" class="title-button" disabled>继续游戏</button>
+          <span aria-hidden="true"></span>
+          <button type="button" id="new-game" class="title-button">开始新游戏</button>
+        </nav>
+        <details class="lock-note" id="lock-note">
+          <summary><span aria-hidden="true" class="note-symbol"></span><span id="lock-note-title" hidden>交接便签</span><span>工作交接</span></summary>
+          <div class="note-paper" id="lock-note-lines"></div>
+        </details>
+        <p id="title-start-status" role="status"></p>
+      </div>
+    </div>
+    <nav class="title-tools" aria-label="主界面工具">
+      <button type="button" id="open-title-author" class="title-button">制作者</button>
+      <button type="button" id="open-title-preload" class="title-button">预加载</button>
+      <button type="button" id="open-title-settings" class="title-button">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3"></circle>
+          <polygon points="9.3 5.6 9.5 3.3 14.5 3.3 14.7 5.6 16.2 6.4 18.3 5.5 20.7 9.8 18.9 11.1 18.9 12.9 20.7 14.2 18.3 18.5 16.2 17.6 14.7 18.4 14.5 20.7 9.5 20.7 9.3 18.4 7.8 17.6 5.7 18.5 3.3 14.2 5.1 12.9 5.1 11.1 3.3 9.8 5.7 5.5 7.8 6.4"></polygon>
+        </svg>
+        <span>设置</span>
+      </button>
+    </nav>
   </section>
+  <dialog id="title-author" class="title-tool-dialog" aria-labelledby="title-author-heading">
+    <header class="window-titlebar">
+      <div class="window-controls">
+        <button type="button" data-window-action="close" aria-label="关闭制作者" title="关闭"></button>
+      </div>
+      <h2 class="window-caption" id="title-author-heading">Emith</h2>
+    </header>
+    <div class="title-tool-body">
+      <img class="title-author-qr" src="./assets/author-qr.jpg" width="987" height="1347" alt="作者 Emith 的小红书二维码，小红书号 4152720772">
+    </div>
+  </dialog>
+  <dialog id="title-preload" class="title-tool-dialog" aria-labelledby="title-preload-heading">
+    <header class="window-titlebar">
+      <div class="window-controls">
+        <button type="button" data-window-action="close" aria-label="关闭预加载" title="关闭"></button>
+      </div>
+      <h2 class="window-caption" id="title-preload-heading">预加载</h2>
+    </header>
+    <div class="title-tool-body">
+      <p>提前下载游戏的图片、音频和字体。</p>
+      <progress id="title-preload-progress" aria-label="预加载进度" hidden></progress>
+      <p id="title-preload-status" role="status"></p>
+    </div>
+    <footer class="title-tool-footer">
+      <button type="button" class="send" id="start-title-preload">开启预加载</button>
+    </footer>
+  </dialog>
+  <div id="title-settings" class="title-settings" role="dialog" aria-modal="true" aria-labelledby="settings-label" hidden>
+    <div id="title-settings-body"></div>
+  </div>
+
+  <svg class="camera-vision-filter" width="0" height="0" aria-hidden="true">
+    <filter id="camera-vision-distortion" x="-2%" y="-2%" width="104%" height="104%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".004 .025" numOctaves="1" seed="9" result="warp"/>
+      <feDisplacementMap id="camera-vision-warp" in="SourceGraphic" in2="warp" scale="0" xChannelSelector="R" yChannelSelector="G" result="distorted"/>
+      <feColorMatrix in="distorted" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="red"/>
+      <feColorMatrix in="distorted" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0" result="cyan"/>
+      <feOffset id="camera-vision-red" in="red" dx="0" result="red-shifted"/>
+      <feOffset id="camera-vision-cyan" in="cyan" dx="0" result="cyan-shifted"/>
+      <feBlend in="red-shifted" in2="cyan-shifted" mode="screen"/>
+    </filter>
+  </svg>
 
   <div id="desktop-shell" hidden>
   <header class="menu-bar">
@@ -69,8 +183,8 @@
       <details class="system-menu" id="system-menu">
         <summary class="system-mark" aria-label="系统菜单"><span class="carrot-mark" aria-hidden="true"><i></i></span></summary>
         <div class="menu-popover">
+          <button type="button" id="return-to-greeting" hidden>回到贺卡任务开始前</button>
           <button type="button" id="lock-computer">锁定屏幕</button>
-          <button type="button" data-app="notes">便签</button>
           <button type="button" data-app="settings">设置</button>
         </div>
       </details>
@@ -87,17 +201,24 @@
       </div>
     </div>
     <div class="menu-right">
-      <span class="system-status" aria-hidden="true"><span class="wifi-symbol"></span><span class="battery-symbol"></span></span>
-      <time id="clock"></time>
+      <span class="system-status" aria-hidden="true">
+        <svg class="status-wifi" viewBox="0 0 18 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+          <path d="M2 5a11 11 0 0 1 14 0M4.5 8a7 7 0 0 1 9 0M7 11a3.2 3.2 0 0 1 4 0"/>
+          <circle cx="9" cy="13.5" r=".85" fill="currentColor" stroke="none"/>
+        </svg>
+        <svg class="status-battery" viewBox="0 0 24 16" fill="none">
+          <rect x="1" y="3.5" width="19" height="9" rx="2.3" stroke="currentColor" stroke-width="1.35"/>
+          <rect x="3.1" y="5.6" width="14.8" height="4.8" rx=".9" fill="currentColor"/>
+          <path d="M22.25 6.6v2.8" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <time id="clock"><span class="menu-clock-date"></span><span class="menu-clock-time"></span></time>
     </div>
   </header>
 
-  <main class="desktop" aria-label="我们的工作是语言 · 编辑部电脑">
+  <main class="desktop" aria-label="我们的工作是语言 · 综合办电脑">
     <h1 class="visually-hidden">我们的工作是语言</h1>
     <section class="desktop-files" id="desktop-files" aria-label="桌面项目">
-      <button type="button" class="desktop-file desktop-note" id="desktop-note" data-desktop-icon="notes">
-        <span class="desktop-sticky" aria-hidden="true"></span><span id="desktop-note-label">私人备忘</span>
-      </button>
       <div id="desktop-shortcuts"></div>
     </section>
 
@@ -130,25 +251,26 @@
         <button type="button" class="tool icon-tool" id="undo" aria-label="撤销" title="撤销"><span aria-hidden="true">↶</span></button>
         <button type="button" class="tool icon-tool" id="redo" aria-label="重做" title="重做"><span aria-hidden="true">↷</span></button>
         <span class="toolbar-line" aria-hidden="true"></span>
-        <button type="button" class="tool" id="find"><span class="icon-search" aria-hidden="true"></span>查找</button>
-        <button type="button" class="tool" id="proof"><span class="icon-pencil" aria-hidden="true">⌖</span>标错</button>
-        <button type="button" class="tool" id="original" aria-pressed="true"><span class="tiny-compare" aria-hidden="true">◫</span>显示标记</button>
+        <button type="button" class="tool" id="find"><span class="ui-icon" data-icon="search" aria-hidden="true"></span>查找</button>
+        <button type="button" class="tool" id="proof"><span class="ui-icon" data-icon="file-pen-line" aria-hidden="true"></span>标错</button>
+        <button type="button" class="tool" id="original" aria-pressed="true"><span class="ui-icon" data-icon="compare" aria-hidden="true"></span>显示标记</button>
         <span class="toolbar-spacer"></span>
-        <button type="button" class="send" id="attach-draft">附上校对记录 <span aria-hidden="true">↗</span></button>
-        <button type="button" class="send" id="open-receipt" hidden>查看通过回执 <span aria-hidden="true">↗</span></button>
+        <button type="button" class="send" id="attach-draft">附上校对记录 <span class="ui-icon" data-icon="arrow-up-right" aria-hidden="true"></span></button>
+        <button type="button" class="send" id="open-receipt" hidden>查看通过回执 <span class="ui-icon" data-icon="arrow-up-right" aria-hidden="true"></span></button>
       </div>
       <div class="find-bar" id="find-bar" hidden>
         <label class="visually-hidden" for="query">在当前稿件中查找</label>
-        <input id="query" type="search" autocomplete="off" placeholder="在当前稿件中查找">
+        <input id="query" type="search" autocomplete="off" placeholder="输入要查找的内容">
         <span id="search-count" aria-live="polite"></span>
-        <button type="button" id="previous-match" aria-label="上一个结果">↑</button>
-        <button type="button" id="next-match" aria-label="下一个结果">↓</button>
-        <button type="button" id="close-find" aria-label="关闭查找">×</button>
+        <button type="button" id="previous-match" class="ui-icon-button" aria-label="上一个结果"><span class="ui-icon" data-icon="chevron-up" aria-hidden="true"></span></button>
+        <button type="button" id="next-match" class="ui-icon-button" aria-label="下一个结果"><span class="ui-icon" data-icon="chevron-down" aria-hidden="true"></span></button>
+        <button type="button" id="close-find" class="ui-icon-button" aria-label="关闭查找"><span class="ui-icon" data-icon="close" aria-hidden="true"></span></button>
       </div>
       <div class="document-scroll" id="document-scroll">
         <div class="ruler" aria-hidden="true"><span>0</span><span>2</span><span>4</span><span>6</span><span>8</span><span>10</span><span>12</span><span>14</span><span>16</span></div>
         <article class="paper" aria-labelledby="document-title">
           <h2 id="document-title" tabindex="-1"></h2>
+          <div class="resume-header" id="resume-header" hidden></div>
           <div class="draft-text" id="doc-content"></div>
           <p class="doc-signoff" id="doc-signoff"></p>
         </article>
@@ -170,6 +292,10 @@
           <button type="button" data-window-action="minimize" aria-label="最小化下载" title="最小化"></button>
           <button type="button" data-window-action="maximize" aria-label="全屏或还原下载" title="放大或还原"></button>
         </div>
+        <div class="downloads-history" role="group" aria-label="下载位置浏览历史">
+          <button type="button" id="download-back" aria-label="后退" title="后退" disabled></button>
+          <button type="button" id="download-forward" aria-label="前进" title="前进" disabled></button>
+        </div>
         <div class="window-caption" id="files-label">下载</div>
       </header>
       <div class="downloads-layout">
@@ -179,9 +305,10 @@
           <button type="button" class="downloads-selected" id="download-favorites"><i aria-hidden="true">☆</i><span>已收藏</span></button>
         </div>
         <div class="folder-content">
-          <div class="download-columns" aria-hidden="true"><span>名称</span><span>种类</span><span>状态</span></div>
-          <div class="file-list" id="file-list"></div>
-          <footer class="download-status"><span id="download-path">周宁 › 下载</span><span id="file-progress"></span></footer>
+          <div class="file-list" id="file-list">
+            <div class="download-columns" aria-hidden="true"><span>名称</span><span>种类</span><span>状态</span></div>
+          </div>
+          <footer class="download-status"><span id="download-path">林夏 › 下载</span><span id="file-progress"></span></footer>
         </div>
       </div>
     </section>
@@ -195,7 +322,11 @@
         </div>
         <div class="window-caption" id="reference-label">文本查看器</div>
       </header>
-      <div class="text-content"><pre class="plain-document" id="plain-text" tabindex="0"></pre></div>
+      <div class="text-content">
+        <pre class="plain-document" id="plain-text" tabindex="0"></pre>
+        <img class="reference-image" id="reference-image" alt="" hidden>
+        <div class="reference-pdf" id="reference-pdf" hidden></div>
+      </div>
     </section>
 
     <section class="window volunteer-window" id="volunteer-window" data-window="volunteer" data-name="报名表" aria-labelledby="volunteer-label" hidden>
@@ -210,16 +341,38 @@
       <form class="volunteer-form" id="volunteer-form"></form>
     </section>
 
-    <section class="window notes-window" id="notes-window" data-window="notes" data-name="便签" aria-labelledby="notes-label" hidden>
+    <section class="window mizu-answer-window" data-window="mizu-answers" data-name="答题表" aria-labelledby="mizu-answer-title" hidden>
       <header class="window-titlebar" data-drag>
         <div class="window-controls">
-          <button type="button" data-window-action="close" aria-label="关闭便签"></button>
-          <button type="button" data-window-action="minimize" aria-label="最小化便签"></button>
-          <button type="button" data-window-action="maximize" aria-label="放大或还原便签"></button>
+          <button type="button" data-window-action="close" aria-label="关闭答题表" title="关闭"></button>
+          <button type="button" data-window-action="minimize" aria-label="最小化答题表" title="最小化"></button>
+          <button type="button" data-window-action="maximize" aria-label="全屏或还原答题表" title="全屏或还原"></button>
         </div>
-        <div class="window-caption" id="notes-label">便签</div>
+        <div class="window-caption" id="mizu-answer-title">济河大学三大未解之谜答题表</div>
       </header>
-      <div class="private-note aux-content"><h2 id="mail-note-title"></h2><div id="mail-note-lines"></div></div>
+      <form class="mizu-answer-form" id="mizu-answers-form">
+        <div class="mizu-answer-sheet">
+          <h2>济河大学三大未解之谜答题表</h2>
+          <fieldset>
+            <legend>1. 教师失踪之谜</legend>
+            <label for="mizu-teacher">失踪的教师是谁？</label>
+            <input type="text" id="mizu-teacher" name="teacher" maxlength="500" autocomplete="off" placeholder="输入失踪教师的姓名">
+          </fieldset>
+          <fieldset>
+            <legend>2. 菠菠萝之谜</legend>
+            <label for="mizu-founder">菠菠萝社名是谁取的？</label>
+            <input type="text" id="mizu-founder" name="founder" maxlength="500" autocomplete="off" placeholder="输入取名人的姓名">
+          </fieldset>
+          <fieldset class="mizu-answer-choices">
+            <legend>3. 快递斗争之谜</legend>
+            <p>某一快递搬离校内的真相是？</p>
+            <label><input type="radio" name="logistics" value="smart-lockers"><span>为升级校园智能取件柜系统与自助寄件终端</span></label>
+            <label><input type="radio" name="logistics" value="winter-service"><span>为提升冬季高峰期包裹分拣效率与自提体验</span></label>
+            <label><input type="radio" name="logistics" value="lease"><span>因原校园网点场地租赁合同到期及商业街商铺调整</span></label>
+            <label><input type="radio" name="logistics" value="ledger"><span>为配合片区历史货物台账盘点补核与档案归档整顿</span></label>
+          </fieldset>
+        </div>
+      </form>
     </section>
 
     <section class="window mail-window" id="mail-window" data-window="mail" data-name="邮件" aria-labelledby="mail-label" hidden>
@@ -233,26 +386,29 @@
         <span class="window-save" id="mail-account" hidden></span>
       </header>
       <section class="mail-login" id="mail-login" aria-labelledby="mail-login-title">
-        <span class="app-icon app-mail" aria-hidden="true"><i></i></span>
-        <h2 id="mail-login-title">登录邮箱</h2>
-        <form id="mail-login-form" autocomplete="off">
-          <label for="game-mailbox">邮箱账号</label>
-          <input id="game-mailbox" type="text" inputmode="email" autocomplete="off" placeholder="邮箱地址" spellcheck="false" autocapitalize="none" required aria-describedby="mail-login-error">
-          <label for="mail-code">密码</label>
-          <div class="code-entry">
-            <input id="mail-code" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" required aria-describedby="mail-login-error">
-            <span class="code-mask" aria-hidden="true"></span>
-          </div>
-          <p class="login-error" id="mail-login-error" role="status"></p>
-          <button type="submit" class="send">登录</button>
-        </form>
+        <div class="mail-login-card">
+          <span class="app-icon app-mail artwork-icon" aria-hidden="true"><img src="./assets/app-icons/mail.svg" alt="" draggable="false"></span>
+          <h2 id="mail-login-title">登录邮箱</h2>
+          <form id="mail-login-form" autocomplete="off">
+            <label for="game-mailbox">邮箱账号</label>
+            <div class="mail-login-field mail-login-address">
+              <input id="game-mailbox" type="text" inputmode="email" autocomplete="off" placeholder="输入工作邮箱地址" spellcheck="false" autocapitalize="none" required aria-describedby="mail-login-error">
+            </div>
+            <label for="mail-code">密码</label>
+            <div class="code-entry mail-login-field mail-login-password">
+              <input id="mail-code" type="password" inputmode="numeric" autocomplete="off" placeholder="输入邮箱密码" spellcheck="false" required aria-describedby="mail-login-error">
+            </div>
+            <p class="login-error" id="mail-login-error" role="status"></p>
+            <button type="submit" class="send">登录</button>
+          </form>
+        </div>
       </section>
       <div class="mail-main" id="mail-main" hidden>
         <div class="mail-tools">
-          <button class="tool" id="mail-back" type="button"><span class="tool-glyph mailbox-icon icon-back" aria-hidden="true"></span> 邮件列表</button>
-          <button class="tool" id="mail-refresh" type="button"><span class="tool-glyph mailbox-icon icon-refresh" aria-hidden="true"></span> 收取邮件</button>
-          <button class="tool" id="mail-compose" type="button"><span class="tool-glyph mailbox-icon icon-compose" aria-hidden="true"></span> 写邮件</button>
-          <button class="tool" id="mail-reply" type="button"><span class="tool-glyph mailbox-icon icon-reply" aria-hidden="true"></span> 回复</button>
+          <button class="tool" id="mail-back" type="button"><span class="ui-icon mailbox-icon icon-back" aria-hidden="true"></span> 邮件列表</button>
+          <button class="tool" id="mail-refresh" type="button"><span class="ui-icon mailbox-icon icon-refresh" aria-hidden="true"></span> 收取邮件</button>
+          <button class="tool" id="mail-compose" type="button"><span class="ui-icon mailbox-icon icon-compose" aria-hidden="true"></span> 写邮件</button>
+          <button class="tool" id="mail-reply" type="button"><span class="ui-icon mailbox-icon icon-reply" aria-hidden="true"></span> 回复</button>
           <p class="mail-status" id="mail-status" role="status"></p>
           <button class="tool" id="mail-logout" type="button">退出登录</button>
         </div>
@@ -274,23 +430,22 @@
         <div class="window-caption" id="compose-label">回复</div>
       </header>
       <form id="compose-form" class="compose-content">
-        <div class="compose-tools"><button class="send" type="submit">发送 <span aria-hidden="true">↗</span></button><p id="compose-status" role="status"></p><button type="button" class="tool" id="compose-delete">删除草稿…</button></div>
-        <div class="compose-field"><label for="compose-to">收件人</label><input id="compose-to" maxlength="254" required autocomplete="off"></div>
-        <div class="compose-field"><label for="compose-subject">主题</label><input id="compose-subject" maxlength="140"></div>
+        <div class="compose-tools"><button class="send" type="submit">发送 <span class="ui-icon" data-icon="send" aria-hidden="true"></span></button><p id="compose-status" role="status"></p><button type="button" class="tool" id="compose-delete">删除草稿…</button></div>
+        <div class="compose-field"><label for="compose-to">收件人</label><input id="compose-to" maxlength="254" required autocomplete="off" placeholder="输入收件人邮箱地址"></div>
+        <div class="compose-field"><label for="compose-subject">主题</label><input id="compose-subject" maxlength="140" placeholder="输入邮件主题"></div>
         <label class="visually-hidden" for="compose-body">邮件正文</label>
-        <textarea id="compose-body" maxlength="5000"></textarea>
+        <textarea id="compose-body" maxlength="5000" placeholder="输入邮件正文"></textarea>
         <div class="compose-attachment" id="compose-attachment"></div>
       </form>
     </section>
 
-    <section class="window browser-window" id="browser-window" data-window="browser" data-name="浏览器" aria-labelledby="browser-label" hidden>
-      <header class="window-titlebar" data-drag>
+    <section class="window browser-window" id="browser-window" data-window="browser" data-name="浏览器" aria-label="浏览器" hidden>
+      <header class="window-titlebar window-titlebar-inline" data-drag>
         <div class="window-controls">
           <button type="button" data-window-action="close" aria-label="关闭浏览器" title="关闭"></button>
           <button type="button" data-window-action="minimize" aria-label="最小化浏览器" title="最小化"></button>
           <button type="button" data-window-action="maximize" aria-label="全屏或还原浏览器" title="全屏或还原"></button>
         </div>
-        <div class="window-caption" id="browser-label">浏览器</div>
       </header>
       <div id="browser-view" class="side-app-view"></div>
     </section>
@@ -304,12 +459,30 @@
         </div>
         <div class="window-caption" id="chat-label">微聊</div>
       </header>
-      <div id="chat-view" class="side-app-view"></div>
+      <section class="mail-login chat-login" id="chat-login" aria-labelledby="chat-login-title">
+        <div class="mail-login-card chat-login-card">
+          <img class="chat-login-icon" src="./assets/app-icons/chat.svg" alt="" width="54" height="54">
+          <h2 id="chat-login-title">登录微聊</h2>
+          <form id="chat-login-form" autocomplete="off">
+            <label for="chat-account">微聊账号</label>
+            <div class="mail-login-field chat-login-account">
+              <input id="chat-account" type="text" placeholder="输入微聊账号" autocapitalize="none" spellcheck="false" required aria-describedby="chat-login-error">
+            </div>
+            <label for="chat-password">密码</label>
+            <div class="mail-login-field mail-login-password">
+              <input id="chat-password" type="password" placeholder="输入微聊密码" required aria-describedby="chat-login-error">
+            </div>
+            <p class="login-error" id="chat-login-error" role="status"></p>
+            <button type="submit" class="send">登录</button>
+          </form>
+        </div>
+      </section>
+      <div id="chat-view" class="side-app-view" hidden></div>
     </section>
     <section class="window settings-window" id="settings-window" data-window="settings" data-name="设置" aria-labelledby="settings-label" hidden>
       <header class="window-titlebar" data-drag>
         <div class="window-controls">
-          <button type="button" data-window-action="close" aria-label="关闭设置" title="关闭"></button>
+          <button type="button" id="close-title-settings" data-window-action="close" aria-label="关闭设置" title="关闭"></button>
           <button type="button" data-window-action="minimize" aria-label="最小化设置" title="最小化"></button>
           <button type="button" data-window-action="maximize" aria-label="全屏或还原设置" title="全屏或还原"></button>
         </div>
@@ -317,26 +490,307 @@
       </header>
       <div class="settings-view" id="settings-view"></div>
     </section>
+    <section class="window sticky-overview" id="sticky-overview" data-window="sticky-overview" data-window-app="notes" data-name="便签" aria-labelledby="sticky-overview-title" hidden>
+      <header class="window-titlebar" data-drag>
+        <div class="window-controls">
+          <button type="button" data-window-action="close" aria-label="关闭便签总览" title="关闭"></button>
+          <button type="button" data-window-action="minimize" aria-label="最小化便签总览" title="最小化"></button>
+          <button type="button" data-window-action="maximize" aria-label="全屏便签总览" title="全屏"></button>
+        </div>
+        <div class="window-caption" id="sticky-overview-title">便签总览</div>
+      </header>
+      <div class="sticky-overview-toolbar">
+        <span id="sticky-overview-count" role="status"></span>
+        <button type="button" id="sticky-overview-new">新建便签</button>
+      </div>
+      <ul id="sticky-overview-list" class="sticky-overview-list"></ul>
+      <p class="sticky-overview-empty" id="sticky-overview-empty" hidden>还没有便签。</p>
+    </section>
+
+    <section class="window achievements-window" id="achievements-window" data-window="achievements" data-name="里程碑" aria-labelledby="achievements-label" hidden>
+      <header class="window-titlebar" data-drag>
+        <div class="window-controls">
+          <button type="button" data-window-action="close" aria-label="关闭里程碑" title="关闭"></button>
+          <button type="button" data-window-action="minimize" aria-label="最小化里程碑" title="最小化"></button>
+          <button type="button" data-window-action="maximize" aria-label="全屏或还原里程碑" title="放大或还原"></button>
+        </div>
+        <div class="window-caption" id="achievements-label">里程碑</div>
+      </header>
+      <div class="achievements-view">
+        <aside class="achievement-sidebar">
+          <nav class="achievement-categories" aria-label="成就分类">
+            <button type="button" data-achievement-category="all" aria-current="true">全部成就</button>
+            <button type="button" data-achievement-category="work">职场日常</button>
+            <button type="button" data-achievement-category="outside">职场之外</button>
+            <button type="button" data-achievement-category="ending">结局成就</button>
+            <button type="button" data-achievement-category="hidden">隐藏彩蛋</button>
+          </nav>
+          <div class="achievement-summary">
+            <label for="achievement-progress">总完成度</label>
+            <progress id="achievement-progress" max="1" value="0"></progress>
+          </div>
+        </aside>
+        <section class="achievement-main" aria-labelledby="achievement-section-title">
+          <header class="achievement-toolbar">
+            <h2 id="achievement-section-title">全部成就</h2>
+            <div class="achievement-filters" id="achievement-filters" hidden>
+              <div class="achievement-segments" role="group" aria-label="解锁状态">
+                <button type="button" data-achievement-status="all" aria-pressed="true">全部</button>
+                <button type="button" data-achievement-status="unlocked" aria-pressed="false">已解锁</button>
+                <button type="button" data-achievement-status="locked" aria-pressed="false">未解锁</button>
+              </div>
+              <input type="search" id="achievement-search" aria-label="搜索成就" placeholder="输入成就关键词">
+            </div>
+          </header>
+          <div class="achievement-results" id="achievement-results" aria-live="polite">
+            <p class="achievement-empty">暂无成就</p>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section class="window app-store-window" id="app-store-window" data-window="app-store" data-name="App Store" aria-labelledby="app-store-label" hidden>
+      <header class="window-titlebar" data-drag>
+        <div class="window-controls">
+          <button type="button" data-window-action="close" aria-label="关闭 App Store" title="关闭"></button>
+          <button type="button" data-window-action="minimize" aria-label="最小化 App Store" title="最小化"></button>
+          <button type="button" data-window-action="maximize" aria-label="全屏 App Store" title="全屏"></button>
+        </div>
+        <div class="window-caption" id="app-store-label">App Store</div>
+      </header>
+      <div id="store-view" class="store-view"></div>
+    </section>
+
+    <section class="window mindflow-window" id="mindflow-window" data-window="mindflow" data-name="MindFlow 思维导图" aria-labelledby="mindflow-label" hidden>
+      <header class="window-titlebar" data-drag>
+        <div class="window-controls">
+          <button type="button" data-window-action="close" aria-label="关闭 MindFlow" title="关闭"></button>
+          <button type="button" data-window-action="minimize" aria-label="最小化 MindFlow" title="最小化"></button>
+          <button type="button" data-window-action="maximize" aria-label="全屏 MindFlow" title="全屏"></button>
+        </div>
+        <div class="window-caption" id="mindflow-label">MindFlow · 综合办工作记录</div>
+      </header>
+      <iframe id="mindflow-frame" title="综合办工作记录思维导图"></iframe>
+    </section>
+
+    <section class="window bmail-window" id="bmail-window" data-window="bmail" data-name="Bmail" aria-labelledby="bmail-label" hidden>
+      <header class="window-titlebar" data-drag>
+        <div class="window-controls">
+          <button type="button" data-window-action="close" aria-label="关闭 Bmail" title="关闭"></button>
+          <button type="button" data-window-action="minimize" aria-label="最小化 Bmail" title="最小化"></button>
+          <button type="button" data-window-action="maximize" aria-label="全屏 Bmail" title="全屏"></button>
+        </div>
+        <div class="window-caption" id="bmail-label">Bmail</div>
+      </header>
+      <section class="bmail-login" id="bmail-login" aria-labelledby="bmail-login-title">
+        <form id="bmail-login-form" class="bmail-login-card" autocomplete="off">
+          <img src="./assets/app-icons/bmail.svg" alt="" width="52" height="52">
+          <h2 id="bmail-login-title">登录 Bmail</h2>
+          <label for="bmail-login-account">邮箱账号</label>
+          <input id="bmail-login-account" type="text" inputmode="email" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="输入邮箱账号" required>
+          <label for="bmail-login-password">密码</label>
+          <input id="bmail-login-password" type="password" autocomplete="off" placeholder="输入邮箱密码" required>
+          <p id="bmail-login-error" role="alert"></p>
+          <button type="submit" class="bmail-send">登录</button>
+        </form>
+      </section>
+      <div class="bmail-layout" id="bmail-layout" hidden>
+        <aside class="bmail-sidebar">
+          <div class="bmail-brand"><img src="./assets/app-icons/bmail.svg" alt="" width="36" height="36"><span>Bmail</span></div>
+          <nav aria-label="Bmail 邮箱">
+            <button type="button" data-bmail-view="compose" aria-controls="bmail-compose">写信</button>
+            <button type="button" data-bmail-view="inbox" aria-controls="bmail-folder">收件箱 <span class="bmail-inbox-badge" id="bmail-inbox-unread" hidden></span></button>
+            <button type="button" data-bmail-view="draft" aria-controls="bmail-folder">草稿箱</button>
+            <button type="button" data-bmail-view="sent" aria-controls="bmail-folder">已发送</button>
+          </nav>
+          <button type="button" id="bmail-logout">退出登录</button>
+        </aside>
+        <div class="bmail-content">
+          <section id="bmail-compose" aria-labelledby="bmail-compose-title" hidden>
+            <h2 id="bmail-compose-title">撰写邮件</h2>
+            <form id="bmail-form">
+              <label for="bmail-sender">发件人</label>
+              <input id="bmail-sender" type="text" autocomplete="off" readonly>
+              <label for="bmail-recipient">收件人</label>
+              <input id="bmail-recipient" type="text" autocomplete="off" placeholder="输入收件人邮箱地址" required>
+              <label for="bmail-subject">主题</label>
+              <input id="bmail-subject" type="text" autocomplete="off" placeholder="输入邮件主题" required>
+              <label for="bmail-body">正文</label>
+              <textarea id="bmail-body" rows="5" placeholder="输入邮件正文" spellcheck="false" required></textarea>
+              <input id="bmail-attachment" type="hidden">
+              <div class="compose-attachment" id="bmail-attachment-panel"></div>
+              <div class="bmail-actions">
+                <p id="bmail-status" role="status"></p>
+                <button type="submit" class="bmail-send">发送</button>
+              </div>
+            </form>
+          </section>
+          <section id="bmail-folder" aria-labelledby="bmail-folder-title" hidden>
+            <h2 id="bmail-folder-title"></h2>
+            <p id="bmail-empty" class="bmail-empty"></p>
+            <div id="bmail-message-list"></div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section class="window elephant-window" data-window="elephant-notes" data-name="大象笔记" aria-labelledby="elephant-caption" hidden>
+      <header class="window-titlebar" data-drag>
+        <div class="window-controls">
+          <button type="button" data-window-action="close" aria-label="关闭大象笔记"></button>
+          <button type="button" data-window-action="minimize" aria-label="最小化大象笔记"></button>
+          <button type="button" data-window-action="maximize" aria-label="全屏大象笔记"></button>
+        </div>
+        <div class="window-caption" id="elephant-caption">大象笔记</div>
+      </header>
+      <section class="elephant-login" id="elephant-login">
+        <form id="elephant-login-form">
+          <img src="./assets/app-icons/elephant-notes.svg" alt="" width="52" height="52">
+          <h2>登录大象笔记</h2>
+          <label for="elephant-account">账号</label>
+          <input id="elephant-account" type="text" placeholder="输入账号" autocomplete="off" autocapitalize="none" spellcheck="false" required>
+          <label for="elephant-password">密码</label>
+          <input id="elephant-password" type="password" placeholder="输入密码" autocomplete="off" required>
+          <p id="elephant-login-error" role="alert"></p>
+          <button type="submit" class="elephant-submit">登录</button>
+        </form>
+      </section>
+      <section class="elephant-workspace" id="elephant-workspace" hidden>
+        <aside class="elephant-library">
+          <div class="elephant-brand"><img src="./assets/app-icons/elephant-notes.svg" alt="" width="30" height="30"><strong>大象笔记</strong></div>
+          <nav id="elephant-notebooks" aria-label="笔记本"></nav>
+          <div class="elephant-account"><span id="elephant-profile"></span><button id="elephant-logout" type="button">退出登录</button></div>
+        </aside>
+        <aside class="elephant-sidebar">
+          <div class="elephant-list-header">
+            <h2 id="elephant-list-title">校对工作</h2>
+            <label class="elephant-search"><span class="visually-hidden">搜索笔记</span><input type="search" id="elephant-search" placeholder="输入笔记标题或正文关键词"></label>
+          </div>
+          <nav id="elephant-note-list" aria-label="笔记列表"></nav>
+          <p id="elephant-empty" hidden>没有匹配的笔记。</p>
+        </aside>
+        <article class="elephant-editor">
+          <button id="elephant-back" type="button">‹ 返回列表</button>
+          <h2 id="elephant-note-title"></h2>
+          <div id="elephant-body" role="region" tabindex="0" aria-labelledby="elephant-note-title"></div>
+          <footer class="elephant-reader-footer">
+            <button id="elephant-scroll-next" type="button" aria-controls="elephant-body" hidden>继续往下读 <span aria-hidden="true">↓</span></button>
+          </footer>
+        </article>
+      </section>
+    </section>
+
+    <section class="window treehole-window" id="treehole-window" data-window="treehole" data-name="树洞" aria-labelledby="treehole-caption" hidden>
+      <header class="window-titlebar" data-drag>
+        <div class="window-controls">
+          <button type="button" data-window-action="close" aria-label="关闭树洞"></button>
+          <button type="button" data-window-action="minimize" aria-label="最小化树洞"></button>
+          <button type="button" data-window-action="maximize" aria-label="全屏树洞"></button>
+        </div>
+        <div class="window-caption" id="treehole-caption">树洞</div>
+      </header>
+      <div class="treehole-auth" id="treehole-auth">
+        <div class="treehole-card">
+          <img src="./assets/app-icons/treehole.svg" alt="" width="52" height="52">
+          <h2 id="treehole-auth-title">登录树洞</h2>
+          <form id="treehole-login">
+            <label for="treehole-name">真实姓名</label>
+            <input id="treehole-name" type="text" autocomplete="off" required placeholder="输入真实姓名">
+            <label for="treehole-password">密码</label>
+            <input id="treehole-password" type="password" autocomplete="off" required placeholder="输入密码">
+            <button class="treehole-primary" type="submit">登录</button>
+            <button class="treehole-link" id="treehole-forgot" type="button">忘记密码？</button>
+          </form>
+          <form id="treehole-lookup" hidden>
+            <label for="treehole-recovery-name">真实姓名</label>
+            <input id="treehole-recovery-name" type="text" autocomplete="off" required placeholder="输入真实姓名">
+            <button class="treehole-primary" type="submit">查看密保问题</button>
+            <button class="treehole-link" type="button" data-treehole-back>返回登录</button>
+          </form>
+          <form id="treehole-reset" hidden>
+            <p id="treehole-question" class="treehole-question"></p>
+            <label for="treehole-answer">密保答案</label>
+            <input id="treehole-answer" type="text" autocomplete="off" required placeholder="输入密保答案">
+            <label for="treehole-new-password">新密码</label>
+            <input id="treehole-new-password" type="password" autocomplete="new-password" required placeholder="输入新密码">
+            <button class="treehole-primary" type="submit">重置密码</button>
+            <button class="treehole-link" type="button" data-treehole-back>返回登录</button>
+          </form>
+          <p id="treehole-auth-status" role="status"></p>
+        </div>
+      </div>
+      <div class="treehole-workspace" id="treehole-workspace" hidden>
+        <div class="treehole-masthead">
+          <strong>我的树洞</strong>
+          <button class="treehole-link" id="treehole-logout" type="button">锁定并退出</button>
+        </div>
+        <aside class="treehole-list" aria-label="日志目录">
+          <input type="search" id="treehole-search" aria-label="搜索日志" placeholder="输入日期或日志关键词">
+          <div id="treehole-entries"></div>
+        </aside>
+        <article class="treehole-reader" id="treehole-reader" aria-label="日志正文">
+          <button class="treehole-link" type="button" id="treehole-back">‹ 返回目录</button>
+          <p id="treehole-empty-reader">暂无日志。</p>
+          <header id="treehole-entry-header" hidden>
+            <time id="treehole-entry-date"></time>
+          </header>
+          <div id="treehole-body" tabindex="0" hidden></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="window store-tool-window" id="store-tool-window" data-window="store-tool" data-name="实用工具" aria-labelledby="store-tool-label" hidden>
+      <header class="window-titlebar" data-drag>
+        <div class="window-controls">
+          <button type="button" data-window-action="close" aria-label="关闭 实用工具" title="关闭"></button>
+          <button type="button" data-window-action="minimize" aria-label="最小化 实用工具" title="最小化"></button>
+          <button type="button" data-window-action="maximize" aria-label="全屏 实用工具" title="全屏"></button>
+        </div>
+        <div class="window-caption" id="store-tool-label">实用工具</div>
+      </header>
+      <div id="store-tool-content" class="aux-content"></div>
+    </section>
+
   </main>
 
+  <div class="desktop-notices" id="desktop-notices">
+    <div class="mail-arrival" id="mail-arrival" role="status"></div>
+    <div class="chat-reminder-region" id="chat-reminders" aria-live="polite"></div>
+    <div class="achievement-notices" id="achievement-notices" role="status"></div>
+  </div>
   <nav class="dock" aria-label="程序坞">
-    <button type="button" data-app="mail" title="邮件" aria-label="邮件"><span class="app-icon app-mail" aria-hidden="true"><i></i></span><span class="dock-label">邮件</span><span class="dock-badge" id="mail-unread" hidden></span></button>
-    <button type="button" data-app="browser" title="浏览器" aria-label="浏览器"><span class="app-icon app-browser" aria-hidden="true"><i></i></span><span class="dock-label">浏览器</span></button>
-    <button type="button" data-app="chat" title="微聊" aria-label="微聊"><span class="app-icon app-chat" aria-hidden="true"><i></i></span><span class="dock-label">微聊</span></button>
-    <button type="button" data-app="settings" title="设置" aria-label="设置"><span class="app-icon app-settings" aria-hidden="true"><i></i></span><span class="dock-label">设置</span></button>
-    <button type="button" data-app="files" title="下载" aria-label="下载"><span class="app-icon app-files" aria-hidden="true"><i></i></span><span class="dock-label">下载</span></button>
+    <button type="button" data-app="mail" title="邮件" aria-label="邮件"><span class="app-icon app-mail artwork-icon" aria-hidden="true"><img src="./assets/app-icons/mail.svg" alt="" draggable="false"><span class="dock-badge" id="mail-unread" data-app-unread="mail" hidden></span></span><span class="dock-label">邮件</span></button>
+    <button type="button" data-app="browser" title="浏览器" aria-label="浏览器"><span class="app-icon app-browser artwork-icon" aria-hidden="true"><img src="./assets/app-icons/browser.svg" alt="" draggable="false"></span><span class="dock-label">浏览器</span></button>
+    <button type="button" data-app="chat" title="微聊" aria-label="微聊"><span class="app-icon app-chat artwork-icon" aria-hidden="true"><img src="./assets/app-icons/chat.svg" alt="" draggable="false"><span class="dock-badge" data-app-unread="chat" hidden></span></span><span class="dock-label">微聊</span></button>
+    <button type="button" data-app="app-store" title="App Store" aria-label="App Store"><span class="app-icon app-store-icon artwork-icon" aria-hidden="true"><img src="./assets/app-icons/store.svg" alt="" draggable="false"></span><span class="dock-label">App Store</span></button>
+    <button type="button" data-app="settings" title="设置" aria-label="设置"><span class="app-icon app-settings artwork-icon" aria-hidden="true"><img src="./assets/app-icons/settings.svg" alt="" draggable="false"></span><span class="dock-label">设置</span></button>
+    <button type="button" data-app="files" title="下载" aria-label="下载"><span class="app-icon app-files artwork-icon" aria-hidden="true"><img src="./assets/app-icons/files.svg" alt="" draggable="false"></span><span class="dock-label">下载</span></button>
   </nav>
   </div>
 
+  <dialog class="store-dialog" id="store-dialog" aria-labelledby="store-dialog-title">
+    <form method="dialog">
+      <div class="store-dialog-symbol" aria-hidden="true"></div>
+      <h2 id="store-dialog-title"></h2>
+      <p id="store-dialog-body"></p>
+      <button class="store-primary" autofocus>好</button>
+    </form>
+  </dialog>
+  <dialog class="store-dialog" id="stickies-restore" aria-labelledby="stickies-restore-title">
+    <div class="store-dialog-symbol" aria-hidden="true">☁</div>
+    <h2 id="stickies-restore-title">正在恢复云存档…</h2>
+    <progress aria-label="便签恢复进度" max="100" value="0"></progress>
+  </dialog>
+
   <dialog id="changes" aria-labelledby="changes-title">
-    <div class="dialog-head"><h2 id="changes-title">标错记录</h2><button type="button" data-close aria-label="关闭">×</button></div>
+    <div class="dialog-head"><h2 id="changes-title">标错记录</h2><button type="button" data-close class="ui-icon-button" aria-label="关闭"><span class="ui-icon" data-icon="close" aria-hidden="true"></span></button></div>
     <div id="changes-list"></div>
   </dialog>
 
   <dialog id="delete-draft-dialog" aria-labelledby="delete-draft-title">
     <div class="dialog-head">
       <h2 id="delete-draft-title">删除这封草稿？</h2>
-      <button type="button" data-close aria-label="关闭">×</button>
+      <button type="button" data-close class="ui-icon-button" aria-label="关闭"><span class="ui-icon" data-icon="close" aria-hidden="true"></span></button>
     </div>
     <div class="dialog-actions">
       <button type="button" data-close autofocus>取消</button>
@@ -352,14 +806,567 @@
       <button type="button" class="send" id="attachment-picker-add" disabled>添加附件</button>
     </div>
   </dialog>
+  <dialog class="ending-screen" id="ending-screen" aria-labelledby="ending-title" aria-describedby="ending-code">
+    <div class="ending-card">
+      <p id="ending-code"></p>
+      <h2 id="ending-title"></h2>
+      <div class="ending-qr">
+        <img src="./assets/author-qr.jpg" width="987" height="1347" alt="作者 Emith 的小红书二维码，小红书号 4152720772">
+      </div>
+      <div class="ending-actions">
+        <button type="button" id="ending-resume" autofocus>回到贺卡任务开始前</button>
+      </div>
+    </div>
+  </dialog>
   <dialog id="fullscreen-onboarding" aria-labelledby="fullscreen-onboarding-title">
     <div class="dialog-head"><h2 id="fullscreen-onboarding-title">进入全屏？</h2></div>
     <p>全屏更像在用一台电脑。你可以随时在「设置」切回窗口。</p>
+    <p class="title-preload-tip">进入游戏前，可以点击主界面左下角的<strong>「预加载」</strong>，提前下载图片、音频和字体。</p>
     <p id="fullscreen-onboarding-status" class="login-error" role="status"></p>
     <div class="dialog-actions">
       <button type="button" id="start-windowed" autofocus>窗口继续</button>
       <button type="button" id="start-fullscreen" class="send">进入全屏</button>
     </div>
   </dialog>
+  <template id="browser-template-bbs">
+    <section id="page-bbs" class="mk-web-page">
+        <div class="bbs-wrap">
+          <div class="bbs-container">
+            <div class="bbs-header">
+              <div class="bbs-breadcrumb">职场互助小组 &gt; 行业避雷 &gt; 正文</div>
+              <h1 class="bbs-title">【避雷】做文字校对的同行注意，别碰“代号MK”发的私活</h1>
+            </div>
+
+            <div class="bbs-post">
+              <div class="bbs-author">
+                <img class="bbs-avatar" src="./assets/mk-bbs-editor.png" width="52" height="52" alt="">
+                <div class="bbs-username">改稿改到秃头</div>
+                <span class="bbs-role">楼主</span>
+              </div>
+              <div class="bbs-content-col">
+                <div class="bbs-meta">
+                  <span>发表于 2026-09-14 23:18</span>
+                  <span>#1</span>
+                </div>
+                <div class="bbs-body" data-search-excerpt>
+                  <p>给业内避个雷，别为了点外快把自己搭进去。</p>
+                  <p>博主上个月邮箱突然收到一封找人兼职校对的信，落款写着<strong>代号MK</strong>，报酬开得贼离谱，一单能顶半个月工资。头两单看着挺正常，就是给帖子洗洗敏感词什么的。结果第三单直接发来一份假行程让我顺时间线，我越看越不对劲，说不干了，结果对方回了一封邮件，直接把我开盒了。</p>
+                  <p>我现在反正是不敢干了，赶紧换工作了，奉劝同行看到这个名字直接删邮件，好奇心害死猫啊。</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="bbs-post">
+              <div class="bbs-author">
+                <img class="bbs-avatar" src="./assets/mk-bbs-azhe.png" width="52" height="52" alt="">
+                <div class="bbs-username">阿哲</div>
+              </div>
+              <div class="bbs-content-col">
+                <div class="bbs-meta">
+                  <span>发表于 2026-09-14 23:41</span>
+                  <span>#2</span>
+                </div>
+                <div class="bbs-body">
+                  <p>卧槽，这人不就是前年黑市那个中介吗？现在业务这么大了？</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="bbs-post">
+              <div class="bbs-author">
+                <img class="bbs-avatar" src="./assets/mk-bbs-editor.png" width="52" height="52" alt="">
+                <div class="bbs-username">改稿改到秃头</div>
+                <span class="bbs-role">楼主</span>
+              </div>
+              <div class="bbs-content-col">
+                <div class="bbs-meta">
+                  <span>发表于 2026-09-15 00:05</span>
+                  <span>#3</span>
+                </div>
+                <div class="bbs-body">
+                  <div class="bbs-quote">回复 #2 阿哲：卧槽，这人不就是前年黑市那个中介吗？</div>
+                  <p>原来是个大名人吗？反正大家留个心眼，他专挑小公司边缘部门的文员下手，可能是觉得没人查吧。</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="bbs-post">
+              <div class="bbs-author">
+                <img class="bbs-avatar deleted" src="./assets/mk-bbs-deleted.png" width="52" height="52" alt="">
+                <div class="bbs-username deleted">zp_已注销</div>
+              </div>
+              <div class="bbs-content-col">
+                <div class="bbs-meta">
+                  <span>发表于 2026-10-19 02:14</span>
+                  <span>#4</span>
+                </div>
+                <div class="bbs-body">
+                  <p>别在公网发这些，随便就能开盒的人查到这个帖子也很容易的。</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="bbs-locked">[ 锁 ] 该主题已于 2026-10-20 被管理员锁定，无法回复</div>
+          </div>
+        </div>
+      </section>
+  </template>
+  <template id="browser-template-404">
+    <section id="page-404" class="mk-web-page">
+        <div class="nginx-404">
+          <h1 lang="en">404 Not Found</h1>
+          <hr />
+          <div class="nginx-ver">nginx/1.18.0</div>
+          <div class="deleted-tip" data-search-excerpt>该主题已被管理员删除或不存在</div>
+        </div>
+      </section>
+  </template>
+  <template id="browser-template-qa">
+    <section id="page-qa" class="mk-web-page">
+        <div class="qa-wrap">
+          <div class="qa-container">
+            <div class="qa-card">
+              <div class="qa-brand">问问社区 · 职场与安全</div>
+              <h1 class="qa-title">邮箱垃圾箱收到署名“代号MK”的兼职邮件，是真的吗？</h1>
+              <div class="qa-meta">提问者：匿名用户 ｜ 2025-12-03 19:42 ｜ 浏览 318</div>
+              <div class="qa-desc" data-search-excerpt>
+                昨天公司邮箱垃圾箱里莫名其妙多了封信，通篇写得神神秘秘的，让我完成他的校对任务，还说报酬翻倍，落款写着代号MK。这是新型诈骗还是什么恶作剧啊？
+              </div>
+            </div>
+
+            <div class="qa-card">
+              <span class="qa-badge">最佳回答</span>
+              <div class="qa-meta">回答者：路过的行政 ｜ 2025-12-03 20:15</div>
+              <div class="qa-desc">
+                小心点，很可能是黑产招人的。我以前认识个做排版的前辈就收到过。头阵子他还炫耀赚外快赚大发了，没过半年人突然就失联了，现在还没找到人影呢。赶紧拉黑吧。
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+  </template>
+  <template id="browser-template-game">
+    <section id="page-game" class="mk-web-page">
+        <div class="game-wrap">
+          <div class="game-container">
+            <div class="game-site">电玩资讯网 &gt; 手游频道 &gt; 测试公告</div>
+            <h1 class="game-title">机甲手游《代号MK》删档计费测试FAQ</h1>
+            <div class="game-meta">来源：电玩资讯网 ｜ 2025年4月11日 10:00 ｜ 编辑：小K</div>
+            <div class="game-article">
+              <p data-search-excerpt>近未来机甲策略手游《代号MK》即将开启限量删档计费测试。针对玩家近期关心的测试资格、设备要求与充值返利问题，官方整理了本次测试 FAQ，供各位指挥官查阅。</p>
+
+              <h3>Q1：本次测试的平台与开服时间是什么？</h3>
+              <p>本次测试仅限安卓端，测试周期为 4 月 14 日 10:00 至 4 月 21 日 23:59。测试结束后将清除所有角色与养成数据，不予保留。</p>
+
+              <h3>Q2：激活码如何获取？</h3>
+              <p>已预约玩家可通过官方短信及站内信查收资格通知，激活码将于周五中午 12 点起分批发放，请留意查收。</p>
+
+              <h3>Q3：删档测试期间的充值会返还吗？</h3>
+              <p>会的。测试期间累计充值金额将在游戏公测后，按 150% 比例折算为标准星晶返还至同一账号下，具体细则请以公测公告为准。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+  </template>
+  <template id="browser-template-yunting-hotel">
+    <article class="yunting-page yunting-hotel">
+      <header class="yunting-hotel-header">
+        <div class="yunting-wrap yunting-hotel-header-inner">
+          <div class="yunting-identity">
+            <span class="yunting-mark" aria-hidden="true">云</span>
+            <span><strong>云汀商务酒店</strong><small lang="en">YUNTING BUSINESS HOTEL</small></span>
+          </div>
+          <nav class="yunting-hotel-nav" aria-label="酒店服务">
+            <button type="button" data-page-section="rooms">客房</button>
+            <button type="button" data-page-section="meetings">商务会议</button>
+            <button type="button" data-page-section="guest-services">住客服务</button>
+          </nav>
+        </div>
+      </header>
+      <section class="yunting-hero">
+        <img src="./assets/yunting-hotel.webp" alt="傍晚亮灯的酒店入口">
+        <div class="yunting-wrap yunting-hero-copy">
+          <h1>云汀商务酒店</h1>
+          <p data-search-excerpt>云汀商务酒店提供商务客房、早餐和小型会议场地。前台全天值守，住客可凭入住信息核对订单并申请开具发票。</p>
+          <button type="button" data-page-section="rooms">查看客房</button>
+        </div>
+      </section>
+      <div class="yunting-wrap yunting-hotel-main">
+        <section class="yunting-hotel-section" data-page-anchor="rooms" tabindex="-1">
+          <h2>客房</h2>
+          <p>房间配有独立卫浴、写字桌、床边插座及无线网络。前台可提供叫醒服务和额外枕被。</p>
+          <div class="yunting-room-grid">
+            <article>
+              <h3>经济单人房</h3>
+              <p class="yunting-room-price"><strong>248</strong> 元 / 晚</p>
+              <p>房间紧凑，设有小书桌和淋浴间，适合一人短住。</p>
+              <dl><div><dt>床型</dt><dd>1.2 米单人床</dd></div><div><dt>人数</dt><dd>1 人</dd></div></dl>
+            </article>
+            <article>
+              <h3>标准双床房</h3>
+              <p class="yunting-room-price"><strong>320</strong> 元 / 晚</p>
+              <p>两张单人床，配备独立阅读灯和行李架，适合同事同行入住。</p>
+              <dl><div><dt>床型</dt><dd>两张 1.2 米单人床</dd></div><div><dt>人数</dt><dd>最多 2 人</dd></div></dl>
+            </article>
+            <article>
+              <h3>商务大床房</h3>
+              <p class="yunting-room-price"><strong>360</strong> 元 / 晚</p>
+              <p>一张大床，靠窗设有工作台，适合单人出差或双人入住。</p>
+              <dl><div><dt>床型</dt><dd>1.8 米大床</dd></div><div><dt>人数</dt><dd>最多 2 人</dd></div></dl>
+            </article>
+            <article>
+              <h3>行政套房</h3>
+              <p class="yunting-room-price"><strong>498</strong> 元 / 晚</p>
+              <p>卧室和会客区分开，配有沙发和独立办公桌，便于长住或在房内会客。</p>
+              <dl><div><dt>床型</dt><dd>1.8 米大床</dd></div><div><dt>人数</dt><dd>最多 2 人</dd></div></dl>
+            </article>
+          </div>
+        </section>
+        <section class="yunting-hotel-section" data-page-anchor="meetings" tabindex="-1">
+          <h2>商务会议</h2>
+          <p>二层会议室适合小型培训、项目讨论和面谈，可提供投影、白板及茶水。桌椅可按人数布置，使用时间和设备需求请向前台确认。</p>
+        </section>
+        <section class="yunting-hotel-section" data-page-anchor="guest-services" tabindex="-1">
+          <h2>住客服务</h2>
+          <dl class="yunting-service-list">
+            <div><dt>入住与退房</dt><dd>14:00 后可办理入住，退房时间为 12:00 前。如需提前入住或延迟退房，请向前台确认房态。</dd></div>
+            <div><dt>早餐</dt><dd>一楼餐厅每日 07:00–09:30 营业，供应粥点、热菜、面食及饮品。</dd></div>
+            <div><dt>发票与行李</dt><dd>发票可在离店时向前台申请，离店后补开请提供住宿订单信息。前台全天提供行李寄存服务。</dd></div>
+          </dl>
+        </section>
+      </div>
+      <footer class="yunting-hotel-footer"><div class="yunting-wrap">云汀商务酒店 · 官方网站</div></footer>
+    </article>
+  </template>
+  <template id="browser-template-yunting-news">
+    <article class="yunting-page yunting-news">
+      <div class="yunting-news-strip">
+        <div class="yunting-wrap"><span>城事晚报新闻门户</span><time datetime="2026-11-12">2026 年 11 月 12 日</time></div>
+      </div>
+      <header class="yunting-news-masthead">
+        <div class="yunting-wrap">
+          <div class="yunting-news-masthead-inner">
+            <div class="yunting-news-brand"><strong>城事晚报</strong><small lang="en">CHENGSHI EVENING NEWS</small></div>
+            <form class="yunting-news-search" data-page-search role="search">
+              <input type="search" aria-label="搜索本地新闻" placeholder="输入本地新闻关键词" required>
+              <button type="submit">搜索</button>
+            </form>
+          </div>
+          <nav class="yunting-news-nav" aria-label="城事晚报">
+            <button type="button" data-page-section="article" aria-current="page">城事</button>
+            <button type="button" data-page-section="timeline">事件时间轴</button>
+            <button type="button" data-page-section="related">相关站点</button>
+          </nav>
+        </div>
+      </header>
+      <div class="yunting-wrap yunting-news-layout">
+        <article class="yunting-news-main" data-page-anchor="article" tabindex="-1">
+          <div class="yunting-news-kicker"><span>城事</span> › 本地新闻 › 正文</div>
+          <h1>云汀商务酒店一人<span>遇害</span>，警方已立案调查</h1>
+          <div class="yunting-news-byline">
+            <div><strong>城事晚报</strong><time datetime="2026-11-12T11:30:00+08:00">2026 年 11 月 12 日 11:30</time><span>本报记者 周闻</span></div>
+            <fieldset class="yunting-news-font">
+              <legend class="visually-hidden">正文字号</legend>
+              <span aria-hidden="true">字号</span>
+              <label><input class="visually-hidden" type="radio" name="yunting-news-font" value="small" aria-label="小号"><span>小</span></label>
+              <label><input class="visually-hidden" type="radio" name="yunting-news-font" value="medium" aria-label="中号" checked><span>中</span></label>
+              <label><input class="visually-hidden" type="radio" name="yunting-news-font" value="large" aria-label="大号"><span>大</span></label>
+            </fieldset>
+          </div>
+          <div class="yunting-news-copy">
+            <p class="yunting-news-lead" data-search-excerpt>11月11日，云汀商务酒店内发生一起刑事案件，一人遇害。记者11月12日从辖区公安机关获悉，警方已立案调查。</p>
+            <p>警方介绍，接到报警后，民警赶赴酒店开展调查，并对涉事区域进行现场勘查。警方确认事件造成一人死亡。截至记者发稿，遇害者身份和案件经过尚未对外公布。</p>
+            <h2>酒店配合调查</h2>
+            <p>12日上午，记者来到云汀商务酒店。酒店大堂仍有工作人员值守，前台正在办理住客退房及寄存行李。前台工作人员称，酒店正按警方要求配合调查，部分区域暂未开放，已入住的客人可到前台咨询相关安排。</p>
+            <p>酒店工作人员表示，11日接到消息后，店方安排人员维持大堂秩序，并逐一联系受影响的住客。对于涉事房间和住客信息，工作人员未作说明。</p>
+            <h2>身份与案情尚待通报</h2>
+            <p>辖区公安机关表示，目前仍在走访相关人员，核实事发经过。警方尚未公布是否有嫌疑人到案，也未确认网上流传的有关遇害者身份的说法。后续情况以警方通报为准。知情人士或掌握相关线索者，可将情况说明及佐证材料发送至清河分局线索征集邮箱 <code>qhga_xs@qinghe.gov.cn</code>，邮件主题请注明“云汀商业酒店线索”，并在附件中附上包含嫌疑人姓名及相关线索的证明文件一份。</p>
+          </div>
+          <div class="yunting-news-comment-status">本文暂不开放评论</div>
+        </article>
+        <aside class="yunting-news-sidebar" aria-label="报道辅助信息">
+          <section class="yunting-news-timeline yunting-news-side-card" data-page-anchor="timeline" tabindex="-1">
+            <h2>事件时间轴</h2>
+            <ol>
+              <li><time datetime="2026-11-11">2026 年 11 月 11 日</time><span>酒店内发生刑事案件，一人遇害。</span></li>
+              <li><time datetime="2026-11-12">2026 年 11 月 12 日</time><span>辖区警方向记者确认已立案。</span></li>
+            </ol>
+          </section>
+          <section class="yunting-news-side-card yunting-news-related" data-page-anchor="related" tabindex="-1">
+            <h2>相关站点</h2>
+            <button type="button" data-page-address="www.yunting-hotel.example">云汀商务酒店官网</button>
+          </section>
+        </aside>
+      </div>
+      <footer class="yunting-news-footer"><div class="yunting-wrap">城事晚报 · 本地新闻</div></footer>
+    </article>
+  </template>
+  <template id="browser-template-zhou-ping-doctor">
+    <section id="page-doctor" class="zhou-ping-page zp-med">
+      <header class="zp-masthead"><div class="zp-frame zp-bar">
+        <strong>挂号网</strong><span class="zp-bar-label">就医服务</span>
+        <nav aria-label="医生资料"><button type="button" data-page-section="doctor-intro">医生简介</button><button type="button" data-page-section="doctor-schedule">出诊时间</button></nav>
+      </div></header>
+      <div class="zp-frame zp-content">
+        <p class="zp-breadcrumb">市第一人民医院 <span>›</span> 心血管内科 <span>›</span> 医生资料</p>
+        <header class="med-header">
+          <img class="med-avatar" src="./assets/zhou-ping-doctor.webp" width="112" height="112" alt="医生资料页肖像">
+          <div><p class="med-hosp">市第一人民医院 · 心血管内科</p><h1 class="med-name">周平</h1><p class="med-tags"><span>主任医师</span><span>教授</span><span>硕士生导师</span></p></div>
+        </header>
+        <div class="med-details">
+          <section class="zp-card" data-page-anchor="doctor-intro" tabindex="-1">
+            <h2>医生简介</h2>
+            <p>周平，男，主任医师，硕士生导师，从事心血管内科临床工作二十余年，擅长冠心病、高血压及心律失常的诊治，主持省部级科研课题多项，在国内外核心期刊发表学术论文三十余篇。</p>
+            <h3>擅长诊治</h3>
+            <p class="med-tags"><span>冠心病</span><span>高血压</span><span>心律失常</span></p>
+          </section>
+          <section class="zp-card med-schedule" data-page-anchor="doctor-schedule" tabindex="-1">
+            <h2>出诊时间</h2>
+            <dl><div><dt>周二上午</dt><dd>专家门诊</dd></div><div><dt>周四下午</dt><dd>特需门诊</dd></div></dl>
+            <p>具体停诊信息请以医院当日公告为准。</p>
+          </section>
+        </div>
+      </div>
+    </section>
+  </template>
+  <template id="browser-template-zhou-ping-profile">
+    <section id="page-profile" class="zhou-ping-page zp-profile">
+      <header class="zp-masthead"><div class="zp-frame zp-bar">
+        <strong>简页</strong><span class="zp-bar-label">个人名片</span>
+        <nav aria-label="个人名片"><button type="button" data-page-section="profile-intro">简介</button><button type="button" data-page-section="profile-contact">联系方式</button></nav>
+      </div></header>
+      <div class="zp-frame zp-content">
+        <header class="profile-top">
+          <img class="profile-portrait" src="./assets/zhou-ping-profile.webp" width="480" height="480" alt="周平的照片">
+          <div class="profile-identity">
+            <h1 class="profile-name">周平</h1>
+            <p class="profile-role">文字校对 / 文档审核 / 排版</p>
+            <span class="profile-status">近期暂停接单</span>
+          </div>
+        </header>
+        <div class="profile-layout">
+          <section class="profile-main" data-page-anchor="profile-intro" tabindex="-1">
+            <h2>个人简介</h2>
+            <p>从事文字校对与文档初审工作六年，宏远商贸有限公司文档校对员，主要负责公司行政通告、业务合同防暗改比对及内部单据核验。日常收发稿件仅使用 Bmail 邮件系统。</p>
+            <h2>擅长方向</h2>
+            <ul><li>企业公文、规章制度、通告类文本校对</li><li>合同双版本逐字比对与数字核验</li><li>扫描件（PDF）文字还原与基础排版</li></ul>
+          </section>
+          <section class="profile-contact" data-page-anchor="profile-contact" tabindex="-1">
+            <h2>联系方式</h2>
+            <dl class="contact-box">
+              <div><dt>邮件系统</dt><dd>Bmail</dd></div>
+              <div><dt>联系邮箱</dt><dd><code class="contact-mail">zhouping_edit@bmail.cn</code></dd></div>
+              <div><dt>联系微聊</dt><dd>zp11mecha</dd></div>
+            </dl>
+          </section>
+        </div>
+        <footer class="profile-footer"><span>简页个人名片 · jianye.me</span><span>最后更新于 <time datetime="2026-10-18">2026 年 10 月 18 日</time></span></footer>
+      </div>
+    </section>
+  </template>
+  <template id="browser-template-zhou-ping-firm">
+    <section id="page-firm" class="zhou-ping-page zp-firm">
+      <header class="zp-masthead"><div class="zp-frame zp-bar">
+        <strong>企查查</strong><span class="zp-bar-label">企业信息</span>
+        <nav aria-label="企业资料"><button type="button" data-page-section="firm-overview">企业概况</button><button type="button" data-page-section="firm-registry">工商信息</button></nav>
+      </div></header>
+      <div class="zp-frame zp-content">
+        <p class="zp-breadcrumb">企业信息 <span>›</span> 浙江省 <span>›</span> 义乌市</p>
+        <section class="zp-card firm-overview" data-page-anchor="firm-overview" tabindex="-1">
+          <div class="firm-heading"><div class="firm-mark" aria-hidden="true">周平<br>五金</div><div><h1>义乌市周平五金制品厂</h1><span class="firm-status">存续</span></div></div>
+          <dl class="firm-facts"><div><dt>法定代表人</dt><dd>周平</dd></div><div><dt>成立日期</dt><dd>2018 年 5 月 14 日</dd></div><div><dt>企业类型</dt><dd>个人独资企业</dd></div></dl>
+          <p>经营范围包括五金配件、日用百货制造与批发，注册地址位于浙江省义乌市稠城街道。</p>
+        </section>
+        <section class="zp-card firm-registry" data-page-anchor="firm-registry" tabindex="-1">
+          <h2>工商信息</h2>
+          <dl class="firm-record">
+            <div><dt>统一社会信用代码</dt><dd><code title="后七位已隐藏">91330782MA2•••••••</code></dd></div>
+            <div><dt>登记地址</dt><dd>浙江省义乌市稠城街道</dd></div>
+            <div><dt>经营范围</dt><dd>五金配件、日用百货制造与批发；货物进出口、技术进出口。</dd></div>
+          </dl>
+        </section>
+      </div>
+    </section>
+  </template>
+  <template id="browser-template-zhou-ping-baike">
+    <section id="page-baike" class="zhou-ping-page zp-baike">
+      <header class="zp-masthead"><div class="zp-frame zp-bar">
+        <strong>百科</strong><span class="zp-bar-label">人物词条</span>
+        <nav aria-label="词条目录"><button type="button" data-page-section="baike-overview">概述</button><button type="button" data-page-section="baike-career">艺术履历</button></nav>
+      </div></header>
+      <div class="zp-frame zp-content">
+        <article class="zp-card baike-card">
+          <p class="zp-breadcrumb">百科 <span>›</span> 文化人物 <span>›</span> 书法与篆刻</p>
+          <div class="baike-layout">
+            <div>
+              <section data-page-anchor="baike-overview" tabindex="-1">
+                <h1 class="baike-title">周平</h1><div class="baike-sub">当代书法家、篆刻家</div>
+                <p>周平，1964年生，江苏南京人，当代书法家、省书法家协会会员，作品多次入选全国篆刻艺术展及省级书法大展，出版有个人篆刻集多部。</p>
+              </section>
+              <section class="baike-career" data-page-anchor="baike-career" tabindex="-1">
+                <h2>艺术履历</h2>
+                <p>早年师从金陵印社前辈研习秦汉玺印，后兼攻行草书，风格古朴沉稳。曾先后在南京、苏州等地举办个人书画篆刻展，多件作品被地方美术馆及博物馆收藏。</p>
+              </section>
+            </div>
+            <aside class="baike-facts" aria-label="基本信息">
+              <figure><img src="./assets/zhou-ping-ink.webp" width="576" height="384" alt="宣纸上的毛笔、砚台和印章"><figcaption>书法与篆刻用具</figcaption></figure>
+              <dl><div><dt>出生年份</dt><dd>1964 年</dd></div><div><dt>籍贯</dt><dd>江苏南京</dd></div><div><dt>艺术领域</dt><dd>书法、篆刻</dd></div></dl>
+            </aside>
+          </div>
+        </article>
+      </div>
+    </section>
+  </template>
+  <template id="browser-template-canglan-museum">
+    <article class="canglan-page">
+      <header class="canglan-header">
+        <div class="canglan-frame canglan-bar">
+          <div class="canglan-brand"><strong>沧澜市美术馆</strong><small lang="en">CANGLAN ART MUSEUM</small></div>
+          <nav aria-label="沧澜市美术馆">
+            <button type="button" data-page-section="museum-about" aria-current="page">美术馆简介</button>
+            <button type="button" data-page-address="www.canglan-art.example/exhibitions/light-and-shadow">当前展览</button>
+            <button type="button" data-page-section="museum-visit">参观指南</button>
+          </nav>
+        </div>
+      </header>
+      <section class="canglan-hero canglan-building">
+        <img src="./assets/canglan-museum.webp" alt="沧澜市美术馆的浅灰石材外墙与玻璃入口">
+        <div class="canglan-frame canglan-hero-content">
+          <h1>沧澜市美术馆</h1>
+          <p data-search-excerpt>沧澜市美术馆是一座面向公众开放的市立美术馆，提供艺术展览、公共教育和馆藏研究服务。</p>
+        </div>
+      </section>
+      <div class="canglan-frame canglan-overview">
+        <section class="canglan-intro" data-page-anchor="museum-about" tabindex="-1">
+          <h2>美术馆简介</h2>
+          <p>美术馆坐落于沧澜市滨江文化带，馆内设常设展厅、临时展厅及公共教育空间。常设展览以本地艺术创作和城市视觉档案为主，特展则涵盖绘画、影像、装置等媒介。</p>
+          <p>公共教育部面向学校、家庭和普通观众开展展厅导览、创作工作坊及研学活动。团体讲解须事先提交书面申请，经审核后方可开展。</p>
+          <div class="canglan-exhibit-card">
+            <div><p>年度特展</p><h3>“光影之境”</h3><span>2026 年 12 月 5 日至 2027 年 1 月 17 日</span></div>
+            <button type="button" data-page-address="www.canglan-art.example/exhibitions/light-and-shadow">查看展览</button>
+          </div>
+        </section>
+        <section class="canglan-visit" data-page-anchor="museum-visit" tabindex="-1">
+          <h2>参观指南</h2>
+          <dl>
+            <div><dt>开放时间</dt><dd>周二至周日 9:00—17:00，16:30 停止入馆。周一闭馆，法定节假日除外。</dd></div>
+            <div><dt>入馆方式</dt><dd>实名制分时段免费预约。入馆时请同时出示本人预约二维码和有效身份证件原件。</dd></div>
+            <div><dt>物品寄存</dt><dd>超过 40 厘米 × 30 厘米的双肩包，以及行李箱、长柄雨伞、食品和饮品，须在入馆前免费寄存。</dd></div>
+            <div><dt>团体讲解</dt><dd>至少提前 3 个工作日向本馆公共教育部提交书面申请。</dd></div>
+          </dl>
+        </section>
+      </div>
+      <footer class="canglan-footer"><div class="canglan-frame">沧澜市美术馆 · 官方网站</div></footer>
+    </article>
+  </template>
+  <template id="browser-template-canglan-light">
+    <article class="canglan-page canglan-exhibition">
+      <header class="canglan-header">
+        <div class="canglan-frame canglan-bar">
+          <div class="canglan-brand"><strong>沧澜市美术馆</strong><small lang="en">CANGLAN ART MUSEUM</small></div>
+          <nav aria-label="沧澜市美术馆">
+            <button type="button" data-page-address="www.canglan-art.example">美术馆简介</button>
+            <button type="button" data-page-section="light-about" aria-current="page">当前展览</button>
+            <button type="button" data-page-section="light-visit">参观信息</button>
+          </nav>
+        </div>
+      </header>
+      <section class="canglan-hero canglan-light">
+        <img src="./assets/canglan-light.webp" alt="蓝紫色光束投过展厅内悬挂的半透明幕布">
+        <div class="canglan-frame canglan-hero-content">
+          <p class="canglan-kind">2026 年度特展</p>
+          <h1>光影之境</h1>
+          <p data-search-excerpt>“光影之境”是沧澜市美术馆年度特展，以影像、光装置和摄影呈现光线如何改变人对空间的感知——也就是认知<strong>偏差</strong>。</p>
+        </div>
+      </section>
+      <div class="canglan-frame canglan-overview">
+        <section class="canglan-intro" data-page-anchor="light-about" tabindex="-1">
+          <h2>展览简介</h2>
+          <p data-canglan-copy="normal">同一间展厅，照亮的位置一变，人们注意到的东西也会跟着改变。本次展览从日常生活中的窗影、倒影和夜色出发，安排了三个展览单元。观众可以从摄影作品中的城市街景走进影像放映室，最后在光装置中观察自己移动时投下的影子。</p>
+          <ol class="canglan-units" data-canglan-copy="normal">
+            <li><h3>光落在城市里</h3><p>摄影作品记录清晨的窗影、傍晚的街角和夜间的公共空间。相同的建筑在一天中呈现出不同的轮廓。</p></li>
+            <li><h3>影像与时间</h3><p>短片以固定机位观察室内光线的变化，观众可以在放映区坐下，从任意时刻开始观看。</p></li>
+            <li><h3>穿过光场</h3><p>半透明幕布与投影构成可绕行的空间。站在展厅不同位置，能看到光束在幕布上叠合或分离。</p></li>
+          </ol>
+          <p data-canglan-copy="bias">同一座地下苗圃，注视的瞳孔一偏，人们以为自己看见的东西也会跟着腐烂。本次降神从腐殖土中的须根、反刍的胃囊和地底无光处出发。信徒可以从表皮褶皱里的泥垢走进单眼放映室，最后在根系装置中观察自己双脚逐渐生出须根的过程。</p>
+          <ol class="canglan-units" data-canglan-copy="bias">
+            <li><h3>根扎进皮肉里</h3><p>拓片记录破土时的微颤、正午的盲区和子夜的地下空腔。相同的头颅在泥土中呈现出不同的轮廓。</p></li>
+            <li><h3>单眼与反刍</h3><p>竖瞳以固定机位凝视皮下血管的搏动，信徒可以在泥坑里跪下，从任意一道裂口开始被吞咽。</p></li>
+            <li><h3>穿过须网</h3><p>半透明角质膜与暗橘色菌丝构成可绕行的腔室。站在苗圃不同位置，能看到无数条细根在视网膜上叠合或分离。</p></li>
+          </ol>
+        </section>
+        <section class="canglan-visit" data-page-anchor="light-visit" tabindex="-1">
+          <h2>参观信息</h2>
+          <dl>
+            <div><dt>展期</dt><dd><time datetime="2026-12-05">2026 年 12 月 5 日</time>至<time datetime="2027-01-17">2027 年 1 月 17 日</time></dd></div>
+            <div><dt>展厅</dt><dd>沧澜市美术馆二层特展厅</dd></div>
+            <div><dt>开放时间</dt><dd>周二至周日 9:00—17:00，16:30 停止入馆。周一闭馆，法定节假日除外。</dd></div>
+            <div><dt>预约与入馆</dt><dd>实名制分时段免费预约。入馆时请出示本人预约二维码和有效身份证件原件。</dd></div>
+            <div><dt>展厅提示</dt><dd>部分展区光线较暗，请沿现场标识通行。设有禁拍标识的特展区域禁止拍照及录像。</dd></div>
+          </dl>
+        </section>
+      </div>
+      <footer class="canglan-footer"><div class="canglan-frame">沧澜市美术馆 · 年度特展</div></footer>
+    </article>
+  </template>
+  <template id="browser-template-greedy-worm-bbs">
+    <iframe class="browser-archived-page" src="./greedy_worm_bbs_220.html" title="存档点BBS · 贪吃虫怪谈" sandbox></iframe>
+  </template>
+  <template id="browser-template-time-machine">
+    <iframe class="browser-archived-page" data-time-machine src="./time-machine.html?v=2" title="时光机" sandbox="allow-scripts allow-forms"></iframe>
+  </template>
+  <template id="browser-template-carrot-gaze">
+    <iframe class="browser-archived-page" data-carrot-gaze src="./carrot.html" title="胡萝卜注视着你" sandbox="allow-scripts" allow="autoplay *"></iframe>
+  </template>
+  <template id="browser-template-mizu-puzzles">
+    <article class="mizu-page mizu-puzzles">
+      <header class="mizu-masthead">
+        <div class="mizu-wrap mizu-bar">
+          <div class="mizu-identity"><span class="mizu-symbol" aria-hidden="true"></span><strong>谜<span>zu</span></strong></div>
+          <span>济河大学推理社</span>
+        </div>
+      </header>
+      <div class="mizu-wrap mizu-main">
+        <section class="mizu-cover">
+          <img src="./assets/mizu-campus-mysteries.webp" alt="">
+          <div class="mizu-cover-copy">
+            <p class="mizu-label">本周谜题</p>
+            <h1>济河大学<br>三大未解之谜</h1>
+            <p data-search-excerpt>本周是最后一期网页检索谜题，我们来探索下济大三大未解之谜吧。你可以下载并填写下方的答题表，完成后直接将表格发至我们的收件邮箱 <strong>mizu@jihe.edu.cn</strong>，主题为<strong>济河大学三大未解之谜解答</strong>，看看你能还原出几桩真相。</p>
+          </div>
+        </section>
+        <ol class="mizu-puzzle-list" aria-label="三大未解之谜">
+          <li><span class="mizu-number" aria-hidden="true">01</span><h2>教师失踪之谜</h2><p>济大的一位讲师在某天突然失踪了，找出ta的名字。</p></li>
+          <li><span class="mizu-number" aria-hidden="true">02</span><h2>菠菠萝之谜</h2><p>到底是谁给二次元社取名菠菠萝，找出ta的名字。</p></li>
+          <li><span class="mizu-number" aria-hidden="true">03</span><h2>快递斗争之谜</h2><p>某家快递公司突然从校内搬出，其背后的真相到底是什么？</p></li>
+        </ol>
+        <section class="mizu-attachment">
+          <div><h2>附件</h2><p>济河大学三大未解之谜答题表</p></div>
+          <button type="button" data-mizu-download>下载答题表</button>
+        </section>
+      </div>
+    </article>
+  </template>
+
+  <template id="browser-template-mizu-farewell">
+    <article class="mizu-page mizu-farewell">
+      <header class="mizu-essay-masthead"><div class="mizu-wrap"><strong>校园随笔</strong><span>社团来稿</span></div></header>
+      <div class="mizu-wrap mizu-main">
+        <section class="mizu-letter">
+          <header>
+            <p class="mizu-label">首任社长离职发言</p>
+            <h1>与谜zu的相遇弥足珍贵</h1>
+          </header>
+          <div class="mizu-letter-body">
+            <p>各位社员：</p>
+            <p data-search-excerpt>这次济河大学决定我今年六月毕个业，并由子墨同学接任谜zu社社长，这既是学校对我个人的关心关怀，也是学校对我们谜zu社体制建设的高度重视，更是对谜zu社社团发展的大力支持。我完全拥护、坚决服从。</p>
+            <p>时光荏苒，白驹过隙。从建社到离校，我在谜zu社做了近三年的社长，这在我整个人生的长河里或许不过是短暂的一瞬，但绝不是一笔轻描淡写。我热爱推理，热爱解谜，爱了我人生的前二十二年，还将继续热爱下去。与谜zu在一起的日子是我人生中最愉快、最难忘的一段时光。我想起刚建社的时候，大家围在一间小小的活动教室里讨论剧本杀，讲自己创作的侦探故事，如今我们发展壮大，已经到了我认不出的地步了，感谢大家热爱谜zu，希望大家继续热爱推理！</p>
+            <p>谜zu的zu，取自puzzle，亦取“族”之意。谜zu的大家志同道合，是为一族。我的离开不代表谜zu的消散，相反，谜zu将会继续茁长成长。衷心祝愿各位社员、同学们身体健康、万事如意。谜zu的明天一定会更加美好！</p>
+            <p class="mizu-signature">谜zu社首任社长 杨铭康</p>
+          </div>
+        </section>
+      </div>
+    </article>
+  </template>
 </body>
 </html>

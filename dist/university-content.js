@@ -1,3 +1,10 @@
+const JIHE_CAMPUS_PAGES = [
+  { id: 'jihe-campus', address: 'https://www.jihe.example/campus', site: '济河大学', title: '校内信息', campus: 'directory' },
+  { id: 'jihe-campus-lectures', address: 'https://www.jihe.example/campus/lectures', site: '济河大学', title: '往期校内讲座纪要', campus: 'lectures' },
+  { id: 'jihe-campus-clubs', address: 'https://www.jihe.example/campus/clubs', site: '济河大学', title: '社团信息公示', campus: 'clubs' },
+  { id: 'jihe-campus-logistics', address: 'https://www.jihe.example/campus/logistics', site: '济河大学', title: '校内快递驿站与合作物流服务点公示', campus: 'logistics' },
+];
+
 const JIHE_UNIVERSITY_PAGES = [
   {
     id: 'jihe', address: 'https://www.jihe.example', site: '济河大学',
@@ -61,7 +68,7 @@ const JIHE_UNIVERSITY_PAGES = [
       {
         title: '五、报名与选拔', application: true,
         items: [
-          ['面试安排', '初审通过后，将以短信及邮件形式通知面试时间；面试地点为**明德楼一楼校史馆多功能厅**，包含1分钟自我介绍及2分钟自选校史片段试讲。'],
+          ['面试安排', '初审通过后，将以短信及邮件形式通知面试时间；面试地点为明德楼一楼校史馆多功能厅，包含1分钟自我介绍及2分钟自选校史片段试讲。'],
         ],
       },
     ],
@@ -106,7 +113,7 @@ const JIHE_UNIVERSITY_PAGES = [
       "第二条 校内读者凭本人有效图书证入馆；校外读者按规定办理手续后入馆。",
       "第三条 济河大学校友凭校友总会发放的“校友卡”或毕业证（或复印件），并附上本人有效身份证件，可进入学校图书馆，在馆内阅览图书馆资源。",
       "第四条 注意防火安全，严禁在馆内任何地方吸烟。",
-      "第五条 读者可携带非酒精类饮料（置于防溢出容器内）入馆，不可携带有气味食物、外卖盒餐等入馆。按照相关要求，在规定区域内食用或饮用，保持馆内整洁卫生，遵守垃圾分类要求。",
+      "第五条 读者可携带装在防溢出容器内的非酒精类饮料入馆。不得携带有气味的食物入馆。无论有无气味，外卖盒餐均不得带入馆内。按照相关要求，在规定区域内食用或饮用，保持馆内整洁卫生，遵守垃圾分类要求。",
       "第六条 保持馆内安静，入馆将手持电话置于静音状态。",
       "第七条 举止文明礼貌，衣着整齐。",
       "第八条 读者应在图书馆每日闭馆前带走个人物品，严禁违规滞留在图书馆内。",
@@ -117,4 +124,5 @@ const JIHE_UNIVERSITY_PAGES = [
       "第十三条 本办法由济河大学图书馆负责解释。",
     ],
   },
+  ...JIHE_CAMPUS_PAGES,
 ];

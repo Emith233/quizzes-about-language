@@ -2,9 +2,10 @@ function universityArticleText(text) {
   return text.split('**').map((part, index) => index % 2 ? make('strong', '', part) : part);
 }
 
-function renderJiheUniversity(page, visit) {
+function renderJiheUniversity(page, visit, mountDialog) {
   const content = make('article', 'university');
   const home = JIHE_UNIVERSITY_PAGES[0];
+  const campus = createJiheCampusAccess(page, visit, mountDialog);
   const pages = new Map(JIHE_UNIVERSITY_PAGES.map((entry) => [entry.id, entry]));
 
   const header = make('header', 'university-header');
@@ -26,7 +27,7 @@ function renderJiheUniversity(page, visit) {
     if (activeSection === entry.id) link.setAttribute('aria-current', entry.id === page.id ? 'page' : 'location');
     nav.append(link);
   }
-  headerInner.append(brand, nav);
+  headerInner.append(brand, nav, campus.access);
   header.append(headerInner);
   content.append(header);
 
@@ -62,7 +63,9 @@ function renderJiheUniversity(page, visit) {
     hero.append(image, caption);
     const grid = make('div', 'university-wrap university-news');
     grid.append(...page.groups.map(({ title, links }) => listing(title, links)));
-    content.append(hero, grid);
+    content.append(hero, grid, campus.section);
+  } else if (page.campus) {
+    content.append(campus.section);
   } else {
     const article = make('div', 'university-wrap university-detail');
     const crumb = make('div', 'university-breadcrumb');
@@ -127,7 +130,7 @@ function renderJiheUniversity(page, visit) {
 
   const footer = make('footer', 'university-footer');
   const footerInner = make('div', 'university-wrap');
-  footerInner.append(make('span', '', '济河大学'), make('span', '', 'Powered by Emith'));
+  footerInner.append(make('span', '', '济河大学'));
   footer.append(footerInner);
   content.append(footer);
   return content;

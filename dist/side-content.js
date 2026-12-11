@@ -1,8 +1,153 @@
+const MIZU_BROWSER_PAGES = [
+  {
+    id: 'mizu-puzzles', address: 'mizu.jihe.example/puzzles/three-campus-mysteries', site: '谜zu',
+    title: '【本周谜题】济河大学三大未解之谜', view: 'mizu-puzzles',
+  },
+  {
+    id: 'mizu-farewell', address: 'campus-letters.example/essays/mizu-farewell', site: '校园随笔',
+    title: '与谜zu的相遇弥足珍贵', view: 'mizu-farewell',
+  },
+];
+
+const CANGLAN_BROWSER_PAGES = [
+  {
+    id: 'canglan-museum', address: 'www.canglan-art.example', site: '沧澜市美术馆',
+    title: '美术馆简介 - 沧澜市美术馆官网',
+    view: 'canglan-museum',
+  },
+  {
+    id: 'canglan-light', address: 'www.canglan-art.example/exhibitions/light-and-shadow', site: '沧澜市美术馆',
+    title: '“光影之境”年度特展简介 - 沧澜市美术馆',
+    view: 'canglan-light',
+  },
+];
+
+const ZHOU_PING_BROWSER_PAGES = [
+  {
+    id: 'zhou-ping-doctor', address: 'www.guahao-med.cn/doctor/204819', site: '挂号网',
+    title: '周平（主任医师、教授）_市第一人民医院心血管内科 - 挂号网',
+    description: '周平，男，主任医师，硕士生导师，从事心血管内科临床工作二十余年，擅长冠心病、高血压及心律失常的诊治……',
+    view: 'zhou-ping-doctor',
+  },
+  {
+    id: 'zhou-ping-profile', address: 'jianye.me/u/zhouping', site: '简页个人名片',
+    title: '周平 | 文字校对 · 排版接单主页 - 简页个人名片',
+    description: '从事文字校对与文档初审工作六年，宏远商贸有限公司文档校对员，主要负责公司行政通告、业务合同防暗改比对及内部单据核验。日常收发稿件仅使用 Bmail 邮件系统。',
+    view: 'zhou-ping-profile', onRead: 'onReadZhouPingProfile',
+  },
+  {
+    id: 'zhou-ping-firm', address: 'www.qcc-info.cn/firm/91330782MA2', site: '企查查',
+    title: '义乌市周平五金制品厂 - 企查查',
+    description: '义乌市周平五金制品厂成立于2018年5月14日，法定代表人为周平，经营状态为存续。经营范围包括五金配件、日用百货制造与批发……',
+    view: 'zhou-ping-firm',
+  },
+  {
+    id: 'zhou-ping-baike', address: 'baike.so-info.cn/item/周平', site: '百科',
+    title: '周平_百科词条',
+    description: '周平，1964年生，江苏南京人，当代书法家、省书法家协会会员，作品多次入选全国篆刻艺术展……',
+    view: 'zhou-ping-baike',
+  },
+];
+
+const YUNTING_BROWSER_PAGES = [
+  {
+    id: 'yunting-hotel', address: 'www.yunting-hotel.example', site: '云汀商务酒店',
+    title: '云汀商务酒店官网',
+    view: 'yunting-hotel',
+  },
+  {
+    id: 'yunting-news', address: 'city-evening.example/news/20261112/yunting', site: '城事晚报',
+    title: '云汀商务酒店一人遇害，警方已立案调查',
+    searchTitle: '云汀商务酒店一人遇害，警方已立案调查 - 城事晚报',
+    snippetDate: '2026-11-12',
+    view: 'yunting-news',
+  },
+];
+
+const MK_BROWSER_PAGES = [
+  {
+    id: 'mk-workgroup', address: 'www.workgroup-bbs.cn/topic/884129', site: '职场互助小组',
+    title: '【避雷】做文字校对的同行注意，别碰“代号MK”发的私活',
+    searchTitle: '【避雷】做文字校对的同行注意，别碰“代号MK”发的私活 - 职场互助小组',
+    snippetDate: '2026-09-14',
+    view: 'bbs', onSearchOpen: queueMkThreadMail,
+  },
+  {
+    id: 'mk-logistics-deleted', address: 'bbs.chengshi-local.net/thread-40921', site: '本地杂谈',
+    title: '有人查过方通物流那批流出的备份吗？',
+    searchTitle: '有人查过方通物流那批流出的备份吗？ - 本地杂谈',
+    snippetDate: '2026-10-28',
+    cachedExcerpt: '上个月仓库那边刚丢了台账，暗网就有人挂出来卖，查来查去又是代号MK经手的。这人到底是何方神圣啊，听说毕业自济……',
+    view: '404',
+  },
+  {
+    id: 'mk-wenwen', address: 'wenwen.site/q/192044', site: '问问社区',
+    title: '邮箱垃圾箱收到署名“代号MK”的兼职邮件，是真的吗？',
+    searchTitle: '邮箱垃圾箱收到署名“代号MK”的兼职邮件，是真的吗？ - 问问社区',
+    snippetDate: '2025-12-03',
+    view: 'qa',
+  },
+  {
+    id: 'mk-game-faq', address: 'game.dwnews.cn/article/20250411', site: '电玩资讯网',
+    title: '机甲手游《代号MK》删档计费测试FAQ',
+    searchTitle: '机甲手游《代号MK》删档计费测试FAQ - 电玩资讯网',
+    snippetDate: '2025-04-11',
+    view: 'game',
+  },
+];
+
 // pages 中的游戏站点使用 { id, address, site, title, description, body: ['正文'], links: ['其他站点 id'] }。
 // searches 使用 { keywords: ['完整搜索词'], results: ['对应站点 id'] }。
 const GAME_BROWSER_CONTENT = {
-  pages: JIHE_UNIVERSITY_PAGES,
+  pages: [...JIHE_UNIVERSITY_PAGES, ...MK_BROWSER_PAGES, ...YUNTING_BROWSER_PAGES, ...ZHOU_PING_BROWSER_PAGES, ...CANGLAN_BROWSER_PAGES, ...MIZU_BROWSER_PAGES, ...STORY_BROWSER_PAGES, ...ERMIAN_PAGES, {
+    id: 'greedy-worm-bbs', address: 'savepoint-bbs.example/thread/greedy-worm', site: '存档点BBS',
+    title: '或许有人想玩我做的游戏',
+    searchTitle: '或许有人想玩我做的游戏 - 存档点BBS',
+    snippetDate: '2016-04-11',
+    description: '大家好，新人第一次在存档点BBS发帖！最近下班后自己摸索着做小游戏，熬了两个多礼拜夜，终于把第一个能跑起来的 Demo 做出来了，名字叫《贪吃虫》v0.1！',
+    view: 'greedy-worm-bbs', onSearchOpen: () => Achievements.unlock('greedy-worm'),
+  }, {
+    id: 'mind-detectives', address: 'emith233.github.io/mind-detectives/', site: 'Emith',
+    title: '脑中神探',
+    description: '出租屋里一名年轻程序员遇害，罗探长找来侦探沈衡接手。选出合适的神探，和沈衡一起查案。',
+    body: ['出租屋里一名年轻程序员遇害，罗探长找来侦探沈衡接手。选出合适的神探，和沈衡一起查案。'],
+    externalUrl: 'https://emith233.github.io/mind-detectives/',
+  }, {
+    id: 'her-signal', address: 'emith233.github.io/her-signal/', site: 'Emith',
+    title: '她的信号',
+    description: '一名网友请求你寻找失踪的小初。沿着她留下的信号，在网页间追查她的踪迹。',
+    externalUrl: 'https://emith233.github.io/her-signal/',
+  }, {
+    id: 'time-machine', address: 'www.time-machine.example', site: '时光机',
+    title: '时光机',
+    description: '欢迎来到时光机。登录后查看个人空间和过往日志。',
+    view: 'time-machine',
+  }, {
+    id: 'carrot-gaze', address: 'carrot-gaze.example', site: '胡萝卜注视着你',
+    title: '胡萝卜注视着你', cachedExcerpt: '胡萝卜注视着你。1 / 8 · 开心 · 上 / 下',
+    view: 'carrot-gaze',
+  }],
   searches: [
+    { keywords: ['胡萝卜'], directPage: 'carrot-gaze' },
+    { keywords: ['时光机'], highlight: '时光机', results: ['time-machine'] },
+    { keywords: ['许知白', '脑中神探', '脑中神探（许知白）', '脑中神探 许知白'], results: ['mind-detectives'] },
+    { keywords: ['她的信号'], results: ['her-signal'] },
+    { keywords: ['菠菠萝', '菠菠萝社', '菠菠萝（二次元文化社）'], highlight: '菠菠萝', results: ['boluo-founder', 'boluo-event'] },
+    { keywords: ['济河客', '济河客计算机社'], highlight: '济河客', results: ['jiheke-contest'] },
+    { keywords: ['方通物流', '方通', '方通物流有限公司', '方通物流官网'], highlight: '方通物流', results: ['fangtong-home', 'fangtong-ledger', 'fangtong-relocation'] },
+    { keywords: ['嘉禾'], highlight: '嘉禾', results: ['jiahe-drama'] },
+    { keywords: ['唐舒', '唐黄律师事务所'], highlight: '唐舒', results: ['tanghuang-law'] },
+    { keywords: ['柏渡'], highlight: '柏渡', results: ['baidu-report', 'baidu-looking'] },
+    { keywords: ['谜zu', '谜 zu'], highlight: '谜zu', results: MIZU_BROWSER_PAGES.map(({ id }) => id) },
+    { keywords: ['贪吃虫怪谈', '贪吃虫 怪谈'], results: ['greedy-worm-bbs'] },
+    { keywords: ['沧澜市美术馆', '沧澜市美术馆官网'], results: ['canglan-museum', 'canglan-light'] },
+    { keywords: ['光影之境', '“光影之境”', '光影之境年度特展', '光影之境 年度特展'], results: ['canglan-light'] },
+    {
+      keywords: ['周平', '周 平'], highlight: '周平',
+      results: ZHOU_PING_BROWSER_PAGES.map(({ id }) => id),
+    },
+    { keywords: ['云汀商务酒店', '云汀', '云汀酒店', '云汀商务酒店官网', '云汀 商务酒店', '云汀商务酒店 新闻'], results: YUNTING_BROWSER_PAGES.map(({ id }) => id) },
+    { keywords: ['代号MK', '代号 MK'], highlight: '代号MK', results: MK_BROWSER_PAGES.map(({ id }) => id) },
     { keywords: ['济河大学', '济河大学官网', '济河大学 官网'], results: ['jihe'] },
     { keywords: ['济河大学图书馆', '济河大学 图书馆'], results: ['jihe-library'] },
     {
@@ -12,38 +157,256 @@ const GAME_BROWSER_CONTENT = {
   ],
 };
 
-const GAME_CHAT_SELF = { icon: '周', tint: 'blue', avatar: './assets/editor-avatar.webp' };
+const GAME_CHAT_SELF = { icon: '夏', tint: 'blue', avatar: './assets/lin-xia-avatar.webp' };
 
-// id 是存档标识，handle 是可搜索的微聊号。alias 可补充昵称或旧称。
-// addedByDefault: false 将账号放进可搜索的目录，玩家添加后才会出现在通讯录。
-// 在会话的 replies 里添加 {when: ['完整来信', '别名'], messages: ['回信']}。
-// 每条规则默认仅触发一次。需要重复回复时可加 once: false。
+// key 用于关联存档。availableToAdd 的联系人可通过微聊号添加。
 const GAME_CHAT_CONTENT = [
   {
-    id: 'book', handle: 'chenyu', name: '陈俞', icon: '陈', tint: 'brown', avatar: './assets/chat-chen.webp',
-    messages: [
-      { time: '08:42', text: '上次你把书落在我包里了，我翻到扉页才看见你的名字。' },
-      { time: '08:42', text: '中午我会经过编辑部。你要是不在，我就放前台。' },
-    ],
-    replies: [],
+    key: 'yang', name: '杨峰', icon: '杨', tint: 'blue', avatar: './assets/chat-yang.webp',
+    messages: [],
+    story: {
+      stageKey: 'yangStage',
+      afterStoryMail: 'yunting-police-reply',
+      steps: [
+        '是你发的举报邮件吗林夏',
+        [{ text: '是的' }],
+        '我就说嘛 邮箱上的linxia肯定不是巧合',
+        '你父亲失踪后我们好久没联系过了吧',
+        [{ text: '嗯…' }],
+        '最近还好吗？',
+        [{ text: '我还在寻找真相' }],
+        '我明白 我联系你也是想说这个',
+        '有任何线索联系我就好，用那个举报邮箱 主题就写“抄送杨峰警官”就行',
+        [{ text: '谢谢你' }],
+        '职责所在',
+        [{ text: '好的谢谢你杨警官' }],
+      ],
+    },
   },
   {
-    id: 'maomi', handle: 'xukui', name: '许葵', icon: '许', tint: 'plum', avatar: './assets/chat-xu.webp',
-    messages: [
-      { time: '08:16', text: '豆包今天肯吃药了！我把药拌在罐头里，它没挑出来。你下班路上不用再买新的了。' },
-      { time: '08:16', text: '猫碗洗好放回去了。它现在占着你那把椅子睡觉。' },
-    ],
-    replies: [],
+    key: 'book', name: '陈俞', icon: '陈', tint: 'brown', avatar: './assets/chat-chen.webp',
+    messages: [],
+    story: {
+      stageKey: 'chenStage',
+      afterReview: '02',
+      steps: [
+        '早就听说我们部门要来新人，没想到居然是你吗夏夏！',
+        '好久不见啦',
+        [
+          { text: '你是？', reply: '又装不认识我，我们也就三年没见过面而已吧' },
+          { text: '你居然也在这里上班？', reply: '是啊是啊，我们有三年没见过了吧' },
+        ],
+        '话说回来你咋打开老周这破电脑的 我当时有临时工作找了半天密码',
+        '虽然邵姐说了老周所有公司账号都是一个密码……',
+        [
+          { text: '我来的时候电脑账户已经改过了哎 不过密码倒还是老周留下的', reply: '哦原来是这样吗😯' },
+          { text: '先这样这样再那样那样', reply: '哦原来是这样吗😯' },
+        ],
+        '嗯…下班一起吃饭吧夏夏，正好带你逛逛公司周边',
+        [
+          { text: '我已经约了朋友…', reply: '可惜可惜 那只能改天再约了' },
+          { text: '好啊', reply: '那等会下班见咯', acceptDinner: true },
+        ],
+      ],
+    },
+    followup: {
+      stageKey: 'chenHelpStage',
+      afterMail: '05',
+      steps: [
+        '夏夏夏夏……看到邮件了没有',
+        '🥺🙏',
+        '麻烦你救救我了 真的',
+        '我等会回来请你喝奶茶！',
+        [
+          { text: '交给我吧', reply: '太谢谢你啦', nextStage: 6 },
+          { text: '凭什么', reply: '拜托拜托拜托 我以后给你做牛做马' },
+          { text: '我要喝苹果烤布蕾', reply: '喝！喝几杯都行！', nextStage: 6 },
+        ],
+        [
+          { text: '好吧', reply: '感谢！！' },
+          { text: '……', reply: '真的拜托你了' },
+        ],
+      ],
+    },
   },
   {
-    id: 'shaoqi', handle: 'shaoqi', name: '邵祺', icon: '邵', tint: 'blue', avatar: './assets/chat-shao.webp',
-    alias: ['编辑部'], addedByDefault: false, messages: [], replies: [],
+    key: 'maomi', name: '许葵', icon: '许', tint: 'plum', avatar: './assets/chat-xu.webp',
+    messages: [],
+    cameraReaction: {
+      stageKey: 'xuCameraStage',
+      unsentDraft: '我好像找到爸爸了',
+      firstPlayerStep: 3,
+      steps: [
+        '小葵 你在吗',
+        '我在呀夏夏 怎么啦？',
+        '是不是上班太无聊啦',
+        [{ text: '我找到爸爸了' }],
+        [{ text: '我没有爸爸了' }],
+        '怎么回事 是找到什么线索了吗',
+        [{ text: '为什么……' }],
+        [{ text: '为什么爸爸会被害' }],
+        '夏夏……',
+        '等我过来，夏夏 我马上过来',
+        [{ text: '小葵 我预想过很多次' }],
+        [{ text: '我想过爸爸哪天又回到家了，也想过找到了他的尸体，但这一切突然摆在我面前……' }],
+        '夏夏 你已经很努力了 无论如何叔叔都知道你做了很多很多',
+        [{ text: '……' }],
+        [{ text: '还有一件事要做' }],
+        [{ text: '爸爸还等着我做最后一件事' }],
+        '夏夏？',
+        [{ text: '我要亲自找出凶手' }],
+      ],
+    },
+    story: {
+      stageKey: 'xuStage',
+      steps: [
+        '怎么样，新工作适应不？',
+        [
+          { text: '蛮好的', reply: '那就好，我还担心你适应不了呢。' },
+          { text: '还没有啥感受', reply: '那感觉你还蛮适应呢。' },
+        ],
+        '咳咳，下班以后，要不要去吃烧烤？庆祝我们夏夏入职第一天',
+        [
+          { text: '我看是你自己想吃了吧', reply: '嘿嘿' },
+          { text: '看我心情吧', reply: '那你一定要心情愉快！' },
+        ],
+      ],
+    },
+    followup: {
+      stageKey: 'xuDinnerStage',
+      afterReceiptRead: '07',
+      endings: { 16: 'E-01', 37: 'E-02' },
+      postCameraSteps: [
+        '我马上就到了夏夏',
+        '你还好不',
+        [{ text: '嗯' }, { text: '嗯嗯' }],
+        '无论之后发生什么事，我都会陪着你',
+        [
+          { text: '好', reply: '待会见！', nextStage: 16 },
+          { text: '我有好多事想跟你说', condition: 'progress', requirement: '进度达到 60% 及以上', reply: '我一定全都听着', nextStage: 5 },
+          { text: '小葵 我找到凶手了', condition: 'yangEvidence', requirement: '完成进度「真凶」', reply: '！！！', nextStage: 21 },
+        ],
+        { text: '就像 贪吃虫怪谈 时期一样', nextStage: 16 },
+      ],
+      steps: [
+        '是不是该下班了？',
+        [
+          { text: '嗯', reply: '走，吃饭去吧' },
+          { text: '嗯嗯', reply: '走，吃饭去吧' },
+        ],
+        '我挑了家不错的饭店，就在你们公司附近，是你最喜欢的湘菜馆',
+        '怎么不说话？你不会约了其他人吧？',
+        [
+          { text: '没有没有 我们走吧', reply: '待会见！', nextStage: 16 },
+          { text: '是的 不过我们可以一起 你也认识她', condition: 'chen', requirement: '和陈俞约饭', reply: '哦？总不会是我高中的情敌陈俞吧哈哈哈哈 开玩笑啦', nextStage: 5 },
+          { text: '我有好多事想跟你说呢', condition: 'progress', requirement: '进度达到 60% 及以上', reply: '上班遇到的事吗？', nextStage: 6 },
+        ],
+        { text: '那待会见！', nextStage: 16 },
+        { text: '夏夏上次这么主动想聊天，还得追溯到 贪吃虫怪谈 时期了', nextStage: 17 },
+        '夏夏 你又在查那件事吗？',
+        '阿姨怎么说的你忘了吗？',
+        '放下吧好不好 夏夏',
+        '我等会就去找你',
+        [{ text: '我说了再给我点时间', reply: '夏夏……' }],
+        '不会有结果的 这么多年过去了 要是能查到什么 早就该查到了！',
+        '你还不明白吗？',
+        [{ text: '我不明白。' }],
+        null,
+        null,
+        { text: '等会可要一五一十告诉我哦哈哈哈', nextStage: 16 },
+        null,
+        null,
+        null,
+        '警察联系你了吗？！',
+        [{ text: '我联系了警察，杨峰正在处理这件事，不过……不会这么快有结果的' }],
+        [{ text: '小葵，我好像突然松下来了' }],
+        '别担心夏夏 我马上就到了',
+        [{ text: '我 我其实有在忍着不掉眼泪，但是好难啊小葵……' }],
+        '阿姨 阿姨知道了吗',
+        [{ text: '没 我还没告诉她，或许再等等？我不知道' }],
+        [{ text: '我不知道我要干什么 接下来我还要干什么 我还能干什么' }],
+        [{ text: '小葵，我不知道……' }],
+        '我在呢我在呢 我一直在呢',
+        '夏夏你真的很棒你知道不！你做得很好！叔叔知道了也会很开心的！',
+        '你忘了叔叔之前怎么说你的？在他那个自以为的秘密基地 树洞 里',
+        '他说你是世界上最最最伟大的钻牛角尖大王！',
+        '你想要找到答案的 就一定能找到！',
+        [{ text: '小葵……' }],
+        [{ text: '这根本不是什么好话吧！' }],
+      ],
+    },
   },
-];
-
-// 动态依次展示。author 使用微聊联系人 id，当前角色用 self。
-// id 用于保存点赞，同一条动态改文案时可以保留原 id。
-const GAME_CHAT_MOMENTS = [
-  { id: 'maomi-chair', author: 'maomi', time: '今天 08:20', text: '猫刚听见有人开罐头，立马从椅子上跳下来了。' },
-  { id: 'chen-bookmark', author: 'book', time: '昨天 21:14', text: '旧书里掉出一张车票。想了半天，没想起来那趟车是去看谁。' },
+  {
+    key: 'zhou-ping', name: '周平校对', icon: '周', tint: 'blue', avatar: './assets/chat-zhou-ping.webp',
+    handle: 'zp11mecha', availableToAdd: true, messages: [],
+    story: {
+      stageKey: 'zhouStage',
+      afterCameraReaction: true,
+      steps: [
+        [{ text: '周叔，还记得我吗？' }],
+        '你是？小林吗？',
+        [{ text: '好久不见了周叔' }],
+        '啊是啊小林',
+        '最近还好吗？你妈妈还好吗？',
+        [{ text: '她很好。' }],
+        [{ text: '我也很好。' }],
+        '林哥失踪以后，我很多次想去看望下你们',
+        [{ text: '没必要说这些了周叔' }],
+        [{ text: '毕竟我都通过验证，加上你好友了' }],
+        '……',
+        [{ text: '为什么杀害我父亲' }],
+        '小林',
+        '我没有杀害你的父亲',
+        [{ text: '我不是来听你瞎扯的' }],
+        [{ text: '告诉我' }],
+        '小林……',
+        [{ text: '我说了 告诉我' }],
+        [{ text: '你跟张凯文是什么关系？为什么要合谋杀害我的父亲？' }],
+        '……',
+        [{ text: '说话啊' }],
+        '我没有办法，小林',
+        '我发现的时候事情已经发生了',
+        '张凯文拿我女儿的命要挟我，我没有办法',
+        '只能跟他一起把林哥抛进海里',
+        [{ text: '他能要挟到你？他怎么要挟，他怎么可能动得了你女儿的命？' }],
+        [{ text: '你在说什么屁话？' }],
+        '他手里就拿着我女儿的照片，我没法赌啊小林',
+        '我知道你父亲有多爱你，我也有自己的女儿，我也一样爱我的女儿啊',
+        [{ text: '我当然知道我爸有多爱我！' }],
+        [{ text: '所以呢？这跟我有什么关系？你别道德绑架我！' }],
+        [{ text: '为什么不报警？！' }],
+        [{ text: '报警不就好了，报警了他不就被抓起来了，你女儿能有什么事？' }],
+        '小林，我当时考虑不了这么多……',
+        [{ text: '他是不是给了你很多封口费？' }],
+        '……',
+        [{ text: '张凯文，他为什么要杀害我父亲？' }],
+        '……',
+        '你的父亲太正直了，他发现张凯文有非法走私的嫌疑，非要去调查……',
+        [{ text: '这是我父亲的错误吗？' }],
+        '……',
+        [{ text: '张凯文非法走私的钱，到底有多少进了你的口袋？' }],
+        [{ text: '早在我父亲出事前你是不是就参与过非法走私？' }],
+        '……',
+        [{ text: '不说也没有关系，警察会查出来的。' }],
+        [{ text: '周平，你也许不是凶手，但同样可憎。' }],
+        [{ text: '我父亲最大的错误就是把你当作兄弟。' }],
+        '小林……这几年我每天晚上闭上眼，全是你爸倒在冷库地上的样子',
+        '我想要阻止张凯文的行为，我也想过劝阻你父亲前往二号仓……但都失败了',
+        '我想弥补……',
+        [{ text: '别再装样子了。' }],
+        '代号MK找上了我，我趁机委托他帮我偷走了方通二号仓的台账……',
+        [{ text: '所以呢？好让自己心里好受点？你完全可以直接报警。' }],
+        '……',
+        '抱歉小林',
+        '我知道会有这一天的',
+        '虽然在这之前我一直在逃避',
+        { text: '周平_承诺书.pdf', file: 'zhou-ping-statement' },
+        [{ text: '我跟你没有什么好说的了' }],
+      ],
+    },
+    verification: [
+      { question: '不能忘的日子是？（八位数字）', answer: '20221211', inputMode: 'numeric' },
+      { question: '拉我下水的人是？', answer: '张凯文' },
+    ],
+  },
 ];

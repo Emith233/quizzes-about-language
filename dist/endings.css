@@ -1,0 +1,100 @@
+dialog.ending-screen {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 16px;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  color: #1d1d1f;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--sans);
+  background: transparent;
+}
+
+.ending-screen[open] { display: grid; place-items: safe center; }
+
+.ending-screen::backdrop {
+  background: #16222e38;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.ending-card {
+  position: relative;
+  z-index: 2;
+  width: min(352px, 100%);
+  padding: 28px 24px 22px;
+  border: 1px solid #ffffffd1;
+  border-radius: 18px;
+  background: #ffffffd1;
+  box-shadow: 0 0 0 .5px #00000014, 0 24px 60px #00000024, 0 4px 14px #0000000d;
+  text-align: center;
+}
+
+#ending-code {
+  margin: 0 0 6px;
+  color: #6e6e73;
+  font: 600 12.5px/1.2 var(--mono);
+  letter-spacing: .14em;
+}
+
+#ending-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: -.2px;
+}
+
+.ending-qr {
+  width: min(184px, 100%);
+  margin: 24px auto 26px;
+  padding: 12px;
+  border: 1px solid #0000000f;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 4px 16px #0000000d, 0 1px 3px #0000000a;
+}
+
+.ending-qr img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+}
+
+.ending-actions { display: grid; }
+
+.ending-actions button {
+  min-height: 34px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 8px;
+  background: linear-gradient(#1a8cff, #007aff);
+  color: #fff;
+  box-shadow: inset 0 .5px #ffffff59, 0 1px 2px #007aff3d;
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.ending-actions button:hover { filter: brightness(1.04); }
+.ending-actions button:focus-visible { outline: 2px solid #007aff; outline-offset: 3px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .ending-screen[open] .ending-card { animation: ending-appear .36s cubic-bezier(.22, 1.12, .36, 1); }
+
+  @keyframes ending-appear {
+    from { opacity: 0; transform: translateY(14px) scale(.94); }
+  }
+}
+
+@media (max-height: 460px) {
+  dialog.ending-screen { padding-top: 36px; }
+  .ending-card { padding-block: 18px; }
+  .ending-qr { width: min(152px, 100%); margin-block: 14px; }
+}
+

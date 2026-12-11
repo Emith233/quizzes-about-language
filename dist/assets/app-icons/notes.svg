@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="gold" x2="40%" y2="100%" gradientUnits="objectBoundingBox">
+      <stop stop-color="#fff39a" />
+      <stop offset=".55" stop-color="#ffda57" />
+      <stop offset="1" stop-color="#eab747" />
+    </linearGradient>
+    <linearGradient id="shine" x2="0%" y2="100%" gradientUnits="objectBoundingBox">
+      <stop stop-color="#fff" stop-opacity=".42" />
+      <stop offset=".53" stop-color="#fff" stop-opacity="0" />
+      <stop offset="1" stop-color="#fff" stop-opacity=".12" />
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#gold)" />
+  <rect x="2.7" y="2.7" width="58.6" height="58.6" rx="14.3" fill="none" stroke="url(#shine)" stroke-width="1.4" />
+  <path d="M16 17h29a4 4 0 0 1 4 4v23l-9 9H16a4 4 0 0 1-4-4V21a4 4 0 0 1 4-4z" fill="#b88735" opacity=".3" />
+  <path d="M18 12h28a4 4 0 0 1 4 4v23L39 50H18a4 4 0 0 1-4-4V16a4 4 0 0 1 4-4z" fill="#fff8c6" />
+  <path d="M14 16a4 4 0 0 1 4-4h28a4 4 0 0 1 4 4v5H14z" fill="#e9ac3e" />
+  <path d="M39 50V43a4 4 0 0 1 4-4h7z" fill="#f2ce6c" />
+  <path d="M22 28h20m-20 6h20m-20 6h11" stroke="#b58d42" stroke-width="1.8" stroke-linecap="round" />
+</svg>

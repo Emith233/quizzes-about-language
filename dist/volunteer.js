@@ -3,6 +3,7 @@ const JIHE_VOLUNTEER = {
   file: '校史馆志愿讲解员报名表',
   address: 'xsg@jhu.edu.cn',
   subject: '济河大学校史馆志愿报名',
+  visitorNumber: '330677',
   fields: [
     { key: 'name', section: '基本信息', label: '姓名', maxLength: 40 },
     { key: 'college', label: '学院', maxLength: 60 },
@@ -33,7 +34,7 @@ function completeVolunteerForm(values) {
 function downloadVolunteerForm() {
   if (desk.volunteerForm === undefined) {
     desk.volunteerForm = {};
-    saveDesk();
+    if (saveDesk()) NotificationSound.play('download');
     renderFiles();
   }
   showDownloadFolder('all');
@@ -77,7 +78,7 @@ function openVolunteerForm(values = desk.volunteerForm, readOnly = false) {
       control.maxLength = field.maxLength;
       control.autocomplete = 'off';
       control.readOnly = readOnly;
-      control.placeholder = field.hint ?? '';
+      if (!readOnly) control.placeholder = '输入' + (field.hint ?? field.label);
     }
     control.value = values[field.key] ?? '';
     const name = make('th', 'volunteer-field-label');

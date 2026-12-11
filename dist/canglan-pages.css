@@ -1,0 +1,58 @@
+.canglan-page {
+  --gallery-ink: #22242e;
+  --gallery-muted: #575b6b;
+  --gallery-line: #dedfe8;
+  --gallery-accent: #63478d;
+  min-height: 100%;
+  container-type: inline-size;
+  background: #f5f4f8;
+  color: var(--gallery-ink);
+  font: 16px/1.7 var(--browser-ui, sans-serif);
+  overflow-wrap: anywhere;
+}
+.canglan-frame { width: min(100% - 48px, 1040px); margin-inline: auto; }
+.canglan-header { background: #fcfbff; border-bottom: 1px solid #e5e1ed; }
+.canglan-bar { display: flex; min-height: 64px; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 24px; padding-block: 8px; }
+.canglan-brand { border-inline-start: 3px solid var(--gallery-accent); padding-inline-start: 10px; }
+.canglan-brand strong, .canglan-brand small { display: block; }
+.canglan-brand strong { font-size: 17px; letter-spacing: .08em; line-height: 1.25; }
+.canglan-brand small { color: var(--gallery-muted); font: 600 10px/1.5 var(--browser-ui, sans-serif); letter-spacing: .16em; }
+.canglan-bar nav { display: flex; flex-wrap: wrap; gap: 3px 15px; }
+.canglan-bar button { padding: 4px 0; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--gallery-ink); font: 600 14px/1.4 var(--browser-ui, sans-serif); }
+.canglan-bar button:hover, .canglan-bar button[aria-current] { color: var(--gallery-accent); border-bottom-color: currentColor; }
+.canglan-hero { position: relative; isolation: isolate; display: grid; align-items: end; min-height: clamp(295px, 46cqi, 470px); padding-block: 34px; background: #23273b; color: #fff; }
+.canglan-hero img, .canglan-hero::after { position: absolute; inset: 0; width: 100%; height: 100%; }
+.canglan-hero img { z-index: -2; object-fit: cover; object-position: 50% 57%; }
+.canglan-hero::after { content: ''; z-index: -1; background: linear-gradient(0deg, #141520e8, #14152042 71%, transparent 100%); }
+.canglan-light::after { background: linear-gradient(90deg, #0e1026dc, #18183028 75%), linear-gradient(0deg, #101023d6, transparent 60%); }
+.canglan-hero h1 { margin: 0 0 9px; font: 700 clamp(2rem, 7cqi, 4.6rem)/1.13 'Songti SC', SimSun, serif; letter-spacing: .08em; }
+.canglan-hero p { max-width: 34rem; margin: 0; color: #fffaff; }
+.canglan-hero .canglan-kind { margin-bottom: 7px; color: #e5d7fb; letter-spacing: .11em; font-size: 14px; }
+.canglan-overview { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 34%); gap: 18px; align-items: start; padding-block: 23px 34px; }
+.canglan-overview h2 { margin: 0 0 9px; font-size: 21px; }
+.canglan-intro > p { margin: 0 0 12px; }
+:root:not(.cognitive-bias-active) [data-canglan-copy="bias"],
+:root.cognitive-bias-active [data-canglan-copy="normal"] { display: none; }
+.canglan-visit { padding: 13px 15px 15px; border: 1px solid var(--gallery-line); border-top: 3px solid var(--gallery-accent); background: #fdfcff; }
+.canglan-visit dl, .canglan-visit dd { margin: 0; }
+.canglan-visit dl div { padding: 8px 0; border-top: 1px solid var(--gallery-line); }
+.canglan-visit dl div:last-child { padding-bottom: 0; }
+.canglan-visit dt { color: var(--gallery-accent); font-weight: 700; font-size: 14px; }
+.canglan-visit dd { font-size: 14px; }
+.canglan-visit time { white-space: nowrap; }
+.canglan-exhibit-card { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-top: 18px; padding: 12px 14px; background: #ebe5f5; border-left: 3px solid var(--gallery-accent); }
+.canglan-exhibit-card :is(p, h3) { margin: 0; }
+.canglan-exhibit-card p, .canglan-exhibit-card span { font-size: 13px; color: #504564; }
+.canglan-exhibit-card button { padding: 5px 9px; border: 1px solid #b9a8ce; background: #fff; color: #473061; font-weight: 650; font-size: 14px; }
+.canglan-exhibit-card button:hover { background: #f7f3ff; }
+.canglan-units { margin: 14px 0 0; padding-inline-start: 1.5em; }
+.canglan-units li { padding: 7px 0; border-top: 1px solid var(--gallery-line); }
+.canglan-units li::marker { color: var(--gallery-accent); font-weight: 700; }
+.canglan-units h3 { margin: 0; font-size: 16px; }
+.canglan-units p { margin: 3px 0 0; }
+.canglan-footer { padding: 12px 0; background: #222432; color: #ece8f7; font-size: 14px; }
+@container (max-width: 620px) {
+  .canglan-frame { width: calc(100% - 32px); }
+  .canglan-overview { grid-template-columns: minmax(0, 1fr); }
+  .canglan-hero { padding-block: 22px; }
+}

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="blue" x2="28%" y2="100%" gradientUnits="objectBoundingBox">
+      <stop stop-color="#53c8ff" />
+      <stop offset=".55" stop-color="#1589f1" />
+      <stop offset="1" stop-color="#1254c5" />
+    </linearGradient>
+    <linearGradient id="paper" x2="25%" y2="100%" gradientUnits="objectBoundingBox">
+      <stop stop-color="#fff" />
+      <stop offset="1" stop-color="#dceafa" />
+    </linearGradient>
+    <linearGradient id="shine" x2="0%" y2="100%" gradientUnits="objectBoundingBox">
+      <stop stop-color="#fff" stop-opacity=".42" />
+      <stop offset=".53" stop-color="#fff" stop-opacity="0" />
+      <stop offset="1" stop-color="#fff" stop-opacity=".12" />
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#blue)" />
+  <rect x="2.7" y="2.7" width="58.6" height="58.6" rx="14.3" fill="none" stroke="url(#shine)" stroke-width="1.4" />
+  <rect x="12" y="20" width="40" height="30" rx="7" fill="#18468a" opacity=".32" />
+  <rect x="12" y="17" width="40" height="30" rx="7" fill="url(#paper)" />
+  <path d="m13 43 13-12m25 12L38 31" fill="none" stroke="#96bde4" stroke-width="1.4" />
+  <path d="M14 21 28.4 33a5.5 5.5 0 0 0 7.2 0L50 21" fill="none" stroke="#377fc2" stroke-width="2.2" stroke-linecap="round" />
+</svg>

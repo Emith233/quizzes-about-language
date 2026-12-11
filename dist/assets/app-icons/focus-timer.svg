@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="jade" x2="30%" y2="100%" gradientUnits="objectBoundingBox">
+      <stop stop-color="#7be5ae" />
+      <stop offset=".55" stop-color="#35ad83" />
+      <stop offset="1" stop-color="#17796e" />
+    </linearGradient>
+    <linearGradient id="shine" x2="0%" y2="100%" gradientUnits="objectBoundingBox">
+      <stop stop-color="#fff" stop-opacity=".42" />
+      <stop offset=".53" stop-color="#fff" stop-opacity="0" />
+      <stop offset="1" stop-color="#fff" stop-opacity=".12" />
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#jade)" />
+  <rect x="2.7" y="2.7" width="58.6" height="58.6" rx="14.3" fill="none" stroke="url(#shine)" stroke-width="1.4" />
+  <path d="M27 12h10v6H27zm16 7 4-4 4 4-4 4z" fill="#dbf8ee" />
+  <circle cx="32" cy="36" r="17" fill="#1e7566" opacity=".3" />
+  <circle cx="32" cy="33" r="17" fill="#eefff8" />
+  <path d="M32 22v11l8 5" fill="none" stroke="#2e9980" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

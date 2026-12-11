@@ -1,0 +1,74 @@
+.bmail-window {
+  top: clamp(24px, 12vh, 108px);
+  left: max(12px, calc((100% - 720px) / 2));
+  width: min(720px, calc(100% - 24px));
+  height: min(620px, calc(100% - 125px));
+  background: #f6f8fb;
+}
+.bmail-layout { display: grid; grid-template-columns: 145px minmax(0, 1fr); flex: 1; min-height: 0; }
+.bmail-sidebar { display: flex; flex-direction: column; background: #222c3d; color: #edf5f8; padding: 18px 12px; }
+.bmail-brand { display: flex; align-items: center; gap: 7px; font-weight: 700; padding: 0 3px 14px; }
+#bmail-logout { margin-top: auto; }
+.bmail-sidebar nav { display: grid; gap: 4px; }
+.bmail-sidebar button { padding: 7px 9px; color: #e1e8f3; border: 0; border-radius: 6px; background: transparent; text-align: start; }
+.bmail-sidebar button:hover, .bmail-sidebar button[aria-current] { background: #35465b; }
+.bmail-sidebar button[aria-current] { color: #c0fae7; }
+.bmail-sidebar button:focus-visible { outline-color: #a9e9da; }
+.bmail-content { min-height: 0; overflow: auto; padding: 23px clamp(14px, 4vw, 32px); }
+.bmail-content h2 { font-size: 20px; margin-bottom: 16px; }
+#bmail-form { display: grid; gap: 7px; }
+#bmail-form label { margin-top: 3px; color: #3b4c60; font-weight: 650; font-size: 13px; }
+.bmail-login { display: grid; place-items: safe center; flex: 1; min-height: 0; overflow: auto; padding: 18px; background: #eef3f8; }
+.bmail-login-card { display: grid; gap: 7px; width: min(100%, 335px); padding: 22px; border: 1px solid #dce4ed; border-radius: 12px; background: #fff; box-shadow: 0 9px 20px #24384b14; }
+.bmail-login-card :is(img, h2) { justify-self: center; }
+.bmail-login-card h2 { margin-bottom: 10px; font-size: 20px; }
+.bmail-login-card label { color: #3b4c60; font-weight: 650; font-size: 13px; }
+#bmail-login-error { color: #8a2c3e; font-size: 12px; }
+#bmail-login-error:empty { display: none; }
+:is(#bmail-form, .bmail-login-card) :is(input, textarea, select) { width: 100%; padding: 7px 9px; border: 1px solid #cbd7e4; border-radius: 6px; background: white; font: inherit; color: #253448; }
+.bmail-link { margin: 7px 9px 0 0; padding: 4px 7px; border: 0; border-radius: 5px; background: #e8f3ef; color: #235a54; }
+#bmail-form textarea { min-height: 96px; resize: vertical; }
+:is(#bmail-form, .bmail-login-card) :is(input, textarea, select):focus { border-color: #488d80; }
+.bmail-actions { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 4px; }
+#bmail-status, .bmail-empty { color: #586c81; font-size: 12px; }
+.bmail-send { flex: none; padding: 6px 13px; border: 0; border-radius: 7px; background: #286c61; color: white; font-weight: 650; }
+.bmail-send:hover { background: #20584f; }
+.bmail-record { padding: 11px; border-bottom: 1px solid #dde6ed; background: #fff; }
+.bmail-record summary { position: relative; padding-inline-end: 15px; cursor: pointer; overflow-wrap: anywhere; font-weight: 650; }
+.bmail-sidebar [data-bmail-view="inbox"] { display: flex; gap: 4px; align-items: center; justify-content: space-between; }
+.bmail-record-meta { margin-top: 8px; color: #586c81; font-size: 12px; }
+.bmail-record-body { margin-top: 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 720px) {
+  .window.bmail-window { top: 11px !important; height: calc(100% - 95px); max-height: none; }
+  .bmail-layout { grid-template-columns: 85px minmax(0, 1fr); }
+  .bmail-sidebar { padding: 11px 5px; }
+  .bmail-sidebar button { padding: 6px 5px; font-size: 12px; }
+  .bmail-brand { gap: 3px; font-size: 12px; padding-inline: 0; }
+  .bmail-brand img { width: 26px; height: 26px; }
+  .bmail-content { padding: 14px 10px; }
+}
+
+.bmail-inbox-badge {
+  display: inline-block;
+  min-width: 16px;
+  padding: 0 4px;
+  border-radius: 10px;
+  background: #bf3548;
+  color: #fff;
+  font: 700 10px/16px var(--sans);
+  text-align: center;
+  vertical-align: middle;
+}
+.bmail-inbox-badge[hidden] { display: none; }
+.bmail-unread summary::after {
+  content: "";
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-start: calc((1lh - 7px) / 2);
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #bf3548;
+}
+
+#bmail-form #bmail-sender[readonly] { background: #edf2f6; color: #4f6378; }

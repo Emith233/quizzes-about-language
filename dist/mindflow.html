@@ -1,0 +1,1526 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MindFlow 思维导图 · 综合办工作记录</title>
+  <link rel="stylesheet" href="./ui-glyphs.css">
+  <style>
+    :root {
+      --font-mac: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "PingFang SC", "Helvetica Neue", sans-serif;
+      --window-bg: #f8f9fb;
+      --toolbar-bg: rgba(255, 255, 255, 0.76);
+      --inspector-bg: rgba(255, 255, 255, 0.82);
+      --card-bg: #ffffff;
+      --text-primary: #1d1d1f;
+      --text-secondary: #6e6e73;
+      --text-tertiary: #86868b;
+      --divider: rgba(0, 0, 0, 0.08);
+      --accent: #007aff;
+      --accent-soft: rgba(0, 122, 255, 0.12);
+      --success: #34c759;
+      --success-soft: rgba(52, 199, 89, 0.14);
+      --danger: #ff3b30;
+      --node-shadow: 0 6px 20px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.04);
+      --node-shadow-hover: 0 12px 28px rgba(0, 0, 0, 0.1), 0 2px 6px rgba(0, 0, 0, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: var(--font-mac);
+      color: var(--text-primary);
+      background: var(--window-bg);
+      user-select: none;
+    }
+
+    button, input, textarea {
+      font-family: inherit;
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mac-window {
+      width: 100%;
+      height: 100%;
+      background: var(--window-bg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+      transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .toolbar {
+      height: 52px;
+      padding: 0 16px;
+      background: var(--toolbar-bg);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border-bottom: 1px solid var(--divider);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      z-index: 40;
+      flex-shrink: 0;
+    }
+
+    .toolbar-left, .toolbar-center {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* 交通灯 */
+    .doc-title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    /* 胶囊进度条 */
+    .progress-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.045);
+      border: 1px solid rgba(0, 0, 0, 0.05);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .progress-bar-mini {
+      width: 48px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #34c759, #007aff);
+      border-radius: 999px;
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* 工具栏按钮与分段控制 */
+    .segmented-group {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(0, 0, 0, 0.045);
+      border: 1px solid rgba(0, 0, 0, 0.06);
+      border-radius: 8px;
+      padding: 2px;
+    }
+
+    .tb-btn {
+      height: 28px;
+      padding: 0 9px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: var(--text-primary);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .tb-btn:hover {
+      background: rgba(0, 0, 0, 0.06);
+    }
+
+    .tb-btn:active {
+      transform: scale(0.96);
+    }
+
+    .tb-btn.outlined {
+      background: rgba(255, 255, 255, 0.8);
+      border: 1px solid rgba(0, 0, 0, 0.09);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    }
+
+    .tb-btn.outlined:hover {
+      background: #ffffff;
+      border-color: rgba(0, 0, 0, 0.16);
+    }
+
+    .tb-btn.primary {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 122, 255, 0.3);
+    }
+
+    .tb-btn.primary:hover {
+      background: #0066d6;
+    }
+
+    .zoom-label {
+      min-width: 44px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .workspace {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .canvas-viewport {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+      cursor: grab;
+      background-color: #f6f7f9;
+      background-image: radial-gradient(rgba(0, 0, 0, 0.13) 1.15px, transparent 1.15px);
+      background-size: 24px 24px;
+    }
+
+    .canvas-viewport.panning {
+      cursor: grabbing;
+    }
+
+    .canvas-stage {
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform-origin: 0 0;
+      will-change: transform;
+    }
+
+    /* SVG 连线层 */
+    .edges-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 1px;
+      height: 1px;
+      overflow: visible;
+      pointer-events: none;
+    }
+
+    .edge-path {
+      fill: none;
+      stroke-linecap: round;
+      transition: stroke 0.3s ease, stroke-opacity 0.3s ease;
+    }
+
+    .edge-completed {
+      stroke: #34c759;
+      stroke-width: 2.4;
+      stroke-opacity: 0.72;
+    }
+
+    .edge-active {
+      stroke: #007aff;
+      stroke-width: 2.4;
+      stroke-dasharray: 6 5;
+      animation: dashFlow 1.2s linear infinite;
+    }
+
+    .edge-locked {
+      stroke: #b0b4bd;
+      stroke-width: 1.8;
+      stroke-dasharray: 4 5;
+      stroke-opacity: 0.7;
+    }
+
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -22; }
+    }
+
+    .nodes-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+    }
+
+    .mind-node {
+      position: absolute;
+      width: 224px;
+      border-radius: 14px;
+      padding: 12px 14px;
+      background: var(--card-bg);
+      box-shadow: var(--node-shadow);
+      border: 1.5px solid rgba(0, 0, 0, 0.06);
+      cursor: pointer;
+      transition: box-shadow 0.2s ease, border-color 0.2s ease, transform 0.2s ease, opacity 0.25s ease;
+    }
+
+    .mind-node:hover {
+      box-shadow: var(--node-shadow-hover);
+    }
+
+    .mind-node.selected {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.18), var(--node-shadow-hover);
+    }
+
+    /* 状态 1：已完成 */
+    .mind-node.status-completed {
+      background: #ffffff;
+      border-color: rgba(52, 199, 89, 0.35);
+    }
+
+    /* 状态 2：进行中 / 当前线索（呼吸光晕） */
+    .mind-node.status-active {
+      background: #ffffff;
+      border-color: rgba(0, 122, 255, 0.65);
+      animation: activeGlow 2.6s ease-in-out infinite;
+    }
+
+    @keyframes activeGlow {
+      0%, 100% { box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.12), var(--node-shadow); }
+      50%      { box-shadow: 0 0 0 6px rgba(0, 122, 255, 0.22), 0 10px 26px rgba(0, 122, 255, 0.12); }
+    }
+
+    /* 状态 3：未解锁分支（磨砂锁定态） */
+    .mind-node.status-locked {
+      background: rgba(244, 245, 248, 0.78);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1.5px dashed rgba(0, 0, 0, 0.16);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+      color: var(--text-tertiary);
+    }
+
+    .mind-node.status-locked .node-title {
+      filter: blur(0.4px);
+      color: var(--text-tertiary);
+      letter-spacing: 1px;
+    }
+
+    /* 节点内部排版 */
+    .node-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .node-tag {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.055);
+      color: var(--text-secondary);
+    }
+
+    .node-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.35;
+      margin-bottom: 4px;
+    }
+
+    .node-summary {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .node-note-indicator {
+      margin-top: 7px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(0, 0, 0, 0.06);
+      font-size: 10.5px;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* 玩家自建便签节点配色 */
+    .mind-node.custom-yellow { background: #fffbe6; border-color: #f3d970; }
+    .mind-node.custom-blue   { background: #eef6ff; border-color: #9ecbff; }
+    .mind-node.custom-pink   { background: #fff0f6; border-color: #ffadd2; }
+    .mind-node.custom-green  { background: #eefcf2; border-color: #95e0aa; }
+
+    .inspector {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      bottom: 14px;
+      width: 310px;
+      background: var(--inspector-bg);
+      backdrop-filter: blur(26px) saturate(180%);
+      -webkit-backdrop-filter: blur(26px) saturate(180%);
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      border-radius: 14px;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.12);
+      display: flex;
+      flex-direction: column;
+      z-index: 35;
+      transform: translateX(340px);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    }
+
+    .inspector.open {
+      transform: translateX(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .inspector-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--divider);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .inspector-close {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: none;
+      background: rgba(0, 0, 0, 0.05);
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .inspector-close:hover {
+      background: rgba(0, 0, 0, 0.1);
+      color: var(--text-primary);
+    }
+
+    .inspector-body {
+      flex: 1;
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .badge-completed { background: var(--success-soft); color: #1d8f3c; }
+    .badge-active    { background: var(--accent-soft); color: var(--accent); }
+    .badge-locked    { background: rgba(0, 0, 0, 0.06); color: var(--text-secondary); }
+    .badge-custom    { background: rgba(245, 158, 11, 0.14); color: #b45309; }
+
+    .insp-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .insp-card {
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(0, 0, 0, 0.06);
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: var(--text-primary);
+    }
+
+    .insp-input, .insp-textarea {
+      width: 100%;
+      border-radius: 9px;
+      border: 1px solid rgba(0, 0, 0, 0.12);
+      background: rgba(255, 255, 255, 0.9);
+      padding: 9px 11px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--text-primary);
+      outline: none;
+      user-select: text;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .insp-textarea {
+      min-height: 96px;
+      resize: vertical;
+    }
+
+    .insp-input:focus, .insp-textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.14);
+    }
+
+    .color-picker-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .color-swatch {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.14s ease;
+    }
+
+    .color-swatch:hover {
+      transform: scale(1.12);
+    }
+
+    .color-swatch.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px #fff inset;
+    }
+
+    .delete-node-btn {
+      margin-top: auto;
+      width: 100%;
+      padding: 8px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 59, 48, 0.25);
+      background: rgba(255, 59, 48, 0.08);
+      color: var(--danger);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .delete-node-btn:hover {
+      background: rgba(255, 59, 48, 0.15);
+    }
+
+    .toast-banner {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      background: rgba(29, 29, 31, 0.88);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      color: #ffffff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 50;
+      transition: all 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      white-space: nowrap;
+    }
+
+    .toast-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .canvas-hint {
+      position: absolute;
+      left: 16px;
+      bottom: 14px;
+      background: rgba(255, 255, 255, 0.76);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(0, 0, 0, 0.06);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    /* 响应式精简 */
+    @media (max-width: 780px) {
+      .doc-title span { display: none; }
+      .inspector { width: calc(100% - 28px); top: auto; height: 52%; }
+    }
+    .toolbar { justify-content: space-between; padding: 0 12px; }
+    .toolbar-left, .toolbar-center { gap: 8px; }
+    .canvas-viewport { touch-action: none; }
+    .mind-node:focus-visible { outline: 3px solid var(--accent); }
+    :root:not([data-keyboard-focus]) body :focus-visible { outline: none; }
+    @media (max-width: 500px) {
+      .toolbar { gap: 6px; padding: 0 7px; }
+      .doc-title, .progress-bar-mini { display: none; }
+      .progress-pill { padding-inline: 7px; }
+      .canvas-hint { display: none; }
+      .inspector { z-index: 25; }
+    }
+    .route-bar {
+      display: flex; gap: 6px; padding: 6px 12px 7px; overflow-x: auto;
+      flex: none; background: var(--toolbar-bg); border-bottom: 1px solid var(--divider);
+      scrollbar-width: thin;
+    }
+    .route-pill, .locate-new, .related-chip, .offscreen-marker {
+      border: 1px solid var(--divider); border-radius: 999px; background: #ffffffa8;
+      color: var(--text-primary); font: inherit; font-size: 12px; cursor: pointer; white-space: nowrap;
+    }
+    .route-pill { position: relative; padding: 4px 11px; }
+    .route-pill[aria-pressed="true"] { background: #e9f2ff; border-color: #b6d0f0; color: #12578d; }
+    .route-pill.has-new::after {
+      content: ''; position: absolute; top: 1px; right: 3px; width: 6px; height: 6px;
+      border-radius: 50%; background: #c27614;
+    }
+    .locate-new { display: inline-flex; align-items: center; gap: 5px; padding: 5px 8px; color: #72470f; }
+    .locate-new[hidden], .map-radar[hidden], .offscreen-marker[hidden] { display: none; }
+    .locate-new::before {
+      content: ''; width: 6px; height: 6px; border-radius: 50%; background: #bc731a;
+      animation: locator-pulse 1.8s ease-out infinite;
+    }
+    @keyframes locator-pulse { 0% { box-shadow: 0 0 0 0 #c58335a0; } 80%, 100% { box-shadow: 0 0 0 5px #c5833500; } }
+    .mind-node[data-route] { border-top: 2px solid var(--route-color); }
+    :root {
+      --radar-work: #86afd8;
+      --radar-mizu: #84b7af;
+      --radar-mk: #ccab75;
+      --radar-commission: #aa9bcb;
+      --radar-hotel: #c79b9d;
+      --radar-logistics: #92abc0;
+      --radar-shared: #96a598;
+    }
+    [data-route="work"] { --route-color: var(--radar-work); }
+    [data-route="mizu"] { --route-color: var(--radar-mizu); }
+    [data-route="mk"] { --route-color: var(--radar-mk); }
+    [data-route="commission"] { --route-color: var(--radar-commission); }
+    [data-route="hotel"] { --route-color: var(--radar-hotel); }
+    [data-route="logistics"] { --route-color: var(--radar-logistics); }
+    [data-route="shared"] { --route-color: var(--radar-shared); }
+    .mind-node.route-context { opacity: .65; }
+    .mind-node.status-new .node-top::after {
+      content: ''; display: inline-block; width: 7px; height: 7px; min-width: 0; min-height: 0;
+      padding: 0; border: 0; border-radius: 50%; background: #c27614;
+    }
+    .mind-node.status-new:not(.selected) {
+      background: #fffdf9; border-inline-color: #dfceae;
+    }
+    .located { animation: location-ring .8s ease-out; }
+    @keyframes location-ring { from { box-shadow: 0 0 0 0 #1a85ffab; } to { box-shadow: 0 0 0 14px #1a85ff00; } }
+    .map-radar, .offscreen-marker {
+      z-index: 23; position: absolute; background: #ffffffe0; backdrop-filter: blur(15px);
+      box-shadow: 0 4px 16px #172a421c;
+    }
+    .map-radar {
+      width: 168px; height: 104px; border: 1px solid var(--divider); border-radius: 10px;
+      padding: 0; touch-action: none; cursor: crosshair;
+    }
+    .map-radar svg { width: 100%; height: 100%; pointer-events: none; }
+    .radar-new { fill: #c27614; animation: radar-blink 1.6s ease-in-out infinite alternate; }
+    @keyframes radar-blink { from { opacity: .45; } to { opacity: 1; } }
+    .offscreen-marker {
+      max-width: min(190px, calc(100% - 22px)); overflow: hidden; text-overflow: ellipsis;
+      text-align: left; padding: 5px 9px; color: #704409;
+    }
+    .related-clues { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+    .related-chip { padding: 4px 8px; white-space: normal; text-align: left; }
+    .related-chip:hover, .offscreen-marker:hover { background: #e9f2ff; }
+    .route-pill:focus-visible, .locate-new:focus-visible, .map-radar:focus-visible,
+    .offscreen-marker:focus-visible, .related-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    @media (max-width: 620px) { .doc-title span, .progress-bar-mini { display: none; } }
+    @media (max-width: 430px) {
+      .toolbar { gap: 4px; padding-inline: 5px; }
+      .toolbar-left, .toolbar-center { gap: 3px; }
+      .toolbar .tb-btn { padding-inline: 6px; }
+      .zoom-label { min-width: 33px; }
+      .route-bar { padding-inline: 6px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .locate-new::before, .radar-new, .located { animation: none; }
+      .located { outline: 2px solid var(--accent); }
+    }
+  </style>
+  <script src="./focus-input.js" defer></script>
+</head>
+<body>
+
+  <div class="mac-window" id="macWindow">
+    <!-- ================= 顶部毛玻璃工具栏 ================= -->
+    <header class="toolbar">
+      <div class="toolbar-left">
+        <div class="doc-title">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#007aff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="5" cy="12" r="3"/><circle cx="19" cy="6" r="3"/><circle cx="19" cy="18" r="3"/>
+            <path d="M8 11l8-4M8 13l8 4"/>
+          </svg>
+          <span>综合办工作记录</span>
+        </div>
+
+        <div class="progress-pill" id="progressPill">
+          <span id="progressText">0%</span>
+          <div class="progress-bar-mini">
+            <div class="progress-bar-fill" id="progressBarFill" ></div>
+          </div>
+        </div>
+        <button type="button" class="locate-new" id="locateNewBtn" hidden></button>
+      </div>
+
+      <div class="toolbar-center">
+        <div class="segmented-group">
+          <button class="tb-btn" onclick="adjustZoom(-0.15)" title="缩小" aria-label="缩小"><span class="ui-icon" data-icon="minus" aria-hidden="true"></span></button>
+          <span class="zoom-label" id="zoomLabel">100%</span>
+          <button class="tb-btn" onclick="adjustZoom(0.15)" title="放大" aria-label="放大"><span class="ui-icon" data-icon="plus" aria-hidden="true"></span></button>
+          <button class="tb-btn ui-icon-button" onclick="centerAndFit()" title="居中自适应" aria-label="居中自适应">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>
+            </svg>
+          </button>
+        </div>
+
+      </div>
+
+    </header>
+    <nav class="route-bar" id="routeBar" aria-label="筛选路线"></nav>
+
+    <!-- ================= 无限画布工作区 ================= -->
+    <main class="workspace">
+      <div class="canvas-viewport" id="canvasViewport">
+        <div class="canvas-stage" id="canvasStage">
+          <svg class="edges-layer" id="edgesLayer"></svg>
+          <div class="nodes-layer" id="nodesLayer"></div>
+        </div>
+        <button type="button" class="map-radar" id="mapRadar" aria-label="画布小地图，可用方向键移动" hidden>
+          <svg viewBox="0 0 168 104" preserveAspectRatio="none" aria-hidden="true"></svg>
+        </button>
+        <button type="button" class="offscreen-marker" id="offscreenMarker" hidden></button>
+      </div>
+
+      <!-- 右侧毛玻璃检查器 -->
+      <aside class="inspector" id="inspector">
+        <div class="inspector-header">
+          <span style="font-size:13px; font-weight:700;">节点详情</span>
+          <button class="inspector-close" onclick="closeInspector()" title="关闭面板" aria-label="关闭面板"><span class="ui-icon" data-icon="close" aria-hidden="true"></span></button>
+        </div>
+        <div class="inspector-body" id="inspectorBody"></div>
+      </aside>
+
+      <!-- 顶部通知横幅 -->
+      <div class="toast-banner" id="toastBanner">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>
+        </svg>
+        <span id="toastText"></span>
+      </div>
+
+      <!-- 左下角操作提示 -->
+      <div class="canvas-hint">拖动画布 · 滚轮缩放</div>
+    </main>
+  </div>
+
+  <script src="./mindflow-nodes.js"></script>
+  <script>
+    const STORAGE_KEY = 'yubao-office:mindflow-notes';
+    const localFile = location.protocol === 'file:';
+    const origin = localFile ? '*' : location.origin;
+    const CUSTOM_COLORS = [
+      { key: 'yellow', hex: '#fde047' },
+      { key: 'blue',   hex: '#93c5fd' },
+      { key: 'pink',   hex: '#f9a8d4' },
+      { key: 'green',  hex: '#86efac' }
+    ];
+
+    const state = {
+      nodes: [],
+      customNodes: [],
+      seenStates: new Map(),
+      route: 'all',
+      selectedId: null,
+      panX: 40,
+      panY: 40,
+      zoom: 1,
+    };
+
+    function createInitialNodes() {
+      return MINDFLOW_NODES.map(([id, parentIds, x, y, title, category, hint]) => ({
+        id, parentIds, x, y, title, category, hint, userNote: '',
+        completed: id === 'desk', revealed: ['desk', 'restore', 'mail'].includes(id),
+      }));
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          state.nodes = createInitialNodes();
+          state.customNodes = [];
+          return;
+        }
+        const saved = JSON.parse(raw);
+        if (Array.isArray(saved.seenNodes)) {
+          for (const id of saved.seenNodes) {
+            if (typeof id === 'string') state.seenStates.set(id, id === 'desk' ? 'completed' : 'revealed');
+          }
+        }
+        if (Array.isArray(saved.seenStates)) {
+          for (const entry of saved.seenStates) {
+            if (Array.isArray(entry) && typeof entry[0] === 'string' && ['revealed', 'completed'].includes(entry[1])) {
+              state.seenStates.set(entry[0], entry[1]);
+            }
+          }
+        }
+        const savedMap = new Map((saved.nodes || []).map(n => [n.id, n]));
+        const previousIds = { 'hotel-news': 'hotel-search', 'mk-admin': 'mk-university' };
+        state.nodes = createInitialNodes().map(cfg => {
+          const notes = [savedMap.get(cfg.id)?.userNote, savedMap.get(previousIds[cfg.id])?.userNote];
+          return { ...cfg, userNote: [...new Set(notes.filter(note => typeof note === 'string' && note.trim()))].join('\n\n') };
+        });
+        state.customNodes = Array.isArray(saved.customNodes) ? saved.customNodes : [];
+      } catch (err) {
+        console.warn('读取思维导图存档失败，使用默认数据:', err);
+        state.nodes = createInitialNodes();
+        state.customNodes = [];
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          nodes: state.nodes.map(({ id, x, y, userNote }) => ({ id, x, y, userNote })),
+          customNodes: state.customNodes,
+          seenStates: [...state.seenStates]
+        }));
+      } catch (err) {
+        console.warn('保存思维导图存档失败:', err);
+      }
+    }
+
+    function isNodeNew(node) {
+      const seen = state.seenStates.get(node.id);
+      return node.revealed && (!seen || (node.completed && seen === 'revealed'));
+    }
+
+    function unreadNodes() {
+      return state.nodes.filter(isNodeNew);
+    }
+
+    function matchesRoute(node, route = state.route) {
+      return route === 'all' || mindflowRoutes(node.id).includes(route);
+    }
+
+    function displayRoute(node) {
+      return state.route !== 'all' && matchesRoute(node) ? state.route : mindflowRoutes(node.id)[0];
+    }
+
+    function mapStoryNodes() {
+      const visible = visibleStoryNodes();
+      if (state.route === 'all') return visible;
+      const own = visible.filter(matchesRoute);
+      const related = new Set(own.flatMap(node => node.parentIds));
+      return visible.filter(node => matchesRoute(node) || (node.revealed && related.has(node.id)));
+    }
+
+    function renderAll() {
+      renderNodes();
+      renderEdges();
+      updateProgressPill();
+      renderUnread();
+      updateStageTransform();
+      if (state.selectedId) {
+        renderInspector(state.selectedId);
+      }
+    }
+
+    function updateStageTransform() {
+      const stage = document.getElementById('canvasStage');
+      const viewport = document.getElementById('canvasViewport');
+      stage.style.transform = `translate(${state.panX}px, ${state.panY}px) scale(${state.zoom})`;
+
+      // 让点阵网格随平移和缩放自然联动
+      const gridSize = 24 * state.zoom;
+      viewport.style.backgroundSize = `${gridSize}px ${gridSize}px`;
+      viewport.style.backgroundPosition = `${state.panX}px ${state.panY}px`;
+      document.getElementById('zoomLabel').textContent = Math.round(state.zoom * 100) + '%';
+      renderMapAids();
+    }
+
+    function visibleStoryNodes() {
+      const revealed = new Set(state.nodes.filter(node => node.revealed).map(node => node.id));
+      return state.nodes.filter(node => node.revealed || node.parentIds.some(id => revealed.has(id)));
+    }
+
+    function storyTitle(node) {
+      return node.completed ? node.title : '？？？';
+    }
+
+    function updateProgressPill() {
+      const completed = new Set(state.nodes.filter(node => node.completed).map(node => node.id));
+      const pct = mindflowPercent(id => completed.has(id));
+
+      document.getElementById('progressText').textContent = `${pct}%`;
+      document.getElementById('progressBarFill').style.width = `${pct}%`;
+    }
+
+    function renderNodes() {
+      const layer = document.getElementById('nodesLayer');
+      layer.innerHTML = '';
+
+      mapStoryNodes().forEach(node => {
+        const isLocked = !node.revealed;
+        const isNew = isNodeNew(node);
+        const el = document.createElement('div');
+        const appearance = node.completed ? 'completed' : isLocked ? 'locked' : 'active';
+        el.className = `mind-node status-${appearance}` +
+          (isNew ? ' status-new' : '') + (!matchesRoute(node) ? ' route-context' : '') +
+          (state.selectedId === node.id ? ' selected' : '');
+        el.dataset.nodeId = node.id;
+        if (node.revealed) el.dataset.route = displayRoute(node);
+        if (isNew) el.setAttribute('aria-description', '新解锁，尚未查看');
+        el.style.left = node.x + 'px';
+        el.style.top = node.y + 'px';
+
+        el.innerHTML = `
+          <div class="node-top">
+            <span class="node-tag">${node.completed ? '✓ 已完成' : '未完成'}</span>
+          </div>
+          <div class="node-title">${escapeHtml(storyTitle(node))}</div>
+          ${node.completed ? `<div class="node-summary">${escapeHtml(node.category)}</div>` : ''}
+          ${!isLocked && node.userNote.trim() ? `
+            <div class="node-note-indicator">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+              <span>已记录个人备注</span>
+            </div>
+          ` : ''}
+        `;
+
+        bindNodeInteraction(el, node.id);
+        layer.appendChild(el);
+      });
+
+      // 2. 渲染玩家自建便签节点
+      (state.route === 'all' ? state.customNodes : []).forEach(cNode => {
+        const el = document.createElement('div');
+        el.className = `mind-node custom-${cNode.color || 'yellow'}` +
+          (state.selectedId === cNode.id ? ' selected' : '');
+        el.dataset.nodeId = cNode.id;
+        el.style.left = cNode.x + 'px';
+        el.style.top = cNode.y + 'px';
+
+        el.innerHTML = `
+          <div class="node-top">
+            <span class="node-tag" style="background:rgba(0,0,0,0.07);">个人便签</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#6e6e73" stroke-width="2"><path d="M15.5 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5L15.5 3z"/></svg>
+          </div>
+          <div class="node-title">${escapeHtml(cNode.title || '未命名想法')}</div>
+          <div class="node-summary">${escapeHtml(cNode.content || '点击右侧面板编辑内容…')}</div>
+        `;
+
+        bindNodeInteraction(el, cNode.id);
+        layer.appendChild(el);
+      });
+    }
+
+    function renderEdges() {
+      const svg = document.getElementById('edgesLayer');
+      const visible = mapStoryNodes();
+      const nodeMap = new Map(visible.map(node => [node.id, node]));
+      let pathsHtml = '';
+
+      for (const child of visible) {
+        for (const parentId of child.parentIds) {
+          const parent = nodeMap.get(parentId);
+          if (!parent || !parent.revealed) continue;
+
+          const parentEl = document.querySelector(`[data-node-id="${parent.id}"]`);
+          const childEl = document.querySelector(`[data-node-id="${child.id}"]`);
+          const x1 = parent.x + parentEl.offsetWidth;
+          const y1 = parent.y + parentEl.offsetHeight / 2;
+          const y2 = child.y + childEl.offsetHeight / 2;
+          const x2 = child.x;
+          const dx = Math.max(28, (x2 - x1) * .46);
+          const right = Math.max(x1, x2 + childEl.offsetWidth) + 46;
+          const d = x2 > x1
+            ? `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`
+            : `M ${x1} ${y1} H ${right} V ${y2} H ${x2 + childEl.offsetWidth}`;
+          const edgeClass = child.completed ? 'edge-completed' : child.revealed ? 'edge-active' : 'edge-locked';
+          pathsHtml += `<path class="edge-path ${edgeClass}" data-from="${parent.id}" data-to="${child.id}" d="${d}" />`;
+        }
+      }
+
+      svg.innerHTML = pathsHtml;
+    }
+
+    function bindNodeInteraction(el, nodeId) {
+      el.tabIndex = 0;
+      el.setAttribute('role', 'button');
+      el.addEventListener('click', () => selectNode(nodeId));
+      el.addEventListener('keydown', (event) => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        event.preventDefault();
+        selectNode(nodeId);
+      });
+    }
+
+    function selectNode(nodeId) {
+      state.selectedId = nodeId;
+      document.querySelectorAll('.mind-node.selected').forEach(el => el.classList.remove('selected'));
+      const targets = document.querySelectorAll(`[data-node-id="${CSS.escape(nodeId)}"]`);
+      const node = state.nodes.find(item => item.id === nodeId);
+      if (node?.revealed) {
+        const stage = node.completed ? 'completed' : 'revealed';
+        if (state.seenStates.get(node.id) !== stage) {
+          state.seenStates.set(node.id, stage);
+          saveState();
+        }
+      }
+      for (const target of targets) {
+        target.classList.add('selected');
+        target.classList.remove('status-new');
+        target.removeAttribute('aria-description');
+      }
+      renderInspector(nodeId);
+      renderUnread();
+      renderMapAids();
+    }
+
+    function renderInspector(nodeId) {
+      const inspector = document.getElementById('inspector');
+      const body = document.getElementById('inspectorBody');
+
+      const storyNode = visibleStoryNodes().find(n => n.id === nodeId);
+      const customNode = state.customNodes.find(n => n.id === nodeId);
+
+      if (!storyNode && !customNode) {
+        closeInspector();
+        return;
+      }
+
+      inspector.classList.add('open');
+
+      // 1. 玩家自建便签节点
+      if (customNode) {
+        body.innerHTML = `
+          <div>
+            <span class="status-badge badge-custom">个人便签节点</span>
+          </div>
+          <div>
+            <label class="insp-label">节点标题</label>
+            <input id="customTitleInput" class="insp-input" type="text" value="${escapeHtml(customNode.title)}" placeholder="输入想法标题" />
+          </div>
+          <div>
+            <label class="insp-label">推理与备忘内容</label>
+            <textarea id="customContentInput" class="insp-textarea" placeholder="输入猜想或待验证线索">${escapeHtml(customNode.content)}</textarea>
+          </div>
+          <div>
+            <label class="insp-label">标签颜色</label>
+            <div class="color-picker-row">
+              ${CUSTOM_COLORS.map(c => `
+                <button class="color-swatch ${customNode.color === c.key ? 'active' : ''}"
+                  style="background:${c.hex};"
+                  onclick="updateCustomNodeColor('${customNode.id}', '${c.key}')"></button>
+              `).join('')}
+            </div>
+          </div>
+          <button class="delete-node-btn" onclick="deleteCustomNode('${customNode.id}')">删除此便签节点</button>
+        `;
+
+        document.getElementById('customTitleInput').addEventListener('input', (e) => {
+          customNode.title = e.target.value;
+          saveState();
+          renderNodes();
+        });
+        document.getElementById('customContentInput').addEventListener('input', (e) => {
+          customNode.content = e.target.value;
+          saveState();
+          renderNodes();
+        });
+        return;
+      }
+
+      body.innerHTML = `
+        <div>
+          <span class="status-badge ${storyNode.completed ? 'badge-completed' : 'badge-active'}">
+            ${storyNode.completed ? '✓ 已完成' : '未完成'}
+          </span>
+        </div>
+        <div style="font-size:17px; font-weight:700; line-height:1.35;">${escapeHtml(storyTitle(storyNode))}</div>
+        ${storyNode.revealed && !storyNode.completed ? `<div class="insp-card">${escapeHtml(storyNode.hint)}</div>` : ''}
+        ${storyNode.revealed ? `<div>
+          <label class="insp-label" for="storyNoteInput">个人备注（自动保存）</label>
+          <textarea id="storyNoteInput" class="insp-textarea" placeholder="输入对这条线索的笔记">${escapeHtml(storyNode.userNote || '')}</textarea>
+        </div>` : ''}
+      `;
+
+      if (storyNode.revealed) {
+        const related = state.nodes.filter(node => node.revealed &&
+          (storyNode.parentIds.includes(node.id) || node.parentIds.includes(storyNode.id)));
+        if (related.length) {
+          const section = document.createElement('div');
+          const label = document.createElement('div');
+          label.className = 'insp-label';
+          label.textContent = '关联线索';
+          const chips = document.createElement('div');
+          chips.className = 'related-clues';
+          for (const node of related) {
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = 'related-chip';
+            chip.textContent = storyTitle(node);
+            chip.addEventListener('click', () => locateNode(node.id));
+            chips.append(chip);
+          }
+          section.append(label, chips);
+          body.append(section);
+        }
+      }
+
+      document.getElementById('storyNoteInput')?.addEventListener('input', (e) => {
+        storyNode.userNote = e.target.value;
+        saveState();
+        renderNodes();
+        renderEdges();
+      });
+    }
+
+    function closeInspector() {
+      state.selectedId = null;
+      document.getElementById('inspector').classList.remove('open');
+      document.querySelectorAll('.mind-node.selected').forEach(el => el.classList.remove('selected'));
+      renderMapAids();
+    }
+
+    function updateCustomNodeColor(id, colorKey) {
+      const target = state.customNodes.find(n => n.id === id);
+      if (!target) return;
+      target.color = colorKey;
+      saveState();
+      renderNodes();
+      renderInspector(id);
+    }
+
+    function deleteCustomNode(id) {
+      state.customNodes = state.customNodes.filter(n => n.id !== id);
+      saveState();
+      closeInspector();
+      renderNodes();
+      showToast('已删除个人便签节点');
+    }
+
+    function adjustZoom(delta, focalX = null, focalY = null) {
+      const viewport = document.getElementById('canvasViewport');
+      const oldZoom = state.zoom;
+      cancelFlight();
+      const newZoom = Math.max(0.2, Math.min(1.5, Number((oldZoom + delta).toFixed(2))));
+      if (newZoom === oldZoom) return;
+
+      const fx = focalX !== null ? focalX : viewport.clientWidth / 2;
+      const fy = focalY !== null ? focalY : viewport.clientHeight / 2;
+
+      state.panX = fx - ((fx - state.panX) / oldZoom) * newZoom;
+      state.panY = fy - ((fy - state.panY) / oldZoom) * newZoom;
+      fitOnResize = false;
+      state.zoom = newZoom;
+      updateStageTransform();
+    }
+
+    function centerAndFit() {
+      const viewport = document.getElementById('canvasViewport');
+      cancelFlight();
+      const visible = [...mapStoryNodes(), ...(state.route === 'all' ? state.customNodes : [])];
+      fitOnResize = true;
+      if (!visible.length || !viewport.clientWidth || !viewport.clientHeight) return;
+
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      visible.forEach(n => {
+        minX = Math.min(minX, n.x);
+        minY = Math.min(minY, n.y);
+        maxX = Math.max(maxX, n.x + 224);
+        maxY = Math.max(maxY, n.y + 110);
+      });
+
+      const contentW = maxX - minX + 110;
+      const contentH = maxY - minY + 70;
+      const scaleX = viewport.clientWidth / contentW;
+      const scaleY = viewport.clientHeight / contentH;
+      state.zoom = Math.max(0.2, Math.min(1.05, Math.min(scaleX, scaleY)));
+
+      const centerX = (minX + maxX) / 2;
+      const centerY = (minY + maxY) / 2;
+      state.panX = viewport.clientWidth / 2 - centerX * state.zoom;
+      state.panY = viewport.clientHeight / 2 - centerY * state.zoom;
+      updateStageTransform();
+    }
+
+    function initCanvasPanZoom() {
+      const viewport = document.getElementById('canvasViewport');
+
+      viewport.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0 || e.target.closest('.mind-node, button')) return;
+        cancelFlight();
+        viewport.setPointerCapture(e.pointerId);
+        viewport.classList.add('panning');
+        const startX = e.clientX;
+        const startY = e.clientY;
+        const origPanX = state.panX;
+        const origPanY = state.panY;
+        let dragged = false;
+
+        function onMove(ev) {
+          if (ev.pointerId !== e.pointerId) return;
+          if (Math.abs(ev.clientX - startX) > 3 || Math.abs(ev.clientY - startY) > 3) {
+            dragged = true;
+            fitOnResize = false;
+          }
+          state.panX = origPanX + (ev.clientX - startX);
+          state.panY = origPanY + (ev.clientY - startY);
+          updateStageTransform();
+        }
+
+        function onUp(event) {
+          if (event.pointerId !== e.pointerId) return;
+          viewport.removeEventListener('pointermove', onMove);
+          viewport.removeEventListener('lostpointercapture', onUp);
+          viewport.classList.remove('panning');
+          if (!dragged) closeInspector();
+        }
+
+        viewport.addEventListener('pointermove', onMove);
+        viewport.addEventListener('lostpointercapture', onUp);
+      });
+
+      viewport.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const rect = viewport.getBoundingClientRect();
+        const delta = e.deltaY < 0 ? 0.08 : -0.08;
+        adjustZoom(delta, e.clientX - rect.left, e.clientY - rect.top);
+      }, { passive: false });
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const banner = document.getElementById('toastBanner');
+      document.getElementById('toastText').textContent = msg;
+      banner.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => banner.classList.remove('show'), 2800);
+    }
+
+    function notify(type) {
+      window.parent.postMessage({ type: 'mindflow:' + type }, origin);
+    }
+
+    let receivedProgress = false;
+    let fitOnResize = true;
+    const viewport = document.getElementById('canvasViewport');
+    new ResizeObserver(() => {
+      if (fitOnResize) centerAndFit();
+      else renderMapAids();
+    }).observe(viewport);
+
+    window.addEventListener('message', ({ source, origin: sender, data }) => {
+      if (source !== window.parent || (sender !== location.origin && !(localFile && sender === 'null')) || data?.type !== 'mindflow:sync') return;
+      let changed = false;
+      for (const node of state.nodes) {
+        const update = data.updates[node.id];
+        if (!update || !Object.keys(update).some(key => update[key] !== node[key])) continue;
+        changed = true;
+        Object.assign(node, update);
+      }
+      if (changed) {
+        renderNodes();
+        renderEdges();
+        updateProgressPill();
+        if (state.selectedId && state.nodes.some(node => node.id === state.selectedId)) {
+          const input = document.getElementById('storyNoteInput');
+          const selection = document.activeElement === input && input
+            ? [input.selectionStart, input.selectionEnd] : null;
+          renderInspector(state.selectedId);
+          if (selection) {
+            const updatedInput = document.getElementById('storyNoteInput');
+            updatedInput?.focus();
+            updatedInput?.setSelectionRange(...selection);
+          }
+        }
+      }
+      if (!receivedProgress) centerAndFit();
+      receivedProgress = true;
+      renderUnread();
+      renderMapAids();
+    });
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    document.addEventListener('pointerdown', () => notify('focus'), true);
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape') notify('escape');
+    });
+
+    const locateButton = document.getElementById('locateNewBtn');
+    const radarButton = document.getElementById('mapRadar');
+    const radarSvg = radarButton.querySelector('svg');
+    const directionButton = document.getElementById('offscreenMarker');
+    const routeButtons = new Map();
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    let lastLocatedId;
+    let flight;
+    let radarGeometry;
+    let offscreenId;
+
+    function renderUnread() {
+      const unread = unreadNodes();
+      locateButton.hidden = !unread.length;
+      locateButton.textContent = unread.length ? '新进度 · ' + unread.length : '';
+      for (const [route, , [firstId]] of MINDFLOW_ROUTES) {
+        const button = routeButtons.get(route);
+        button.hidden = route !== 'all' && !state.nodes.some(node => node.id === firstId && node.revealed);
+        const hasNew = unread.some(node => matchesRoute(node, route));
+        button.classList.toggle('has-new', hasNew);
+        button.setAttribute('aria-pressed', String(state.route === route));
+        if (hasNew) button.setAttribute('aria-description', '有未查看的进度');
+        else button.removeAttribute('aria-description');
+      }
+      if (receivedProgress) {
+        window.parent.postMessage({ type: 'mindflow:unread', count: unread.length }, origin);
+      }
+    }
+
+    function setRoute(route, fit = true) {
+      if (state.route === route) return;
+      state.route = route;
+      if (fit && !mapStoryNodes().some(node => node.id === state.selectedId)
+        && !(route === 'all' && state.customNodes.some(node => node.id === state.selectedId))) closeInspector();
+      renderAll();
+      if (fit) centerAndFit();
+    }
+
+    function cancelFlight() {
+      if (flight !== undefined) cancelAnimationFrame(flight);
+      flight = undefined;
+    }
+
+    function canvasSafeArea() {
+      const area = { width: viewport.clientWidth, height: viewport.clientHeight };
+      const inspector = document.getElementById('inspector');
+      if (inspector.classList.contains('open')) {
+        if (matchMedia('(max-width: 780px)').matches) area.height = Math.max(80, inspector.offsetTop - 8);
+        else area.width = Math.max(140, inspector.offsetLeft - 8);
+      }
+      return area;
+    }
+
+    function cardSize(node) {
+      const card = document.querySelector('[data-node-id="' + CSS.escape(node.id) + '"]');
+      return { width: card?.offsetWidth || 224, height: card?.offsetHeight || 92 };
+    }
+
+    function centerCanvasAt(x, y, zoom, animated = false, after) {
+      cancelFlight();
+      fitOnResize = false;
+      const area = canvasSafeArea();
+      const start = { x: state.panX, y: state.panY, zoom: state.zoom };
+      const distanceX = area.width / 2 - x * zoom - start.x;
+      const distanceY = area.height / 2 - y * zoom - start.y;
+      const duration = animated && !reducedMotion.matches ? 360 : 0;
+      const began = performance.now();
+      function step(now) {
+        const t = duration ? Math.min(1, (now - began) / duration) : 1;
+        const progress = 1 - (1 - t) ** 3;
+        state.panX = start.x + distanceX * progress;
+        state.panY = start.y + distanceY * progress;
+        state.zoom = start.zoom + (zoom - start.zoom) * progress;
+        updateStageTransform();
+        if (t < 1) flight = requestAnimationFrame(step);
+        else {
+          flight = undefined;
+          after?.();
+        }
+      }
+      if (duration) flight = requestAnimationFrame(step);
+      else step(began);
+    }
+
+    function locateNode(nodeId, keepToolbarFocus = false) {
+      const node = visibleStoryNodes().find(item => item.id === nodeId);
+      if (!node) return;
+      if (!matchesRoute(node)) setRoute('all', false);
+      selectNode(nodeId);
+      const target = document.querySelector('[data-node-id="' + CSS.escape(nodeId) + '"]');
+      if (!target) return;
+      function highlight() {
+        if (!target.isConnected) return;
+        target.classList.remove('located');
+        void target.offsetWidth;
+        target.classList.add('located');
+        if (!keepToolbarFocus || locateButton.hidden) target.focus({ preventScroll: true });
+        setTimeout(() => target.classList.remove('located'), 900);
+      }
+      const size = cardSize(node);
+      centerCanvasAt(node.x + size.width / 2, node.y + size.height / 2, Math.max(.9, state.zoom), true, highlight);
+    }
+
+    function renderMapAids() {
+      const nodes = mapStoryNodes();
+      radarButton.hidden = !nodes.length || !viewport.clientWidth || !viewport.clientHeight;
+      directionButton.hidden = true;
+      if (radarButton.hidden) {
+        radarGeometry = undefined;
+        return;
+      }
+
+      const area = canvasSafeArea();
+      const cards = nodes.map(node => ({ node, ...cardSize(node) }));
+      const x = Math.min(...nodes.map(node => node.x)) - 36;
+      const y = Math.min(...nodes.map(node => node.y)) - 36;
+      const w = Math.max(...cards.map(({ node, width }) => node.x + width)) - x + 36;
+      const h = Math.max(...cards.map(({ node, height }) => node.y + height)) - y + 36;
+      const scale = Math.min(156 / w, 92 / h);
+      const left = (168 - w * scale) / 2;
+      const top = (104 - h * scale) / 2;
+      radarGeometry = { x, y, scale, left, top };
+      const radarLeft = Math.max(6, area.width - 178);
+      const radarTop = Math.max(6, area.height - 114);
+      radarButton.style.left = radarLeft + 'px';
+      radarButton.style.top = radarTop + 'px';
+      const radarX = world => left + (world - x) * scale;
+      const radarY = world => top + (world - y) * scale;
+      const blocks = cards.map(({ node, width, height }) => {
+        const route = displayRoute(node);
+        const fill = node.revealed && route ? `var(--radar-${route})` : '#b9c0c7';
+        const unread = isNodeNew(node) ? `<circle class="radar-new" cx="${radarX(node.x + width / 2)}" cy="${radarY(node.y + height / 2)}" r="2.8"/>` : '';
+        return `<rect x="${radarX(node.x)}" y="${radarY(node.y)}" width="${width * scale}" height="${height * scale}" rx="1.3" fill="${fill}" opacity=".72"/>${unread}`;
+      }).join('');
+      radarSvg.innerHTML = blocks + `<rect x="${radarX(-state.panX / state.zoom)}" y="${radarY(-state.panY / state.zoom)}"
+        width="${area.width * scale / state.zoom}" height="${area.height * scale / state.zoom}" rx="2" fill="#2d7fd119" stroke="#5d88b2"/>`;
+
+      const candidates = cards.filter(({ node }) => matchesRoute(node) && isNodeNew(node)).map(({ node, width, height }) => ({
+        node, x: state.panX + (node.x + width / 2) * state.zoom,
+        y: state.panY + (node.y + height / 2) * state.zoom,
+      }));
+      const target = candidates.filter(point => point.x < 10 || point.x > area.width - 10 || point.y < 10 || point.y > area.height - 10)
+        .sort((a, b) => distanceFromCenter(a, area) - distanceFromCenter(b, area))[0];
+      if (!target) return;
+      offscreenId = target.node.id;
+      const horizontal = target.x < 10 ? -1 : target.x > area.width - 10 ? 1 : 0;
+      const vertical = target.y < 10 ? -1 : target.y > area.height - 10 ? 1 : 0;
+      const arrows = [['↖', '↑', '↗'], ['←', '', '→'], ['↙', '↓', '↘']];
+      const label = arrows[vertical + 1][horizontal + 1] + ' ' + storyTitle(target.node);
+      if (directionButton.textContent !== label) directionButton.textContent = label;
+      directionButton.hidden = false;
+      const capsuleWidth = directionButton.offsetWidth;
+      const bottom = Math.max(8, area.height - directionButton.offsetHeight - 8);
+      const markerX = horizontal < 0 ? 8 : horizontal > 0 ? area.width - capsuleWidth - 8 : target.x - capsuleWidth / 2;
+      const markerY = vertical < 0 ? 8 : vertical > 0 ? bottom : target.y - directionButton.offsetHeight / 2;
+      let leftEdge = Math.max(8, Math.min(area.width - capsuleWidth - 8, markerX));
+      let topEdge = Math.max(8, Math.min(bottom, markerY));
+      if (leftEdge + capsuleWidth + 6 > radarLeft && topEdge + directionButton.offsetHeight + 6 > radarTop) {
+        const aboveRadar = radarTop - directionButton.offsetHeight - 6;
+        if (aboveRadar >= 8 && horizontal >= 0) topEdge = aboveRadar;
+        else if (radarLeft >= capsuleWidth + 14) leftEdge = radarLeft - capsuleWidth - 6;
+        else topEdge = Math.max(8, aboveRadar);
+      }
+      directionButton.style.left = leftEdge + 'px';
+      directionButton.style.top = topEdge + 'px';
+    }
+
+    function distanceFromCenter(point, area) {
+      return Math.hypot(point.x - area.width / 2, point.y - area.height / 2);
+    }
+
+    function moveThroughRadar(event) {
+      if (!radarGeometry) return;
+      const box = radarSvg.getBoundingClientRect();
+      const { x, y, left, top, scale } = radarGeometry;
+      centerCanvasAt(x + ((event.clientX - box.left) * 168 / box.width - left) / scale,
+        y + ((event.clientY - box.top) * 104 / box.height - top) / scale, state.zoom);
+    }
+
+    for (const [route, title] of MINDFLOW_ROUTES) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'route-pill';
+      button.hidden = route !== 'all';
+      button.textContent = title;
+      button.addEventListener('click', () => setRoute(route));
+      document.getElementById('routeBar').append(button);
+      routeButtons.set(route, button);
+    }
+    locateButton.addEventListener('click', () => {
+      const unread = unreadNodes();
+      if (!unread.length) return;
+      const previous = state.nodes.findIndex(node => node.id === lastLocatedId);
+      const next = unread.find(node => state.nodes.indexOf(node) > previous) ?? unread[0];
+      lastLocatedId = next.id;
+      locateNode(next.id, true);
+    });
+    directionButton.addEventListener('click', () => locateNode(offscreenId));
+    radarButton.addEventListener('pointerdown', event => {
+      if (event.button !== 0) return;
+      radarButton.setPointerCapture(event.pointerId);
+      moveThroughRadar(event);
+    });
+    radarButton.addEventListener('pointermove', event => {
+      if (radarButton.hasPointerCapture(event.pointerId)) moveThroughRadar(event);
+    });
+    radarButton.addEventListener('keydown', event => {
+      const offsets = { ArrowLeft: [80, 0], ArrowRight: [-80, 0], ArrowUp: [0, 80], ArrowDown: [0, -80] };
+      const offset = offsets[event.key];
+      if (!offset) return;
+      event.preventDefault();
+      cancelFlight();
+      fitOnResize = false;
+      state.panX += offset[0];
+      state.panY += offset[1];
+      updateStageTransform();
+    });
+
+    loadState();
+    initCanvasPanZoom();
+    renderAll();
+    notify('ready');
+  </script>
+</body>
+</html>

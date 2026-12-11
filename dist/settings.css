@@ -25,6 +25,7 @@
 .settings-nav-icon {
   display: grid;
   place-items: center;
+  flex: none;
   width: 21px;
   height: 21px;
   border-radius: 5px;
@@ -32,7 +33,9 @@
   color: #fff;
   font-size: 11px;
 }
-.settings-nav-item:nth-child(2) .settings-nav-icon { background: #3e8a91; font-size: 15px; }
+.settings-nav-icon .ui-icon { --ui-icon-size: 13px; }
+.settings-nav-item:nth-child(2) .settings-nav-icon { background: #3e8a91; }
+.settings-nav-item:nth-child(3) .settings-nav-icon { background: #6775a1; }
 .settings-content { overflow: auto; min-width: 0; padding: 17px 20px; background: #f6f8fb; }
 .settings-section h2 { margin: 0 0 12px; color: #243a55; font-size: 19px; }
 .settings-group { overflow: hidden; border: 1px solid #dfe4ec; border-radius: 8px; background: #fff; }
@@ -44,7 +47,7 @@
   min-height: 45px;
   padding: 9px 11px;
 }
-.settings-row:has(.settings-toggle:focus-visible) { background-color: #eef4fc; }
+.settings-row:has(.settings-slider:focus-visible) { background-color: #eef4fc; }
 .settings-row + .settings-row { border-top: 1px solid #e8edf3; }
 .settings-row-copy { display: grid; gap: 2px; color: #2d4159; }
 .settings-row-copy > span { color: #59697c; font-size: 11px; }
@@ -55,30 +58,15 @@
   background: #f6f8fa;
   color: #304860;
 }
-.settings-toggle {
-  position: relative;
-  flex: 0 0 auto;
-  width: 32px;
-  height: 18px;
-  margin: 0;
-  appearance: none;
-  border: 1px solid #9eacbe;
-  border-radius: 10px;
-  background: #d0d9e5;
-  cursor: pointer;
+.settings-volume {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 4ch;
+  align-items: center;
+  gap: 10px;
+  width: min(230px, 67%);
 }
-.settings-toggle::after {
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: #fff;
-  content: '';
-}
-.settings-toggle:checked { border-color: #3979bf; background: #3979bf; }
-.settings-toggle:checked::after { left: 16px; }
+.settings-slider { width: 100%; margin: 0; accent-color: #3979bf; cursor: pointer; }
+.settings-volume-value { text-align: right; color: #425c77; font-size: 12px; font-variant-numeric: tabular-nums; }
 .settings-actions { display: flex; align-items: center; justify-content: end; flex: 0 0 auto; gap: 7px; }
 .settings-button {
   flex: 0 0 auto;
@@ -101,14 +89,6 @@
 .settings-dialog h2 { margin: 0; font-size: 17px; }
 .settings-dialog p { margin: 8px 0 15px; font-size: 13px; }
 
-:root[data-game-text-size='large'] :is(.window-caption, .menu-bar button, .tool, .send, .mail-folder, .mail-row-top strong, .mail-row-subject, .chat-thread-name, .file-row-name, .settings-row-copy, .editor-message, .browser-address, .chat-input) { font-size: 14px; }
-:root[data-game-text-size='large'] :is(.message-text, .browser-article-line, .chat-bubble, .plain-document, .compose-content textarea) { font-size: 17px; }
-:root[data-game-text-size='large'] :is(.mail-row-preview, .chat-thread-preview, .settings-row-copy > span) { font-size: 13px; }
-:root.game-reduce-motion *, :root.game-reduce-motion *::before, :root.game-reduce-motion *::after {
-  animation: none !important;
-  transition: none !important;
-  scroll-behavior: auto !important;
-}
 @media (prefers-reduced-motion: reduce) {
   #desktop-shell *, #desktop-shell *::before, #desktop-shell *::after, .startup-screen * {
     animation: none !important;

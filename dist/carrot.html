@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>胡萝卜注视着你</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'" />
+  <style>
+    :root {
+      --soil-black: #090807;
+      --burnt-carrot: #c84b11;
+      --withered-algae: #2b463c;
+      --bone-white: #e8e0d4;
+      --blood-crimson: #991b1b;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: var(--soil-black);
+      color: var(--bone-white);
+      font-family: "Noto Serif SC", "Songti SC", "SimSun", "STSong", serif;
+      overflow: hidden;
+    }
+
+    /* 极细微胶片纸张噪点 */
+    .noise-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 40;
+      opacity: 0.05;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    }
+
+    /* 微弱暗扫描线 */
+    .scanlines {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 41;
+      background: linear-gradient(
+        rgba(18, 16, 16, 0) 50%,
+        rgba(0, 0, 0, 0.34) 50%
+      );
+      background-size: 100% 3px;
+    }
+
+    /* 边缘深邃暗角 */
+    .vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 42;
+      background: radial-gradient(
+        circle at center,
+        transparent 38%,
+        rgba(3, 2, 2, 0.92) 100%
+      );
+      transition: box-shadow 0.6s ease, background 0.6s ease;
+    }
+
+    /* 唯一大号主标题 */
+    .gaze-title {
+      font-size: clamp(2rem, 4.5vw, 3rem);
+      font-weight: 700;
+      letter-spacing: 0.36em;
+      text-indent: 0.36em;
+      line-height: 1.2;
+      color: var(--bone-white);
+      text-shadow:
+        0 0 22px rgba(200, 75, 17, 0.55),
+        -1.5px 0 rgba(200, 75, 17, 0.65),
+        1.5px 0 rgba(43, 70, 60, 0.78);
+      animation: eerieBreath 6s ease-in-out infinite;
+    }
+
+    @keyframes eerieBreath {
+      0%, 100% {
+        opacity: 0.92;
+        text-shadow:
+          0 0 18px rgba(200, 75, 17, 0.45),
+          -1.5px 0 rgba(200, 75, 17, 0.55),
+          1.5px 0 rgba(43, 70, 60, 0.7);
+      }
+      50% {
+        opacity: 1;
+        text-shadow:
+          0 0 32px rgba(200, 75, 17, 0.85),
+          -2.5px 0 rgba(200, 75, 17, 0.9),
+          2.5px 0 rgba(43, 70, 60, 0.95);
+      }
+    }
+
+    /* 双层反向旋转神秘符号圆环 */
+    @keyframes spinCounterClockwise {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+
+    @keyframes spinClockwise {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .ring-outer {
+      transform-origin: 220px 220px;
+      animation: spinCounterClockwise 54s linear infinite;
+    }
+
+    .ring-inner {
+      transform-origin: 220px 220px;
+      animation: spinClockwise 36s linear infinite;
+    }
+
+    /* 生物须根呼吸脉动 */
+    @keyframes tendonPulse {
+      0%, 100% { opacity: 0.86; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.015); }
+    }
+
+    .tendon-alive {
+      transform-origin: 220px 220px;
+      animation: tendonPulse 5.2s ease-in-out infinite;
+    }
+
+    /* 自然眨眼动画 */
+    @keyframes eyeBlink {
+      0%, 93%, 100% { transform: scaleY(1); }
+      95.5%, 97.5% { transform: scaleY(0.03); }
+    }
+
+    .eye-lid-blink {
+      transform-origin: 220px 214px;
+      animation: eyeBlink 6.8s infinite;
+    }
+
+    /* 选对时的暗橘/枯绿确认微光 */
+    .card-correct {
+      border-color: #2b6e57 !important;
+      box-shadow:
+        0 0 28px rgba(43, 110, 87, 0.45),
+        inset 0 0 20px rgba(200, 75, 17, 0.25) !important;
+    }
+
+    /* 选错时的轻微横向颤动与暗红警告光 */
+    @keyframes glitchError {
+      0%, 100% { transform: translateX(0); }
+      16% { transform: translateX(-8px); }
+      32% { transform: translateX(8px); }
+      48% { transform: translateX(-6px); }
+      64% { transform: translateX(6px); }
+      82% { transform: translateX(-2px); }
+    }
+
+    .glitch-error {
+      animation: glitchError 0.42s ease-in-out;
+      border-color: #991b1b !important;
+      box-shadow:
+        0 0 36px rgba(153, 27, 27, 0.78),
+        inset 0 0 28px rgba(153, 27, 27, 0.52) !important;
+    }
+
+    /* 错误选项深红脉冲高亮 */
+    @keyframes btnCrimsonPulse {
+      0%, 100% {
+        background-color: #3f0d0d;
+        border-color: #dc2626;
+        box-shadow: 0 0 22px rgba(220, 38, 38, 0.8), inset 0 0 12px rgba(220, 38, 38, 0.55);
+      }
+      50% {
+        background-color: #6b1414;
+        border-color: #f87171;
+        box-shadow: 0 0 34px rgba(239, 68, 68, 0.95), inset 0 0 18px rgba(239, 68, 68, 0.75);
+      }
+    }
+
+    .option-error-pulse {
+      animation: btnCrimsonPulse 0.28s ease-in-out 2;
+      color: #fecaca !important;
+    }
+
+    /* 第8题完成仪式震颤 */
+    @keyframes ritualConvulsion {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      15% { transform: translate(-7px, -3px) scale(1.012); }
+      30% { transform: translate(7px, 3px) scale(0.992); }
+      45% { transform: translate(-5px, 4px) scale(1.015); }
+      60% { transform: translate(5px, -4px) scale(0.99); }
+      80% { transform: translate(-2px, 1px); }
+    }
+
+    .ritual-convulsion {
+      animation: ritualConvulsion 0.7s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+    }
+
+    /* =========================================
+       认知偏差模式 (Cognitive Bias Mode) 感官扭曲特效
+       ========================================= */
+    @keyframes hueDrift {
+      0%, 100% {
+        filter: contrast(1.22) saturate(1.55) hue-rotate(-12deg);
+      }
+      33% {
+        filter: contrast(1.34) saturate(1.9) hue-rotate(24deg);
+      }
+      66% {
+        filter: contrast(1.26) saturate(1.45) hue-rotate(-32deg);
+      }
+    }
+
+    @keyframes crimsonPulseVignette {
+      0%, 100% {
+        box-shadow: inset 0 0 90px rgba(153, 27, 27, 0.35);
+      }
+      50% {
+        box-shadow: inset 0 0 165px rgba(200, 35, 25, 0.72);
+      }
+    }
+
+    @keyframes chromaticAberration {
+      0%, 100% {
+        text-shadow:
+          -3.5px 0 rgba(239, 68, 68, 0.85),
+          3.5px 0 rgba(16, 185, 129, 0.8),
+          0 0 28px rgba(200, 75, 17, 0.9);
+        transform: skewX(0deg);
+      }
+      25% {
+        text-shadow:
+          -5px -1px rgba(239, 68, 68, 0.95),
+          5px 1px rgba(56, 189, 248, 0.85),
+          0 0 36px rgba(220, 38, 38, 1);
+        transform: skewX(1.2deg);
+      }
+      75% {
+        text-shadow:
+          4px -1px rgba(239, 68, 68, 0.9),
+          -4px 1px rgba(16, 185, 129, 0.9),
+          0 0 32px rgba(200, 75, 17, 0.95);
+        transform: skewX(-1.2deg);
+      }
+    }
+
+    body.cognitive-bias-active #shrine-stage {
+      animation: hueDrift 8s ease-in-out infinite;
+      background: radial-gradient(circle at center, #1d0c07 0%, #090807 62%, #040303 100%);
+    }
+
+    body.cognitive-bias-active .vignette {
+      background: radial-gradient(
+        circle at center,
+        transparent 30%,
+        rgba(45, 6, 6, 0.88) 100%
+      );
+      animation: crimsonPulseVignette 3.2s ease-in-out infinite;
+    }
+
+    body.cognitive-bias-active .gaze-title {
+      animation: chromaticAberration 2.4s ease-in-out infinite;
+    }
+
+    body.cognitive-bias-active .ring-outer {
+      animation-duration: 14s;
+    }
+
+    body.cognitive-bias-active .ring-inner {
+      animation-duration: 9s;
+    }
+
+    body.cognitive-bias-active .tendon-alive {
+      animation-duration: 1.4s;
+    }
+
+    body.cognitive-bias-active #carrot-totem-svg {
+      filter:
+        drop-shadow(-5px 0 14px rgba(220, 38, 38, 0.72))
+        drop-shadow(5px 0 14px rgba(20, 184, 166, 0.65));
+    }
+
+    /* 鼠标残影粒子 */
+    .cursor-ghost {
+      position: fixed;
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+      pointer-events: none;
+      z-index: 35;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(circle, rgba(200, 75, 17, 0.7) 0%, rgba(153, 27, 27, 0.25) 55%, transparent 100%);
+      box-shadow: -3px 0 8px rgba(239, 68, 68, 0.55), 3px 0 8px rgba(45, 212, 191, 0.45);
+      animation: ghostFade 0.65s ease-out forwards;
+    }
+
+    @keyframes ghostFade {
+      0% { opacity: 0.85; transform: translate(-50%, -50%) scale(1.15); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(0.25); }
+    }
+
+    h1 { margin: 0; }
+    .hidden { display: none !important; }
+
+    #shrine-stage {
+      position: relative;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      justify-items: center;
+      align-items: center;
+      gap: 8px;
+      height: 100%;
+      padding: clamp(8px, 3.6vh, 28px) 16px;
+      overflow: hidden;
+    }
+
+    #shrine-stage header { position: relative; z-index: 10; text-align: center; }
+    #bg-roots-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    #bg-roots-svg, #deep-roots { transition: opacity .7s; }
+    #eye-pupil-core { transition: r .2s, fill .2s; }
+    #eye-pupil-slit { transition: opacity .2s; }
+    .totem-slot { position: relative; z-index: 10; display: grid; place-items: center; width: 100%; height: 100%; container-type: size; }
+    #totem-container { width: min(100cqh, 230px, 62vw); aspect-ratio: 1; }
+    #carrot-totem-svg { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 0 26px #c84b1147); transition: filter .5s; }
+    .trial-completed #carrot-totem-svg { filter: drop-shadow(0 0 32px #c84b1194); }
+
+    .trial-card { position: relative; z-index: 20; width: min(100%, 28rem); text-align: center; }
+    #oracle-box {
+      position: relative;
+      padding: clamp(9px, 3vh, 20px) clamp(9px, 4vw, 20px);
+      border: 1px solid #c84b11a6;
+      background: #120f0deb;
+      box-shadow: 0 12px 36px #000d, inset 0 0 24px #000c;
+      transition: border-color .3s, box-shadow .3s;
+    }
+    .oracle-corner { position: absolute; width: 10px; height: 10px; border: 0 solid var(--burnt-carrot); pointer-events: none; }
+    .top-left, .top-right { top: 0; border-top-width: 2px; }
+    .bottom-left, .bottom-right { bottom: 0; border-bottom-width: 2px; }
+    .top-left, .bottom-left { left: 0; border-left-width: 2px; }
+    .top-right, .bottom-right { right: 0; border-right-width: 2px; }
+    .trial-progress { padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px solid #29231e; }
+    #question-progress { color: var(--burnt-carrot); font: .875rem monospace; letter-spacing: .35em; }
+    #prompt-word { font-size: clamp(1.25rem, 4vw, 1.875rem); font-weight: 700; letter-spacing: .42em; text-indent: .42em; }
+    #options-container { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 10px; }
+    #options-container button, #btn-toggle-bias {
+      min-width: min(5.2rem, 100%);
+      padding: 7px clamp(8px, 3vw, 20px);
+      border: 1px solid #3a312a;
+      background: #16120f;
+      color: var(--bone-white);
+      font: inherit;
+      letter-spacing: .28em;
+      cursor: pointer;
+      transition: background-color .18s, border-color .18s, transform .18s;
+    }
+    #options-container button:hover, #btn-toggle-bias:hover { background: #261811; border-color: var(--burnt-carrot); }
+    #options-container button:active, #btn-toggle-bias:active { transform: scale(.97); }
+    button:focus-visible { outline: 2px solid #ff955f; outline-offset: 3px; }
+    #btn-toggle-bias { border-color: var(--burnt-carrot); background: #1a120e; font-weight: 700; box-shadow: 0 0 24px #c84b1159; }
+    .cognitive-bias-active #btn-toggle-bias { background: #2e150c; box-shadow: 0 0 32px #c84b11ad; }
+
+    @media (max-width: 500px), (max-height: 380px) {
+      .gaze-title { font-size: clamp(1.25rem, 6vw, 1.85rem); letter-spacing: .23em; text-indent: .23em; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <!-- 胶片噪点、扫描线与边缘暗角 -->
+  <div class="noise-overlay"></div>
+  <div class="scanlines"></div>
+  <div class="vignette"></div>
+
+  <!-- 主视口：单屏零滚动 Flex 布局 -->
+  <main id="shrine-stage">
+
+    <!-- 背景深土蔓延须根 SVG -->
+    <svg id="bg-roots-svg" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice">
+      <g stroke="#2b463c" fill="none" stroke-linecap="round">
+        <path d="M400,250 C330,305 235,295 145,380 C90,430 40,455 -20,520" stroke-width="1.3" />
+        <path d="M400,250 C475,310 565,300 660,385 C715,435 765,465 825,540" stroke-width="1.3" />
+        <path d="M400,275 C388,365 350,455 295,605" stroke-width="1.5" />
+        <path d="M400,275 C415,370 462,465 510,605" stroke-width="1.5" />
+        <g id="deep-roots" stroke="#c84b11" stroke-opacity="0.65">
+          <path d="M245,315 C190,350 170,420 110,495 M155,380 C145,455 190,520 165,605" stroke-width="1.05" />
+          <path d="M555,320 C610,360 625,430 695,510 M650,385 C655,465 615,530 635,605" stroke-width="1.05" />
+          <path d="M355,420 C300,460 270,530 230,605 M450,430 C510,470 540,540 575,605" stroke-width="1.05" />
+          <path d="M400,120 C315,75 220,90 115,25 M400,120 C485,75 580,90 685,25" stroke-width="0.95" />
+        </g>
+      </g>
+    </svg>
+
+    <!-- 1. 顶部唯一大号主标题 -->
+    <header>
+      <h1 class="gaze-title">胡萝卜注视着你</h1>
+    </header>
+
+    <!-- 2. 中央高精度生物异变胡萝卜 SVG 图腾（严格自适应尺寸，不挤压下方卡片） -->
+    <div class="totem-slot">
+      <div id="totem-container">
+        <svg id="carrot-totem-svg" viewBox="0 0 440 440">
+          <defs>
+            <!-- 胡萝卜躯干暗土渐变 -->
+            <linearGradient id="carrotFleshGrad" x1="20%" y1="0%" x2="80%" y2="100%">
+              <stop offset="0%" stop-color="#263d34" />
+              <stop offset="18%" stop-color="#b8420e" />
+              <stop offset="58%" stop-color="#8c2d08" />
+              <stop offset="88%" stop-color="#3b1407" />
+              <stop offset="100%" stop-color="#120d0a" />
+            </linearGradient>
+
+            <!-- 腐朽有机褶皱滤镜 -->
+            <filter id="organicGrain" x="-10%" y="-10%" width="120%" height="120%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.065" numOctaves="3" result="noise" />
+              <feDisplacementMap in="SourceGraphic" in2="noise" scale="3.4" xChannelSelector="R" yChannelSelector="G" />
+            </filter>
+
+            <!-- 暗橘金细丝虹膜渐变 -->
+            <radialGradient id="irisAbyssGrad" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#ff944d" />
+              <stop offset="38%" stop-color="#c84b11" />
+              <stop offset="78%" stop-color="#691906" />
+              <stop offset="100%" stop-color="#140704" />
+            </radialGradient>
+
+            <!-- 带血丝眼白渐变 -->
+            <radialGradient id="scleraGrad" cx="50%" cy="50%" r="55%">
+              <stop offset="52%" stop-color="#e3dccb" />
+              <stop offset="86%" stop-color="#9e8a73" />
+              <stop offset="100%" stop-color="#4d2015" />
+            </radialGradient>
+
+            <!-- 眼眶裁切路径 -->
+            <clipPath id="eyeSocketClip">
+              <path d="M 164 214 Q 220 172 276 214 Q 220 256 164 214 Z" />
+            </clipPath>
+          </defs>
+
+          <!-- 外层逆时针旋转圆环：纯抽象几何与星象刻度（零文字） -->
+          <g class="ring-outer">
+            <circle cx="220" cy="220" r="198" fill="none" stroke="#2b463c" stroke-width="0.9" stroke-dasharray="2 7" opacity="0.7" />
+            <circle cx="220" cy="220" r="184" fill="none" stroke="#c84b11" stroke-width="0.65" stroke-dasharray="14 6 2 6" opacity="0.6" />
+            <!-- 12 方位星象几何符文 -->
+            <g stroke="#857462" stroke-width="1" fill="none" opacity="0.75">
+              <polygon points="220,14 224,24 216,24" />
+              <polygon points="220,426 224,416 216,416" />
+              <polygon points="14,220 24,224 24,216" />
+              <polygon points="426,220 416,224 416,216" />
+              <circle cx="74" cy="74" r="3.5" />
+              <circle cx="366" cy="366" r="3.5" />
+              <rect x="362" y="70" width="6" height="6" transform="rotate(45 365 73)" />
+              <rect x="71" y="362" width="6" height="6" transform="rotate(45 74 365)" />
+              <line x1="120" y1="34" x2="125" y2="43" />
+              <line x1="320" y1="34" x2="315" y2="43" />
+              <line x1="120" y1="406" x2="125" y2="397" />
+              <line x1="320" y1="406" x2="315" y2="397" />
+            </g>
+          </g>
+
+          <!-- 内层顺时针旋转圆环：纯星象几何符文（零文字） -->
+          <g class="ring-inner">
+            <circle cx="220" cy="220" r="152" fill="none" stroke="#2b463c" stroke-width="0.8" stroke-dasharray="5 9" opacity="0.65" />
+            <g stroke="#c84b11" stroke-width="0.95" fill="none" opacity="0.72">
+              <polygon points="220,68 351,296 89,296" stroke-opacity="0.28" />
+              <polygon points="220,372 351,144 89,144" stroke-opacity="0.28" />
+              <circle cx="220" cy="68" r="3" />
+              <circle cx="351" cy="296" r="3" />
+              <circle cx="89" cy="296" r="3" />
+              <circle cx="220" cy="372" r="3" />
+              <circle cx="351" cy="144" r="3" />
+              <circle cx="89" cy="144" r="3" />
+            </g>
+          </g>
+
+          <!-- 顶部枯萎扭曲的骨爪状暗绿茎叶 -->
+          <g stroke="#2b463c" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M220,124 C210,90 184,64 150,46 C138,40 128,44 122,52" stroke-width="2.5" />
+            <path d="M185,78 C166,74 150,82 138,94 M168,60 C162,46 150,38 138,34" stroke-width="1.5" />
+
+            <path d="M220,124 C218,82 222,50 214,22 C211,13 204,10 198,14" stroke-width="2.7" />
+            <path d="M219,68 C232,54 244,44 256,34 M218,46 C206,34 196,28 186,24" stroke-width="1.5" />
+
+            <path d="M220,124 C232,92 254,66 288,50 C300,44 310,50 314,60" stroke-width="2.5" />
+            <path d="M254,80 C272,78 286,86 298,98 M272,62 C280,48 292,42 304,40" stroke-width="1.5" />
+
+            <path d="M198,104 L184,96 M242,102 L256,94 M220,96 L232,84" stroke-width="1.3" opacity="0.85" />
+          </g>
+
+          <!-- 胡萝卜生物躯干与分叉蔓延神经须根 -->
+          <g class="tendon-alive">
+            <path
+              d="M174,132 C194,118 246,118 266,132 C282,178 264,274 220,374 C176,274 158,178 174,132 Z"
+              fill="url(#carrotFleshGrad)"
+              stroke="#c84b11"
+              stroke-width="1.35"
+              stroke-opacity="0.85"
+              filter="url(#organicGrain)"
+            />
+
+            <!-- 不规则有机褶皱纹理 -->
+            <g stroke="#090807" fill="none" stroke-linecap="round" opacity="0.75">
+              <path d="M180,156 Q198,162 210,154" stroke-width="1.6" />
+              <path d="M232,166 Q248,171 260,163" stroke-width="1.5" />
+              <path d="M176,184 Q190,189 198,183" stroke-width="1.3" />
+              <path d="M244,244 Q256,248 264,242" stroke-width="1.4" />
+              <path d="M186,264 Q208,271 222,262" stroke-width="1.7" />
+              <path d="M204,298 Q224,304 238,295" stroke-width="1.5" />
+              <path d="M212,332 Q222,336 228,330" stroke-width="1.3" />
+            </g>
+
+            <!-- 暗红毛细血管纹路 -->
+            <g stroke="#b91c1c" fill="none" stroke-linecap="round" opacity="0.55">
+              <path d="M184,142 C188,168 182,194 190,226 M186,174 L177,188" stroke-width="0.9" />
+              <path d="M256,144 C250,174 258,204 248,236 M253,182 L263,196" stroke-width="0.9" />
+              <path d="M200,266 C206,296 214,324 220,366 M208,308 L198,322" stroke-width="1.0" />
+            </g>
+
+            <!-- 底部与两侧分叉蔓延的生物神经须根 -->
+            <g id="totem-tendrils-stroke" stroke="#c84b11" fill="none" stroke-linecap="round" opacity="0.88">
+              <path d="M174,154 C146,158 128,146 106,158 C90,166 80,162 66,172 M128,152 C118,140 106,134 94,132" stroke-width="1.25" />
+              <path d="M170,198 C138,206 120,228 90,232 C72,234 60,246 44,248 M120,218 C108,208 94,206 80,210" stroke-width="1.35" />
+              <path d="M178,256 C148,276 132,306 102,324 C86,334 76,348 62,358 M132,296 C116,294 102,300 90,310" stroke-width="1.25" />
+              <path d="M192,312 C172,334 162,358 144,378" stroke-width="1.05" />
+
+              <path d="M266,152 C294,156 312,144 334,156 C350,164 360,160 374,170 M312,150 C322,138 334,132 346,130" stroke-width="1.25" />
+              <path d="M270,202 C302,210 320,232 350,236 C368,238 380,250 396,252 M320,222 C332,212 346,210 360,214" stroke-width="1.35" />
+              <path d="M262,260 C292,280 308,310 338,328 C354,338 364,352 378,362 M308,300 C324,298 338,304 350,314" stroke-width="1.25" />
+              <path d="M248,314 C268,336 278,360 296,380" stroke-width="1.05" />
+
+              <path d="M220,374 C216,396 204,412 190,432" stroke-width="1.45" />
+              <path d="M220,374 C226,398 238,414 252,434" stroke-width="1.25" />
+              <path d="M220,374 C220,402 220,420 220,438" stroke-width="1.05" />
+            </g>
+          </g>
+
+          <!-- 躯干正中央嵌入的巨大单眼 -->
+          <g id="shrine-eye-group" class="eye-lid-blink">
+            <path d="M 156 214 Q 220 162 284 214 Q 220 266 156 214 Z" fill="none" stroke="#140905" stroke-width="2.4" opacity="0.88" />
+            <path d="M 160 214 Q 220 168 280 214 Q 220 260 160 214 Z" fill="#090807" stroke="#e8e0d4" stroke-width="1.15" stroke-opacity="0.65" />
+
+            <g clip-path="url(#eyeSocketClip)">
+              <!-- 带血丝眼白 -->
+              <rect x="158" y="168" width="124" height="92" fill="url(#scleraGrad)" />
+              <g stroke="#991b1b" fill="none" stroke-width="0.7" opacity="0.68">
+                <path d="M166,214 L181,208 L190,211 M181,208 L188,202" />
+                <path d="M170,219 L185,222 L193,220" />
+                <path d="M274,214 L259,207 L249,210 M259,207 L252,201" />
+                <path d="M270,219 L255,223 L247,221" />
+              </g>
+
+              <!-- 随鼠标平滑追踪 + 静止神经微颤的虹膜与瞳孔 -->
+              <g id="eye-pupil-group">
+                <!-- 暗橘金渐变细丝虹膜 -->
+                <circle cx="220" cy="214" r="19" fill="url(#irisAbyssGrad)" stroke="#1a0804" stroke-width="1.2" />
+                <circle cx="220" cy="214" r="15" fill="none" stroke="#ffb366" stroke-width="2.4" stroke-dasharray="1 2.2" opacity="0.52" />
+                <circle cx="220" cy="214" r="11.5" fill="none" stroke="#290b04" stroke-width="0.85" />
+
+                <!-- 主圆瞳 -->
+                <circle id="eye-pupil-core" cx="220" cy="214" r="7.4" fill="#050404" />
+                <!-- 选错警告 / 认知偏差裂变竖瞳 -->
+                <ellipse id="eye-pupil-slit" cx="220" cy="214" rx="2.3" ry="15" fill="#050404" opacity="0" />
+
+                <!-- 湿润冷漠高光 -->
+                <circle cx="214" cy="208" r="2.2" fill="#e8e0d4" opacity="0.85" />
+                <circle cx="226" cy="219" r="0.95" fill="#e8e0d4" opacity="0.5" />
+              </g>
+
+              <!-- 上眼睑阴影 -->
+              <path d="M 158 168 L 282 168 L 282 197 Q 220 181 158 197 Z" fill="#090807" opacity="0.36" />
+            </g>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <!-- 3. 正下方高对比度 8 道问答试炼卡片 / 认知偏差控制面板 -->
+    <section class="trial-card">
+      <div id="oracle-box">
+        <!-- 四角细边框装饰 -->
+        <span class="oracle-corner top-left" aria-hidden="true"></span>
+        <span class="oracle-corner top-right" aria-hidden="true"></span>
+        <span class="oracle-corner bottom-left" aria-hidden="true"></span>
+        <span class="oracle-corner bottom-right" aria-hidden="true"></span>
+
+        <!-- 极简进度指示 -->
+        <div class="trial-progress">
+          <span id="question-progress">1 / 8</span>
+        </div>
+
+        <!-- 8 道试炼题干与选项 -->
+        <div id="trial-panel">
+          <div id="prompt-word">
+            开心
+          </div>
+
+          <div id="options-container">
+            <!-- JS 动态生成选项按钮 -->
+          </div>
+        </div>
+
+        <!-- 第 8 题完成后的认知偏差切换面板 -->
+        <div id="reward-panel" class="hidden">
+          <button
+            id="btn-toggle-bias"
+            type="button"
+            aria-pressed="false"
+          >
+            开启认知偏差
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    (function () {
+      // 完整 8 道试炼题目与唯一判定规则
+      const TRIAL_QUESTIONS = [
+        { word: "开心", options: ["上", "下"], answer: "上" },
+        { word: "健康", options: ["上", "下"], answer: "上" },
+        { word: "失败", options: ["南", "北"], answer: "北" },
+        { word: "时间", options: ["金钱", "空气", "影子"], answer: "金钱" },
+        { word: "爱情", options: ["疾病", "契约", "磁场"], answer: "磁场" },
+        { word: "愤怒", options: ["蓝色", "红色", "黄色"], answer: "红色" },
+        { word: "乌托邦", options: ["桃花源", "巴别塔", "失乐园"], answer: "桃花源" },
+        { word: "胡萝卜", options: ["神", "神", "神"], answer: "神", isFinal: true }
+      ];
+
+      let currentIdx = 0;
+      let trialCompleted = false;
+      let isResetting = false;
+      let cognitiveBiasActive = false;
+      let gazeLocked = false;
+
+      // 极简 Web Audio API 反馈音效
+      let audioCtx = null;
+      let biasOscillator = null;
+      let biasGain = null;
+
+      const shrineStage = document.getElementById("shrine-stage");
+      const oracleBox = document.getElementById("oracle-box");
+      const questionProgress = document.getElementById("question-progress");
+      const trialPanel = document.getElementById("trial-panel");
+      const promptWord = document.getElementById("prompt-word");
+      const optionsContainer = document.getElementById("options-container");
+      const rewardPanel = document.getElementById("reward-panel");
+      const btnToggleBias = document.getElementById("btn-toggle-bias");
+
+      const totemContainer = document.getElementById("totem-container");
+      const totemTendrilsStroke = document.getElementById("totem-tendrils-stroke");
+      const bgRootsSvg = document.getElementById("bg-roots-svg");
+      const deepRoots = document.getElementById("deep-roots");
+      const eyePupilGroup = document.getElementById("eye-pupil-group");
+      const eyePupilCore = document.getElementById("eye-pupil-core");
+      const eyePupilSlit = document.getElementById("eye-pupil-slit");
+
+      // 眼球追踪与静止微颤状态
+      let targetX = 0;
+      let targetY = 0;
+      let currentX = 0;
+      let currentY = 0;
+      let lastMoveTime = performance.now();
+      let lastGhostTime = 0;
+
+      async function ensureAudio() {
+        if (!audioCtx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) audioCtx = new AudioCtx();
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          await audioCtx.resume();
+        }
+        return audioCtx?.state === "running";
+      }
+
+      async function playTone(type) {
+        try {
+          if (!await ensureAudio()) return;
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+
+          if (type === "error") {
+            osc.type = "sawtooth";
+            osc.frequency.setValueAtTime(148, now);
+            osc.frequency.exponentialRampToValueAtTime(78, now + 0.3);
+            gain.gain.setValueAtTime(0.11, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+          } else if (type === "final") {
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(196, now);
+            osc.frequency.exponentialRampToValueAtTime(98, now + 1.15);
+            gain.gain.setValueAtTime(0.14, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 1.2);
+          } else {
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(330, now);
+            osc.frequency.exponentialRampToValueAtTime(220, now + 0.28);
+            gain.gain.setValueAtTime(0.095, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+          }
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + (type === "final" ? 1.25 : 0.34));
+        } catch (e) {}
+      }
+
+      async function toggleBiasHum(enable) {
+        try {
+          if (enable) {
+            if (biasOscillator || !await ensureAudio() || !cognitiveBiasActive || biasOscillator) return;
+            biasOscillator = audioCtx.createOscillator();
+            biasGain = audioCtx.createGain();
+            biasOscillator.type = "triangle";
+            biasOscillator.frequency.setValueAtTime(110, audioCtx.currentTime);
+            biasGain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+            biasGain.gain.exponentialRampToValueAtTime(0.045, audioCtx.currentTime + 0.5);
+            biasOscillator.connect(biasGain);
+            biasGain.connect(audioCtx.destination);
+            biasOscillator.start();
+          } else if (biasOscillator && biasGain) {
+            const now = audioCtx.currentTime;
+            biasGain.gain.setValueAtTime(biasGain.gain.value, now);
+            biasGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
+            const old = biasOscillator;
+            setTimeout(() => {
+              try { old.stop(); old.disconnect(); } catch (e) {}
+            }, 300);
+            biasOscillator = null;
+            biasGain = null;
+          }
+        } catch (e) {}
+      }
+
+      function saveTrial() {
+        if (window.parent === window) return;
+        window.parent.postMessage({
+          type: "carrot-gaze:save",
+          state: { question: currentIdx, completed: trialCompleted, bias: cognitiveBiasActive }
+        }, "*");
+      }
+
+      // 渲染当前题目
+      function renderQuestion() {
+        const q = TRIAL_QUESTIONS[currentIdx];
+        questionProgress.textContent = `${currentIdx + 1} / ${TRIAL_QUESTIONS.length}`;
+        promptWord.textContent = q.word;
+
+        // 随进度渐显深土须根网络（归零时同步恢复初始淡薄状态）
+        const ratio = currentIdx / TRIAL_QUESTIONS.length;
+        bgRootsSvg.style.opacity = (0.35 + ratio * 0.45).toFixed(2);
+        deepRoots.style.opacity = (0.25 + ratio * 0.75).toFixed(2);
+
+        optionsContainer.innerHTML = "";
+        q.options.forEach((opt) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.textContent = opt;
+          btn.addEventListener("click", () => handleSelect(opt, q, btn));
+          optionsContainer.appendChild(btn);
+        });
+      }
+
+      // 选项点击判定
+      function handleSelect(selected, question, clickedBtn) {
+        if (trialCompleted || isResetting) return;
+
+        // 选错：深红脉冲 + 卡片剧烈颤动 + 瞳孔骤缩针尖竖瞳锁死凝视 550ms，随后强制从第 1 题重新开始
+        if (selected !== question.answer) {
+          isResetting = true;
+          currentIdx = 0;
+          saveTrial();
+          gazeLocked = true;
+          targetX = 0;
+          targetY = 0;
+
+          playTone("error");
+          oracleBox.classList.remove("glitch-error", "card-correct");
+          void oracleBox.offsetWidth;
+          oracleBox.classList.add("glitch-error");
+
+          if (clickedBtn) {
+            clickedBtn.classList.add("option-error-pulse");
+          }
+
+          // 锁死凝视：瞳孔骤缩为针尖深红竖瞳
+          eyePupilCore.setAttribute("r", "1.8");
+          eyePupilCore.setAttribute("fill", "#dc2626");
+          eyePupilSlit.setAttribute("opacity", "1");
+          eyePupilSlit.setAttribute("rx", "1.1");
+
+          setTimeout(() => {
+            oracleBox.classList.remove("glitch-error");
+            if (!cognitiveBiasActive) {
+              eyePupilCore.setAttribute("r", "7.4");
+              eyePupilCore.setAttribute("fill", "#050404");
+              eyePupilSlit.setAttribute("opacity", "0");
+            }
+            // 清空全部进度，强制回到第 1 题（1 / 8）
+            gazeLocked = false;
+            isResetting = false;
+            renderQuestion();
+          }, 550);
+          return;
+        }
+
+        // 第 8 题选任一“神”均通过
+        if (question.isFinal) {
+          finishTrial();
+          return;
+        }
+
+        // 选对：卡片边缘暗橘/枯绿微光 + 瞳孔微缩确认并丝滑进入下一题
+        playTone("ok");
+        oracleBox.classList.remove("glitch-error", "card-correct");
+        void oracleBox.offsetWidth;
+        oracleBox.classList.add("card-correct");
+
+        eyePupilCore.setAttribute("r", "5.2");
+        setTimeout(() => {
+          oracleBox.classList.remove("card-correct");
+          if (!trialCompleted) {
+            eyePupilCore.setAttribute("r", "7.4");
+          }
+        }, 320);
+
+        currentIdx++;
+        saveTrial();
+        renderQuestion();
+      }
+
+      // 通关：平滑切换为终局控制面板
+      function finishTrial() {
+        trialCompleted = true;
+        saveTrial();
+        playTone("final");
+
+        shrineStage.classList.add("ritual-convulsion");
+        setTimeout(() => {
+          shrineStage.classList.remove("ritual-convulsion");
+        }, 750);
+
+        renderReward();
+      }
+
+      function renderReward() {
+        questionProgress.textContent = "8 / 8";
+        trialPanel.classList.add("hidden");
+        rewardPanel.classList.remove("hidden");
+
+        shrineStage.classList.add("trial-completed");
+        totemTendrilsStroke.setAttribute("stroke", "#ff6b2b");
+        totemTendrilsStroke.setAttribute("opacity", "1");
+        bgRootsSvg.style.opacity = "0.82";
+        deepRoots.style.opacity = "1";
+        eyePupilCore.setAttribute("r", "8.4");
+      }
+
+      function renderBias() {
+        btnToggleBias.setAttribute("aria-pressed", String(cognitiveBiasActive));
+        if (cognitiveBiasActive) {
+          document.body.classList.add("cognitive-bias-active");
+          btnToggleBias.textContent = "关闭认知偏差";
+
+          // 瞳孔放大并出现竖瞳裂变重影
+          eyePupilCore.setAttribute("r", "11.2");
+          eyePupilSlit.setAttribute("opacity", "0.95");
+          eyePupilSlit.setAttribute("rx", "2.6");
+          bgRootsSvg.style.opacity = "1";
+        } else {
+          document.body.classList.remove("cognitive-bias-active");
+          btnToggleBias.textContent = "开启认知偏差";
+
+          // 恢复平静深邃常态
+          eyePupilCore.setAttribute("r", "8.4");
+          eyePupilSlit.setAttribute("opacity", "0");
+          bgRootsSvg.style.opacity = "0.82";
+        }
+      }
+
+      // 切换【开启认知偏差 / 关闭认知偏差】
+      btnToggleBias.addEventListener("click", () => {
+        cognitiveBiasActive = !cognitiveBiasActive;
+        renderBias();
+        saveTrial();
+        toggleBiasHum(cognitiveBiasActive);
+      });
+
+      // 鼠标移动：平滑追踪视线 + 认知偏差模式下生成幽微残影
+      window.addEventListener("mousemove", (e) => {
+        lastMoveTime = performance.now();
+
+        if (!gazeLocked) {
+          const rect = totemContainer.getBoundingClientRect();
+          const cx = rect.left + rect.width / 2;
+          const cy = rect.top + rect.height / 2;
+          const dx = e.clientX - cx;
+          const dy = e.clientY - cy;
+          const angle = Math.atan2(dy, dx);
+          const dist = Math.min(Math.hypot(dx, dy) / 28, 10.5);
+
+          targetX = Math.cos(angle) * dist;
+          targetY = Math.sin(angle) * dist;
+        }
+
+        if (cognitiveBiasActive && lastMoveTime - lastGhostTime > 28) {
+          lastGhostTime = lastMoveTime;
+          const ghost = document.createElement("span");
+          ghost.className = "cursor-ghost";
+          ghost.style.left = `${e.clientX}px`;
+          ghost.style.top = `${e.clientY}px`;
+          document.body.appendChild(ghost);
+          setTimeout(() => ghost.remove(), 660);
+        }
+      });
+
+      // 眼球追踪循环（鼠标静止时附加极轻微神经微颤）
+      function animateEye(now) {
+        currentX += (targetX - currentX) * 0.065;
+        currentY += (targetY - currentY) * 0.065;
+
+        let jitterX = 0;
+        let jitterY = 0;
+        if (now - lastMoveTime > 450) {
+          jitterX = Math.sin(now * 0.023) * 0.45 + Math.cos(now * 0.041) * 0.25;
+          jitterY = Math.cos(now * 0.029) * 0.45 + Math.sin(now * 0.037) * 0.25;
+        }
+
+        eyePupilGroup.setAttribute(
+          "transform",
+          `translate(${(currentX + jitterX).toFixed(2)}, ${(currentY + jitterY).toFixed(2)})`
+        );
+        requestAnimationFrame(animateEye);
+      }
+
+      // 初始化
+      if (window.parent === window) {
+        renderQuestion();
+      } else {
+        function restoreTrial(event) {
+          if (event.source !== window.parent || event.data?.type !== "carrot-gaze:restore") return;
+          window.removeEventListener("message", restoreTrial);
+          const state = event.data.state;
+          currentIdx = state?.question ?? 0;
+          trialCompleted = state?.completed === true;
+          cognitiveBiasActive = state?.bias === true;
+          if (trialCompleted) {
+            renderReward();
+            renderBias();
+          } else {
+            renderQuestion();
+          }
+        }
+        window.addEventListener("message", restoreTrial);
+        window.parent.postMessage({ type: "carrot-gaze:ready" }, "*");
+      }
+      // A restored page needs a fresh user gesture before starting continuous audio.
+      window.addEventListener("pointerup", () => {
+        if (cognitiveBiasActive) toggleBiasHum(true);
+      });
+      window.addEventListener("keydown", () => {
+        if (cognitiveBiasActive) toggleBiasHum(true);
+      });
+      requestAnimationFrame(animateEye);
+    })();
+  </script>
+</body>
+</html>

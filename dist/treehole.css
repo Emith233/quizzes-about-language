@@ -1,0 +1,57 @@
+.treehole-window {
+  left: max(12px, calc((100% - 880px) / 2));
+  top: clamp(16px, 8vh, 70px);
+  width: min(880px, calc(100% - 24px));
+  height: min(590px, calc(100% - 105px));
+  color: #3a2a25;
+  background: #f9f0e3;
+  container-type: inline-size;
+}
+.treehole-auth { display: grid; place-items: safe center; flex: 1; min-height: 0; overflow: auto; padding: 14px; background: radial-gradient(ellipse at 50% 30%, #fffbf3, #ead7c3); }
+.treehole-card { width: min(100%, 345px); padding: 20px 24px; border: 1px solid #e1ded3; border-radius: 14px; background: #fff8ec; box-shadow: 0 10px 30px #30271912; }
+.treehole-card > img { display: block; margin: 0 auto 7px; }
+.treehole-card h2 { margin: 0 0 14px; text-align: center; font-size: 19px; }
+.treehole-card form { display: grid; gap: 7px; }
+.treehole-card label { font-size: 12px; color: #60594f; }
+.treehole-card input, .treehole-list input { width: 100%; min-width: 0; padding: 7px 9px; background: #f7f5ef; border: 1px solid #ded9ce; border-radius: 7px; color: inherit; font: inherit; }
+.treehole-card input:focus, .treehole-list input:focus { border-color: #8b6352; }
+.treehole-primary, .treehole-link { padding: 6px 9px; border: 0; border-radius: 6px; font: inherit; cursor: pointer; }
+.treehole-primary { background: #744634; color: #fff; font-weight: 650; }
+.treehole-primary:hover { background: #573226; }
+.treehole-link { background: transparent; color: #6b4131; }
+.treehole-link:hover { background: #f0e0d1; }
+.treehole-link:disabled { opacity: .5; cursor: default; }
+.treehole-question { margin: 0 0 4px; padding: 8px 9px; background: #f0e0cd; border-radius: 6px; }
+#treehole-auth-status { font-size: 12px; color: #60594f; }
+#treehole-auth-status:not(:empty) { margin-top: 6px; }
+#treehole-entries:empty::after { content: "暂无日志。"; color: #70594a; font-size: 12px; }
+.treehole-workspace { display: grid; grid-template-columns: minmax(155px, 27%) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); flex: 1; min-height: 0; }
+.treehole-masthead { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; padding: 11px 18px; background: #5b3529; color: #fff2de; }
+.treehole-masthead strong { font: 650 16px var(--serif); letter-spacing: .08em; }
+.treehole-masthead .treehole-link { color: #fff2de; font-size: 12px; }
+.treehole-masthead .treehole-link:hover { background: #704638; }
+.treehole-list { display: flex; flex-direction: column; min-width: 0; min-height: 0; gap: 10px; padding: 14px 10px; border-right: 1px solid #d8c4ad; background: #eee0ce; }
+.treehole-list input { background: #faf1e4; }
+#treehole-entries { overflow: auto; min-height: 0; display: grid; align-content: start; gap: 10px; }
+.treehole-year-group { display: grid; gap: 2px; }
+.treehole-year { padding: 2px 9px; color: #70594a; font-size: 11px; font-weight: 600; }
+.treehole-entry { min-width: 0; padding: 5px 9px; border: 0; border-left: 2px solid transparent; border-radius: 3px; text-align: start; color: inherit; background: transparent; }
+.treehole-entry:hover { background: #e6d4c1; }
+.treehole-entry[aria-current] { background: #e4d0bb; border-left-color: #895441; }
+.treehole-entry time, .treehole-empty, #treehole-empty-reader { color: #70594a; font-size: 12px; }
+.treehole-entry time { font-variant-numeric: tabular-nums; }
+.treehole-entry[aria-current] time { font-weight: 650; }
+.treehole-reader { min-width: 0; min-height: 0; overflow: auto; padding: clamp(14px, 4vw, 48px); background: #fbf2e5; }
+#treehole-back { display: none; margin-bottom: 9px; }
+#treehole-entry-header { padding-bottom: 12px; border-bottom: 1px solid #dccaaf; }
+#treehole-entry-date { color: #70594a; font-size: 15px; font-weight: 650; font-variant-numeric: tabular-nums; letter-spacing: .08em; }
+#treehole-body { margin-top: 16px; max-width: 38em; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; font: 16px/1.9 var(--serif); }
+@container (max-width: 430px) {
+  .treehole-workspace { grid-template-columns: minmax(0, 1fr); }
+  .treehole-workspace:not(.treehole-reading) .treehole-reader,
+  .treehole-workspace.treehole-reading .treehole-list { display: none; }
+  #treehole-back { display: inline-block; }
+}
+@media (max-width: 720px) {
+  .window.treehole-window { top: 12px !important; height: calc(100% - 100px); max-height: none; }
+}

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="sky" x2="30%" y2="100%" gradientUnits="objectBoundingBox">
+      <stop stop-color="#99e6ff" />
+      <stop offset=".47" stop-color="#52b9f0" />
+      <stop offset="1" stop-color="#2375ca" />
+    </linearGradient>
+    <linearGradient id="paper" x2="25%" y2="100%" gradientUnits="objectBoundingBox">
+      <stop stop-color="#fff" />
+      <stop offset="1" stop-color="#dceafa" />
+    </linearGradient>
+    <linearGradient id="shine" x2="0%" y2="100%" gradientUnits="objectBoundingBox">
+      <stop stop-color="#fff" stop-opacity=".42" />
+      <stop offset=".53" stop-color="#fff" stop-opacity="0" />
+      <stop offset="1" stop-color="#fff" stop-opacity=".12" />
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#sky)" />
+  <rect x="2.7" y="2.7" width="58.6" height="58.6" rx="14.3" fill="none" stroke="url(#shine)" stroke-width="1.4" />
+  <path d="M12 22a5 5 0 0 1 5-5h11l5 5h14a5 5 0 0 1 5 5v19H12z" fill="#aadffb" />
+  <rect x="11" y="27" width="42" height="23" rx="5" fill="#21598e" opacity=".3" />
+  <rect x="11" y="25" width="42" height="22" rx="5" fill="url(#paper)" />
+  <path d="M32 30v11m-4-4 4 4 4-4" fill="none" stroke="#2970ab" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

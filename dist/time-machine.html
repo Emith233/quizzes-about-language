@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>时光机</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: "SimSun", "宋体", Arial, sans-serif;
+    font-size: 12px;
+    color: #333333;
+    background-color: #e6eef7;
+    background-image: linear-gradient(to bottom, #cfe0f5 0%, #eaf1f9 260px, #e6eef7 100%);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* 顶部细导航栏 */
+  .top-bar {
+    width: 100%;
+    height: 30px;
+    background: linear-gradient(to bottom, #ffffff 0%, #e1ebf7 100%);
+    border-bottom: 1px solid #b5cbe4;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  }
+
+  .top-bar-inner {
+    width: 760px;
+    max-width: 94%;
+    margin: 0 auto;
+    height: 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #4a6b94;
+  }
+
+  .top-bar a {
+    color: #336699;
+    text-decoration: none;
+  }
+
+  .top-bar a:hover {
+    text-decoration: underline;
+    color: #ff6600;
+  }
+
+  /* 主容器 */
+  .container {
+    width: 760px;
+    max-width: 94%;
+    margin: 28px auto;
+  }
+
+  /* 顶部横幅 */
+  .site-header {
+    background: linear-gradient(to right, #4f85c5, #7ba9df);
+    border: 1px solid #3c6ea8;
+    border-bottom: none;
+    padding: 16px 22px;
+    color: #ffffff;
+    border-radius: 4px 4px 0 0;
+  }
+
+  .site-title {
+    font-family: "Microsoft YaHei", "微软雅黑", "SimHei", sans-serif;
+    font-size: 20px;
+    font-weight: bold;
+    letter-spacing: 3px;
+    text-shadow: 1px 1px 2px rgba(0, 40, 85, 0.45);
+  }
+
+  /* 主体白色容器 */
+  .main-box {
+    background-color: #ffffff;
+    border: 1px solid #9eb8d9;
+    padding: 30px 24px;
+    box-shadow: 0 2px 6px rgba(60, 110, 168, 0.12);
+    border-radius: 0 0 3px 3px;
+  }
+
+  /* 登录 & 密保窗口 */
+  .auth-panel {
+    width: 390px;
+    max-width: 100%;
+    margin: 14px auto 22px auto;
+    border: 1px solid #a8c3e3;
+    background-color: #f8fbff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  }
+
+  .panel-header {
+    background: linear-gradient(to bottom, #eaf2fc 0%, #d4e4f7 100%);
+    border-bottom: 1px solid #a8c3e3;
+    padding: 7px 14px;
+    font-weight: bold;
+    color: #26538a;
+  }
+
+  .panel-body {
+    padding: 24px 26px 20px 26px;
+  }
+
+  .form-row {
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+  }
+
+  .form-label {
+    width: 78px;
+    text-align: right;
+    padding-right: 10px;
+    color: #333333;
+    font-weight: bold;
+    flex-shrink: 0;
+  }
+
+  .form-input {
+    flex: 1;
+    height: 25px;
+    padding: 2px 7px;
+    border: 1px solid #7f9db9;
+    background-color: #ffffff;
+    font-family: "SimSun", Arial, sans-serif;
+    font-size: 12px;
+    color: #000000;
+  }
+
+  .form-input:focus {
+    outline: none;
+    border-color: #3c6ea8;
+    background-color: #fffff5;
+  }
+
+  .question-display {
+    flex: 1;
+    background-color: #eef5fd;
+    border: 1px dashed #8cb0d9;
+    padding: 4px 8px;
+    color: #1f4e8c;
+    font-weight: bold;
+  }
+
+  .btn-row {
+    padding-left: 78px;
+    margin-top: 18px;
+    display: flex;
+    gap: 10px;
+  }
+
+  .retro-btn {
+    background: linear-gradient(to bottom, #ffffff 0%, #dce8f7 100%);
+    border: 1px solid #6c92c2;
+    color: #1d4980;
+    padding: 4px 16px;
+    font-size: 12px;
+    font-family: "SimSun", sans-serif;
+    font-weight: bold;
+    cursor: pointer;
+  }
+
+  .retro-btn:hover {
+    background: linear-gradient(to bottom, #fff9e6 0%, #ffe4a3 100%);
+    border-color: #d48b17;
+    color: #7a4600;
+  }
+
+  .retro-btn:active {
+    background: #d4e4f7;
+  }
+
+  .error-msg {
+    color: #cc0000;
+    margin-top: 12px;
+    padding-left: 78px;
+    font-size: 12px;
+    min-height: 18px;
+  }
+
+  /* 日志主页左右分栏 */
+  .container:has(#stepSpace:not(.hidden)) {
+    margin-block: clamp(6px, 1.5vh, 12px);
+  }
+
+  .container:has(#stepSpace:not(.hidden)) .site-header {
+    padding-block: 8px;
+  }
+
+  .main-box:has(#stepSpace:not(.hidden)) {
+    padding: clamp(10px, 2.4vh, 16px);
+  }
+
+  .space-layout {
+    display: flex;
+    gap: 18px;
+    align-items: flex-start;
+  }
+
+  .sidebar {
+    width: 160px;
+    flex-shrink: 0;
+    border: 1px solid #b8cde6;
+    background-color: #f7faff;
+    line-height: 1.4;
+  }
+
+  .sidebar-title {
+    background: linear-gradient(to bottom, #eaf2fc 0%, #d6e6f9 100%);
+    border-bottom: 1px solid #b8cde6;
+    padding: 6px 10px;
+    font-weight: bold;
+    color: #26538a;
+  }
+
+  .profile-box {
+    padding: 9px 8px;
+    text-align: center;
+  }
+
+  .user-name {
+    font-weight: bold;
+    color: #26538a;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+
+  .online-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: #38b038;
+    border: 1px solid #247a24;
+  }
+
+  .user-sign {
+    margin-top: 8px;
+    padding: 5px 8px;
+    background-color: #eef5fd;
+    border: 1px dashed #b8cde6;
+    color: #4a6b94;
+    font-size: 12px;
+  }
+
+  /* 迷你日历 */
+  .mini-calendar {
+    padding: 5px 8px 6px;
+    border-top: 1px solid #d8e5f5;
+  }
+
+  .cal-header {
+    text-align: center;
+    font-weight: bold;
+    color: #26538a;
+    margin-bottom: 5px;
+  }
+
+  .cal-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: center;
+    font-size: 11px;
+    line-height: 1.25;
+    color: #555555;
+  }
+
+  .cal-table th {
+    color: #3c6ea8;
+    padding-bottom: 3px;
+    font-weight: normal;
+  }
+
+  .cal-table td {
+    padding: 1px 0;
+  }
+
+  .cal-active {
+    background-color: #4f85c5;
+    color: #ffffff;
+    font-weight: bold;
+    border-radius: 2px;
+  }
+
+  .sidebar-list {
+    border-top: 1px dashed #b8cde6;
+    padding: 5px 9px;
+    list-style: none;
+  }
+
+  .sidebar-list li {
+    padding: 3px 0;
+  }
+
+  .sidebar-list button {
+    border: 0;
+    background: transparent;
+    color: #cc5500;
+    font: inherit;
+    font-weight: bold;
+    cursor: pointer;
+  }
+
+  .sidebar-list button:hover { text-decoration: underline; }
+
+  /* 右侧日志正文区域 */
+  .diary-area {
+    flex: 1;
+    min-width: 0;
+    border: 1px solid #b8cde6;
+    background-color: #ffffff;
+  }
+
+  .diary-header-bar {
+    background: linear-gradient(to bottom, #eaf2fc 0%, #d6e6f9 100%);
+    border-bottom: 1px solid #b8cde6;
+    padding: 6px 12px;
+    color: #26538a;
+    font-weight: bold;
+  }
+
+  .diary-content-wrap {
+    padding: clamp(12px, 2.7vh, 24px) clamp(12px, 3vw, 26px);
+  }
+
+  .diary-title {
+    font-family: "Microsoft YaHei", "SimHei", sans-serif;
+    font-size: clamp(19px, 3vw, 24px);
+    line-height: 1.3;
+    font-weight: bold;
+    color: #224b80;
+    cursor: pointer;
+  }
+
+  .diary-entry[open] .diary-title {
+    padding-bottom: 8px;
+    border-bottom: 1px solid #e2e9f2;
+    margin-bottom: 8px;
+  }
+
+  .diary-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+    color: #777777;
+    font-size: 12px;
+  }
+
+  .diary-text {
+    padding-bottom: 6px;
+    color: #202934;
+    margin-top: clamp(10px, 2vh, 16px);
+    font: 700 clamp(17px, 2.8vw, 22px)/1.55 "Songti SC", "Noto Serif CJK SC", "SimSun", serif;
+  }
+
+  .diary-text p + p { margin-top: .36em; }
+
+  .hidden {
+    display: none !important;
+  }
+
+  @media (max-width: 620px) {
+    .container:has(#stepSpace:not(.hidden)) { margin-block: 6px; }
+    .main-box:has(#stepSpace:not(.hidden)) { padding-block: 9px; }
+    .space-layout {
+      flex-direction: column-reverse;
+      align-items: stretch;
+      gap: 10px;
+    }
+    .sidebar {
+      width: 100%;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+    .mini-calendar {
+      grid-column: 2;
+      grid-row: 1 / span 4;
+      border-top: 0;
+      border-left: 1px solid #d8e5f5;
+    }
+    .sidebar-title, .sidebar-list { padding: 3px 7px; }
+    .profile-box { padding: 5px; }
+    .user-sign { margin-top: 3px; padding: 1px 3px; }
+  }
+
+  @media (max-height: 440px) and (min-width: 621px) {
+    .container:has(#stepSpace:not(.hidden)) { margin-block: 5px; }
+    .main-box:has(#stepSpace:not(.hidden)) { padding-block: 8px; }
+    .sidebar-title, .sidebar-list, .profile-box { padding-block: 3px; }
+    .user-sign { margin-top: 0; padding: 0 2px; font-size: 10px; }
+    .mini-calendar { padding-block: 2px; }
+    .cal-header { margin-bottom: 1px; }
+    .cal-table td { padding-block: 0; }
+    .diary-content-wrap { padding-block: 9px; }
+    .diary-text { font-size: 19px; line-height: 1.45; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- 顶部状态条 -->
+  <div class="top-bar">
+    <div class="top-bar-inner">
+      <div>欢迎来到 <strong>时光机</strong></div>
+      <div>
+        <span id="topUserStatus">未登录</span>
+        <span id="logoutWrap" class="hidden"> | <a href="javascript:void(0)" onclick="logout()">[退出]</a></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- 蓝色渐变顶栏 -->
+    <div class="site-header">
+      <div class="site-title">时光机</div>
+    </div>
+
+    <div class="main-box">
+
+      <!-- 登录框 -->
+      <div id="stepLogin" class="auth-panel">
+        <div class="panel-header">用户登录</div>
+        <div class="panel-body">
+          <form onsubmit="handleLogin(event)">
+            <div class="form-row">
+              <label class="form-label" for="username">账 号：</label>
+              <input class="form-input" type="text" id="username" autocomplete="off" placeholder="输入账号">
+            </div>
+            <div class="form-row">
+              <label class="form-label" for="password">密 码：</label>
+              <input class="form-input" type="password" id="password" placeholder="输入密码">
+            </div>
+            <div class="btn-row">
+              <button type="submit" class="retro-btn">登 录</button>
+              <button type="reset" class="retro-btn" onclick="clearErrors()">重 置</button>
+            </div>
+            <div id="loginError" class="error-msg"></div>
+          </form>
+        </div>
+      </div>
+
+      <!-- 密保框 -->
+      <div id="stepSecurity" class="auth-panel hidden">
+        <div class="panel-header">密保验证</div>
+        <div class="panel-body">
+          <form onsubmit="handleSecurity(event)">
+            <div class="form-row">
+              <span class="form-label">密保问题：</span>
+              <div class="question-display">我最喜欢吃的东西！</div>
+            </div>
+            <div class="form-row">
+              <label class="form-label" for="securityAnswer">密保答案：</label>
+              <input class="form-input" type="text" id="securityAnswer" autocomplete="off" placeholder="输入密保答案">
+            </div>
+            <div class="btn-row">
+              <button type="submit" class="retro-btn">确 定</button>
+              <button type="button" class="retro-btn" onclick="backToLogin()">返 回</button>
+            </div>
+            <div id="securityError" class="error-msg"></div>
+          </form>
+        </div>
+      </div>
+
+      <!-- 日志主页 -->
+      <div id="stepSpace" class="space-layout hidden">
+        <div class="sidebar">
+          <div class="sidebar-title">个人资料</div>
+          <div class="profile-box">
+            <div class="user-name">
+              <span class="online-dot"></span>
+              <span>linxia122</span>
+            </div>
+            <div class="user-sign">记录每一天的心情</div>
+          </div>
+
+          <div class="mini-calendar">
+            <div class="cal-header">2014年3月</div>
+            <table class="cal-table">
+              <thead>
+                <tr>
+                  <th>日</th><th>一</th><th>二</th><th>三</th><th>四</th><th>五</th><th>六</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td></td><td></td><td></td><td></td><td></td><td></td><td>1</td></tr>
+                <tr><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td></tr>
+                <tr><td>9</td><td>10</td><td>11</td><td>12</td><td>13</td><td>14</td><td>15</td></tr>
+                <tr><td>16</td><td class="cal-active">17</td><td>18</td><td>19</td><td>20</td><td>21</td><td>22</td></tr>
+                <tr><td>23</td><td>24</td><td>25</td><td>26</td><td>27</td><td>28</td><td>29</td></tr>
+                <tr><td>30</td><td>31</td><td></td><td></td><td></td><td></td><td></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="sidebar-title">日志目录</div>
+          <ul class="sidebar-list">
+            <li><button type="button" id="openDiary" aria-controls="secretDiary">我的秘密</button></li>
+          </ul>
+        </div>
+
+        <div class="diary-area">
+          <div class="diary-header-bar">我的日志</div>
+          <details class="diary-content-wrap diary-entry" id="secretDiary">
+            <summary class="diary-title">我的秘密</summary>
+            <div class="diary-meta">
+              <span>日期：<time datetime="2014-03-17">2014年3月17日</time></span>
+              <span>天气：晴 ☀</span>
+              <span>心情：开心 ☺</span>
+            </div>
+            <div class="diary-text">
+              <p>我的爸爸是世界上最最最伟大的记者，</p>
+              <p>等我长大了也要做像爸爸一样的记者！</p>
+            </div>
+          </details>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+<script>
+  const diary = document.getElementById("secretDiary");
+  const openDiary = document.getElementById("openDiary");
+  openDiary.setAttribute("aria-expanded", "false");
+  openDiary.addEventListener("click", () => {
+    diary.open = true;
+    diary.querySelector("summary").focus({ preventScroll: true });
+  });
+  diary.addEventListener("toggle", () => {
+    openDiary.setAttribute("aria-expanded", String(diary.open));
+    if (window.parent !== window) {
+      window.parent.postMessage({ type: "time-machine:secret-opened", open: diary.open }, "*");
+    }
+  });
+
+  const ACCOUNT = {
+    username: "linxia122",
+    password: "Lx0317",
+    answer: "馒头泡米汤"
+  };
+
+  function clearErrors() {
+    document.getElementById("loginError").textContent = "";
+    document.getElementById("securityError").textContent = "";
+  }
+
+  function handleLogin(event) {
+    event.preventDefault();
+    clearErrors();
+    const userVal = document.getElementById("username").value.trim();
+    const passVal = document.getElementById("password").value;
+
+    if (!userVal || !passVal) {
+      document.getElementById("loginError").textContent = "请输入账号和密码";
+      return;
+    }
+
+    if (userVal === ACCOUNT.username && passVal === ACCOUNT.password) {
+      document.getElementById("stepLogin").classList.add("hidden");
+      document.getElementById("stepSecurity").classList.remove("hidden");
+      document.getElementById("securityAnswer").focus();
+    } else {
+      document.getElementById("loginError").textContent = "账号或密码错误";
+    }
+  }
+
+  function handleSecurity(event) {
+    event.preventDefault();
+    clearErrors();
+    const ansVal = document.getElementById("securityAnswer").value.trim();
+
+    if (!ansVal) {
+      document.getElementById("securityError").textContent = "请输入密保答案";
+      return;
+    }
+
+    if (ansVal === ACCOUNT.answer) {
+      showSpace();
+      saveSession(true);
+    } else {
+      document.getElementById("securityError").textContent = "密保答案错误";
+    }
+  }
+
+  function showSpace() {
+    document.getElementById("stepLogin").classList.add("hidden");
+    document.getElementById("stepSecurity").classList.add("hidden");
+    document.getElementById("stepSpace").classList.remove("hidden");
+    document.getElementById("topUserStatus").textContent = ACCOUNT.username;
+    document.getElementById("logoutWrap").classList.remove("hidden");
+  }
+
+  function saveSession(signedIn) {
+    if (window.parent !== window) {
+      window.parent.postMessage({ type: "time-machine:session", signedIn }, "*");
+    }
+  }
+
+  function backToLogin() {
+    clearErrors();
+    document.getElementById("securityAnswer").value = "";
+    document.getElementById("stepSecurity").classList.add("hidden");
+    document.getElementById("stepLogin").classList.remove("hidden");
+  }
+
+  function logout() {
+    clearErrors();
+    diary.open = false;
+    document.getElementById("username").value = "";
+    document.getElementById("password").value = "";
+    document.getElementById("securityAnswer").value = "";
+    document.getElementById("stepSpace").classList.add("hidden");
+    document.getElementById("stepSecurity").classList.add("hidden");
+    document.getElementById("stepLogin").classList.remove("hidden");
+    document.getElementById("topUserStatus").textContent = "未登录";
+    document.getElementById("logoutWrap").classList.add("hidden");
+    saveSession(false);
+  }
+
+  if (window.parent !== window) {
+    window.addEventListener("message", (event) => {
+      if (event.source === window.parent && event.data?.type === "time-machine:session"
+        && event.data.signedIn === true) showSpace();
+    });
+    window.parent.postMessage({ type: "time-machine:ready" }, "*");
+  }
+</script>
+
+</body>
+</html>

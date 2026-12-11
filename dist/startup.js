@@ -45,13 +45,31 @@ function setGameAvatar(target, path) {
   const screen = document.getElementById('startup-screen');
   const bar = document.getElementById('startup-progress');
   const label = document.getElementById('startup-percent');
-  const accountAvatar = './assets/editor-avatar.webp';
+  const particles = document.querySelector('.lock-particles');
+  const dust = document.createDocumentFragment();
+  for (let index = 0; index < 48; index++) {
+    const mote = document.createElement('span');
+    const foreground = index % 7 === 0;
+    const size = foreground ? 3 + Math.random() * 2 : 1.1 + Math.random() * 1.65;
+    mote.className = foreground ? 'lock-mote lock-mote-near' : 'lock-mote';
+    mote.style.cssText = [
+      `--x:${((index % 8 + .15 + Math.random() * .7) / 8) * 100}%`,
+      `--y:${((Math.floor(index / 8) + .15 + Math.random() * .7) / 6) * 100}%`,
+      `--size:${size}px`,
+      `--light:${foreground ? .35 + Math.random() * .28 : .3 + Math.random() * .45}`,
+      `--drift-x:${(Math.random() - .55) * (foreground ? 48 : 28)}px`,
+      `--drift-y:${-(10 + Math.random() * (foreground ? 30 : 20))}px`,
+      `--duration:${(foreground ? 8 : 13) + Math.random() * 16}s`,
+      `--phase:${-Math.random() * 28}s`,
+    ].join(';');
+    dust.append(mote);
+  }
+  particles.append(dust);
+  const accountAvatar = './assets/lin-xia-avatar.webp';
   const avatarPaths = new Set([accountAvatar, GAME_CHAT_SELF.avatar, ...GAME_CHAT_CONTENT.map(({ avatar }) => avatar)].filter(Boolean));
   const imagePaths = [
-    './assets/desktop-wallpaper.webp',
+    './assets/shared-office-wallpaper.webp',
     './assets/browser-start.webp',
-    ...['briefcase-business', 'mail', 'file-pen-line', 'send', 'refresh-cw', 'square-pen', 'reply', 'chevron-left', 'house', 'bookmark']
-      .map((icon) => './assets/mail-icons/' + icon + '.svg'),
   ];
   setGameAvatar(document.getElementById('lock-avatar'), accountAvatar);
 
@@ -78,14 +96,41 @@ function setGameAvatar(target, path) {
 
   let timer;
   const cutoff = new Promise((resolve) => { timer = setTimeout(resolve, 8000); });
-  Promise.all([fonts, Promise.race([progress, cutoff])]).then(() => {
+  Promise.all([fonts, Promise.race([progress, cutoff])]).then(async () => {
     clearTimeout(timer);
-    screen.hidden = true;
-    document.body.classList.remove('startup-active');
-    document.dispatchEvent(new Event('game-ready'));
     const lock = document.getElementById('lock-screen');
+    const resuming = document.body.classList.contains('resuming-backup');
+    const animate = !reducedMotion.matches && !document.documentElement.classList.contains('game-reduce-motion');
+    document.body.classList.remove('startup-active');
+
+    let fade;
+    if (animate) {
+      const easing = 'cubic-bezier(.22, .61, .36, 1)';
+      fade = screen.animate([{ opacity: 1 }, { opacity: 0 }], {
+        duration: resuming ? 200 : 1050, easing, fill: 'forwards',
+      });
+      const animations = [fade];
+      if (!lock.hidden) {
+        lock.inert = true;
+        const controls = lock.querySelector('.title-layout');
+        const clock = lock.querySelector('.lock-clock');
+        animations.push(clock.animate(
+          [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }],
+          { duration: 850, delay: 80, easing, fill: 'backwards' },
+        ), controls.animate(
+          [{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }],
+          { duration: 900, delay: 210, easing, fill: 'backwards' },
+        ));
+      }
+      await Promise.allSettled(animations.map((animation) => animation.finished));
+    }
+    screen.hidden = true;
+    fade?.cancel();
+    lock.inert = false;
+    document.body.classList.remove('resuming-backup');
+    document.dispatchEvent(new Event('game-ready'));
     if (!document.querySelector('dialog[open]') && !lock.hidden && window.matchMedia('(min-width: 761px) and (pointer: fine)').matches) {
-      document.getElementById('computer-code').focus({ preventScroll: true });
+      refreshLockMenu({ focus: true });
     }
   });
 })();
