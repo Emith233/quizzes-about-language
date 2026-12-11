@@ -89,7 +89,9 @@ function openVolunteerForm(values = desk.volunteerForm, readOnly = false) {
     if (field.key === 'contact' || field.multiline) value.colSpan = 3;
     if (row.cells.length === 4 || value.colSpan === 3) row = undefined;
   }
-  sheet.append(title, table);
+  sheet.append(title);
+  if (!readOnly) sheet.append(make('p', 'volunteer-note', '请随意填写。'));
+  sheet.append(table);
   form.replaceChildren(sheet);
   form.onsubmit = (event) => event.preventDefault();
   form.oninput = readOnly ? null : () => {

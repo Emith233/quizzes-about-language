@@ -181,15 +181,17 @@
     const entry = make('details', 'bmail-record');
     if (message.id) entry.dataset.messageId = message.id;
     const isIdentityChallenge = message.id === identity.challenge.id;
+    const sender = isIdentityChallenge ? 'not***@relay-****.cc' : (message.sender || '未记录');
     const meta = make('p', 'bmail-record-meta',
-      '发件人：' + (message.sender || '未记录') + ' · 收件人：' + message.recipient + ' · ' + gameEventTime(message.stamp));
+      '发件人：' + sender + ' · 收件人：' + message.recipient + ' · ' + gameEventTime(message.stamp));
     const heading = make('summary', '', message.subject);
     const lines = message.body.replace(/\r\n/g, '\n').split('\n').filter((line) => line.trim());
     const hasSignature = message.sender === job.sender && lines.at(-1)?.trim() === identity.signature;
     if (hasSignature) lines.pop();
     const body = make('p', 'bmail-record-body', lines.join('\n'));
     if (isIdentityChallenge) body.append(make('strong', '', message.bold), message.ending);
-    if (hasSignature || isIdentityChallenge || message.id === identity.reply.id) body.append('\n\n' + identity.signature);
+    if (isIdentityChallenge) body.append('\n\n代号＊＊');
+    else if (hasSignature || message.id === identity.reply.id) body.append('\n\n' + identity.signature);
     entry.append(heading, meta, body);
     const attachments = make('div', 'attachment-list');
     const task = jobs.get(message.id);
@@ -234,7 +236,7 @@
         }
       });
     }
-    if (view === 'inbox' && message.sender && !message.jobReceipt && (!task || !desk.records[task.index].sealed)) {
+    if (view === 'inbox' && !isIdentityChallenge && message.sender && !message.jobReceipt && (!task || !desk.records[task.index].sealed)) {
       entry.append(button('bmail-link', '回复', () => replyTo(message)));
     }
     return entry;

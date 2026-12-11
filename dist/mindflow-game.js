@@ -59,7 +59,7 @@
       && correctMizuAnswers(mail.attachment.values));
     const updates = {};
     function mark(id, completed, revealed = completed) {
-      updates[id] = { completed: Boolean(completed), revealed: Boolean(completed || revealed) };
+      updates[id] = { completed: Boolean(completed), revealed: Boolean(completed || revealed || MINDFLOW_START_HINTS.has(id)) };
     }
 
     mark('desk', true);
@@ -119,7 +119,7 @@
   }
 
   window.addEventListener('appstore:open', ({ detail }) => {
-    if (detail.id === 'mindflow' && !frame.hasAttribute('src')) frame.src = './mindflow.html?v=2';
+    if (detail.id === 'mindflow' && !frame.hasAttribute('src')) frame.src = './mindflow.html?v=4';
   });
   for (const event of ['appstore:install', 'game:desk-change', 'game:mail-access', 'game:stickies-restore', 'game:bmail-delivery', 'game:bmail-read', 'game:ermian-ledger-found', 'game:yang-chat-completed', 'game:zhou-chat-change']) {
     window.addEventListener(event, sync);

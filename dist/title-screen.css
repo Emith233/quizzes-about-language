@@ -183,6 +183,7 @@ dialog#title-author { width: min(245px, calc(100% - 28px)); }
   color: #314d67;
   font-size: 13px;
 }
+#title-preload-size { margin-top: 8px; color: #4f6071; font-size: 13px; font-variant-numeric: tabular-nums; }
 #title-preload-progress { display: block; width: 100%; margin-top: 12px; accent-color: #315779; }
 #title-preload-status:not(:empty) { margin-top: 6px; color: #4f6071; font-size: 13px; }
 

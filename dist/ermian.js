@@ -111,7 +111,10 @@ const ermianStateKey = 'yubao:ermian-market';
 let ermianMarketQuery = '';
 
 function ermianSessionOpen() {
-  try { return sessionStorage.getItem(ermianVisitKey) === 'yes'; } catch { return false; }
+  if (typeof readSession === 'function') return readSession(ermianVisitKey);
+  try {
+    return (localStorage.getItem(ermianVisitKey) ?? sessionStorage.getItem(ermianVisitKey)) === 'yes';
+  } catch { return false; }
 }
 
 function readErmianState() {

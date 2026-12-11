@@ -158,6 +158,5 @@
     (byId('treehole-entries').querySelector('[aria-current]') ?? search).focus();
   });
   byId('treehole-logout').addEventListener('click', () => setAccess(false));
-  byId('lock-computer').addEventListener('click', () => setAccess(false));
   setAccess(readSession(SESSION) && AppStore.isInstalled('treehole') && Boolean(readDiary().password));
 })();

@@ -13,17 +13,17 @@ const MINDFLOW_NODES = [
   ['new-year-card', ['bid-redaction'], 2280, 225, '跨年贺卡', '邮件07', '写一张新年贺卡吧。'],
   ['e01', ['new-year-card'], 2840, 145, '我们的工作是语言', 'E‑01', '平淡的终点。'],
   ['e02', ['new-year-card', 'yang-evidence'], 2840, 325, '工作结束', 'E‑02', '艰难的终点。'],
-  ['e03', [], 2840, 505, '我们的语言', 'E‑03', '告别。'],
+  ['e03', ['e02'], 2840, 505, '我们的语言', 'E‑03', '告别。'],
 
   // 谜zu与MK共用校内信息，社团资料通向菠菠萝的公开报道。
-  ['volunteer', ['desk'], 320, 425, '校史馆报名表', '济河大学', '校史馆最近在招志愿讲解员。'],
+  ['volunteer', ['desk'], 320, 425, '校史馆报名表', '济河大学', '有好多值得搜索的。'],
   ['volunteer-reply', ['volunteer'], 600, 425, '校史馆报名', '济河大学', '别忘了报名的事。'],
   ['mk-admin', ['volunteer-reply', 'mk-search'], 880, 425, '临时通行', '调查', '有新的可以探索的东西了。'],
   ['mizu-form', ['mk-admin'], 1160, 425, '济大三大未解之谜', '济河大学', '有好多值得搜索的。'],
   ['mizu-solve', ['mizu-form'], 1440, 425, '推理达人', '济河大学', '破解三大未解之谜。'],
-  ['mk-search', ['desk'], 320, 625, '代号MK是谁？', '调查', '有好多值得搜索的。'],
+  ['mk-search', ['desk'], 320, 625, '代号MK是谁？', '调查', '离职者的谜题。'],
   ['mk-challenge', ['mk-admin'], 1160, 625, '不要搞小动作啊', '调查', '新的旧渠道。'],
-  ['mk-identity', ['mk-challenge'], 1440, 625, '代号MK的真实身份', '调查', '分析代号MK的身份。'],
+  ['mk-identity', ['mk-challenge'], 1440, 625, '代号MK的真实身份', '调查', 'ta的身份是？'],
 
   // 三份委托。第二面从迁移公告取得入口，酒店材料也用于举报。
   ['mk-mail-01', ['mk-search'], 600, 825, '另一份工', '另一份工', '提交优品仓情况说明的校对记录。'],
@@ -38,6 +38,8 @@ const MINDFLOW_NODES = [
   ['zhou-games', ['mk-evidence'], 2560, 1225, '周平的陈述', '调查', '当所有的线索指向某人。'],
   ['yang-evidence', ['zhou-games'], 2840, 1225, '真凶', '调查', '向警方提供线索。'],
 ];
+
+const MINDFLOW_START_HINTS = new Set(['volunteer', 'mk-search', 'hotel-news', 'fangtong']);
 
 function mindflowPercent(completed) {
   return Math.round(MINDFLOW_NODES.filter(([id]) => completed(id)).length / MINDFLOW_NODES.length * 100);

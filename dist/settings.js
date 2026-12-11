@@ -19,8 +19,8 @@
   const resetChannel = typeof BroadcastChannel === 'function' ? new BroadcastChannel('yubao:reset-progress') : null;
   const introKey = 'yubao:fullscreen-prompt';
   const backupSession = new Map([
-    ...Object.values(sessionKeys).map((key) => [key, 'yes']),
-    ['yubao:bmail', 'yes'], [ermianVisitKey, 'yes'], [introKey, 'seen'],
+    ...[...persistentSessionKeys].map((key) => [key, 'yes']),
+    [introKey, 'seen'],
   ]);
   const backupType = 'our-work-is-language';
   const defaults = GameAudio.defaults;
@@ -293,12 +293,13 @@
   }
 
   function sessionChanges(values, fromDesktop = false) {
-    return [...backupSession].map(([key, expected]) => ({
-      storage: sessionStorage, key,
-      value: key === sessionKeys.computer
-        ? (fromDesktop ? expected : null)
-        : (values[key] === expected ? expected : null),
-    }));
+    return [...backupSession].flatMap(([key, expected]) => {
+      const value = values[key] === expected || (key === sessionKeys.computer && fromDesktop) ? expected : null;
+      const change = { storage: sessionStorage, key, value };
+      return persistentSessionKeys.has(key)
+        ? [change, { storage: localStorage, key, value: value ?? 'no' }]
+        : [change];
+    });
   }
 
   function restoreBackup(backup, fromDesktop) {
@@ -386,7 +387,8 @@
         [name, JSON.parse(localStorage.getItem(key))]));
       data.settings = state;
       data.clock = gameClockOrigin;
-      const session = Object.fromEntries([...backupSession].filter(([key, value]) => sessionStorage.getItem(key) === value));
+      const session = Object.fromEntries([...backupSession].filter(([key, value]) =>
+        persistentSessionKeys.has(key) ? readSession(key) : sessionStorage.getItem(key) === value));
       const file = new Blob([JSON.stringify({ kind: backupType, version: 2, savedAt: new Date().toISOString(), data, session }, null, 2)], {
         type: 'application/json',
       });
@@ -440,7 +442,9 @@
     if (!restoring && event.data !== 'reset') return;
     try {
       if (!restoring) writeStorage(progressToClear(sessionStorage));
-      else if (event.data.session) writeStorage(sessionChanges(event.data.session));
+      else if (event.data.session) {
+        writeStorage(sessionChanges(event.data.session).filter(({ storage }) => storage === sessionStorage));
+      }
     } finally {
       window.AppStore.cancelDownloads();
       window.location.reload();

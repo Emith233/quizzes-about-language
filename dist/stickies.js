@@ -21,6 +21,12 @@
 老周`,
   };
 
+  const SHAO_HANDOFF_NOTE = {
+    id: 'local-handoff-shao', color: 'yellow', isClosed: true,
+    width: 330, height: 180, content: MAIL_CONTENT.computer.noteLines.join('\n\n'),
+  };
+  const localNotes = [LOCAL_HANDOFF_NOTE, SHAO_HANDOFF_NOTE];
+
   const CHAT_CREDENTIAL_LINES = `微聊账号：${GAME_CHAT_LOGIN.account}\n微聊密码：${GAME_CHAT_LOGIN.password}`;
   const ELEPHANT_CREDENTIAL_LINES = `为校对工作做的笔记都放在 大象笔记 里了⬇️
 账号：${ELEPHANT_NOTES_CONTENT.account}
@@ -32,7 +38,7 @@
       content: `邮箱账号：${MAIL_CONTENT.profile.address}\n邮箱密码：${MAIL_CONTENT.mailbox.password}\n\n${CHAT_CREDENTIAL_LINES}\n\n${ELEPHANT_CREDENTIAL_LINES}`,
     },
   ];
-  const presets = new Map([LOCAL_HANDOFF_NOTE, ...CLOUD_ARCHIVE_NOTES].map((note) => [note.id, note]));
+  const presets = new Map([...localNotes, ...CLOUD_ARCHIVE_NOTES].map((note) => [note.id, note]));
   const STORAGE_KEY = 'yubao-office:stickies';
   const COLORS = { yellow: '黄', blue: '蓝', green: '绿', pink: '粉', purple: '紫', gray: '灰' };
   const MIN_WIDTH = 190;
@@ -44,7 +50,7 @@
   const overview = document.getElementById('sticky-overview');
   const list = document.getElementById('sticky-overview-list');
 
-  let seeded = seedNotes(archive.restored ? presets.values() : [LOCAL_HANDOFF_NOTE]);
+  let seeded = seedNotes(archive.restored ? presets.values() : localNotes);
   const handoffNote = archive.notes.find((note) => note?.id === LOCAL_HANDOFF_NOTE.id);
   const unspacedHandoffContent = LOCAL_HANDOFF_NOTE.content.replace(/\n\n(?=你这个工位|还有就是)/g, '\n');
   if ([previousHandoffContent, unspacedHandoffContent].includes(handoffNote?.content)) {

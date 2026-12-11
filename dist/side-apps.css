@@ -659,32 +659,19 @@
   filter: brightness(.84);
 }
 
-#desktop-shell.camera-reaction-distorted > .desktop {
-  filter: url("#camera-vision-distortion") grayscale(0) contrast(1) brightness(1);
-  transition: filter 850ms ease-in-out;
+#desktop-shell.camera-reaction-distorted {
+  background: #172330 var(--office-wallpaper) var(--office-wallpaper-position) / cover no-repeat;
+  filter: url("#camera-vision-distortion");
 }
 
-#desktop-shell.camera-reaction-unfocused > .desktop {
-  filter: url("#camera-vision-distortion") grayscale(.68) contrast(1.14) brightness(.83);
-  transition-duration: 2s;
-}
-
-#desktop-shell.camera-reaction::before {
+#desktop-shell.camera-reaction-distorted::before {
   content: '';
   position: fixed;
   z-index: 1500;
   inset: 0;
   pointer-events: none;
-  opacity: 0;
+  opacity: var(--camera-vignette-strength, 0);
   background: radial-gradient(ellipse at 50% 43%, #0c0f150d 14%, #0c0f1547 66%, #0c0f1599 100%);
-  backdrop-filter: blur(0);
-  transition: opacity 850ms ease-in-out, backdrop-filter 850ms ease-in-out;
-}
-
-#desktop-shell.camera-reaction-unfocused::before {
-  opacity: 1;
-  backdrop-filter: blur(4px);
-  transition: opacity 2s ease-in-out, backdrop-filter 2s ease-in-out;
 }
 
 .chat-reply-region {

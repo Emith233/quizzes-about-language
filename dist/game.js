@@ -276,13 +276,21 @@ function showImageFile({ key, name, file, alt, imageAspect }) {
   const panel = byId('reference-window');
   panel.classList.remove('greeting-preview');
   fitReferenceImage(panel, imageAspect);
-  const image = byId('reference-image');
+  const image = make('img', 'reference-image');
+  image.id = 'reference-image';
+  image.alt = alt;
+  image.addEventListener('error', () => {
+    if (!image.isConnected || image.hidden) return;
+    image.hidden = true;
+    const text = byId('plain-text');
+    text.textContent = '图片加载失败，请重新打开。';
+    text.hidden = false;
+  }, { once: true });
   byId('plain-text').hidden = true;
   byId('reference-pdf').hidden = true;
   byId('reference-label').textContent = name + '.png';
-  image.alt = alt;
+  byId('reference-image').replaceWith(image);
   image.src = './assets/' + file;
-  image.hidden = false;
   image.parentElement.scrollTo(0, 0);
   openWindow('reference');
   if (key === 'mk-evidence-camera') {

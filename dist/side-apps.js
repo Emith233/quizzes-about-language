@@ -730,7 +730,9 @@
     added: isContact(threads.get('zhou-ping')),
     completed: chatState.zhouStage === threads.get('zhou-ping').story.steps.length,
   });
-  let selected = threads.get(chatState.selected) ?? GAME_CHAT_CONTENT.find(isContact);
+  const savedThread = threads.get(chatState.selected);
+  let selected = savedThread && hasVisibleConversation(savedThread)
+    ? savedThread : GAME_CHAT_CONTENT.find(hasVisibleConversation);
   let shownOnMobile = false;
   const replyDrafts = new Map();
   const incomingTimers = new Map();
@@ -753,9 +755,9 @@
   const searchField = make('label', 'chat-search-field');
   const chatSearch = make('input', 'chat-search');
   chatSearch.type = 'search';
-  chatSearch.placeholder = '输入联系人或聊天关键词';
+  chatSearch.placeholder = '搜索聊天记录';
   chatSearch.autocomplete = 'off';
-  chatSearch.setAttribute('aria-label', '搜索联系人和聊天记录');
+  chatSearch.setAttribute('aria-label', '搜索聊天记录');
   searchField.append(chatIcon('search'), chatSearch);
   const addFriend = chatButton('chat-add', '添加好友', 'plus', () => showAddFriend());
   addFriend.setAttribute('aria-haspopup', 'dialog');
@@ -1094,6 +1096,10 @@
     return control;
   }
 
+  function hasVisibleConversation(profile) {
+    return isContact(profile) && (profile.key !== 'book' || allMessages(profile).length > 0);
+  }
+
   function openConversation(thread, messageIndex) {
     selected = thread;
     shownOnMobile = true;
@@ -1137,10 +1143,10 @@
 
   function renderSearchResults(query) {
     const nameMatches = GAME_CHAT_CONTENT.filter((profile) =>
-      isContact(profile) && normalize(profile.name).includes(query));
+      hasVisibleConversation(profile) && normalize(profile.name).includes(query));
     const people = nameMatches.map((profile) => personRow(profile, () => openConversation(profile)));
     const records = [];
-    for (const thread of GAME_CHAT_CONTENT.filter(isContact)) {
+    for (const thread of GAME_CHAT_CONTENT.filter(hasVisibleConversation)) {
       for (const [index, message] of [...allMessages(thread).entries()].reverse()) {
         if (!normalize(message.text).includes(query)) continue;
         const item = personRow(thread, () => openConversation(thread, index), message.text);
@@ -1161,7 +1167,7 @@
       renderSearchResults(query);
       return;
     }
-    const ordered = GAME_CHAT_CONTENT.filter(isContact)
+    const ordered = GAME_CHAT_CONTENT.filter(hasVisibleConversation)
       .sort((first, second) => (chatState.last[second.key] ?? 0) - (chatState.last[first.key] ?? 0));
     const focusedKey = document.activeElement?.dataset.chatThread;
     chatList.replaceChildren(...ordered.map((thread) => {
@@ -1385,16 +1391,20 @@
 
   function clearCameraDistortion() {
     desktopShell.classList.remove('camera-reaction-distorted');
+    desktopShell.style.removeProperty('--camera-vignette-strength');
   }
 
   function animateCameraDistortion(from, to, duration, warpEnabled) {
     const warp = byId('camera-vision-warp');
+    const blur = byId('camera-vision-blur');
     const red = byId('camera-vision-red');
     const cyan = byId('camera-vision-cyan');
     const startedAt = performance.now();
     const update = (strength) => {
-      const separation = (warpEnabled ? 6 : 3.5) * strength;
-      warp.setAttribute('scale', (warpEnabled ? 22 * strength : 0).toFixed(2));
+      const separation = (warpEnabled ? 8 : 3.5) * strength;
+      warp.setAttribute('scale', (warpEnabled ? 14 * strength : 0).toFixed(2));
+      blur.setAttribute('stdDeviation', ((warpEnabled ? 3.2 : .55) * strength).toFixed(2));
+      desktopShell.style.setProperty('--camera-vignette-strength', (warpEnabled ? strength : .35 * strength).toFixed(2));
       red.setAttribute('dx', separation.toFixed(2));
       cyan.setAttribute('dx', (-separation).toFixed(2));
     };
@@ -1481,12 +1491,7 @@
       });
       await pause(fadeIn);
       distortion.finish();
-      if (animate) {
-        desktopShell.classList.add('camera-reaction-unfocused');
-        await pause(2450);
-        desktopShell.classList.remove('camera-reaction-unfocused');
-        await pause(900);
-      }
+      if (animate) await pause(3350);
 
       const launcher = () => dockButtons.find((button) => button.dataset.app === 'chat' && !button.hidden)
         ?? desktop.querySelector('[data-desktop-icon="chat"]');
@@ -1531,7 +1536,7 @@
       distortion?.cancel();
       finishCameraIntro = undefined;
       cameraDraft = undefined;
-      desktopShell.classList.remove('camera-reaction', 'camera-reaction-unfocused');
+      desktopShell.classList.remove('camera-reaction');
       clearCameraDistortion();
       desktopShell.inert = desktopShell.hidden;
       cameraScenePlaying = false;

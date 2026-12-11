@@ -236,6 +236,7 @@
 .volunteer-window { top: clamp(40px, 9vh, 86px); left: max(12px, calc(50% - 340px)); width: min(680px, calc(100% - 24px)); height: min(700px, calc(100% - 125px)); }
 .volunteer-form { flex: 1; min-height: 0; overflow: auto; padding: clamp(8px, 2.2vw, 24px); background: #e8ebf1; }
 .volunteer-sheet { max-width: 45rem; min-height: 100%; margin-inline: auto; padding: clamp(12px, 3vw, 36px); background: white; color: #202632; border: 1px solid #d3d6dd; font-family: "Volunteer Fangsong", serif; }
+.volunteer-note { margin: 0 0 12px; color: #526074; text-align: center; }
 .volunteer-sheet h2 { margin: 0 0 1.1rem; text-align: center; font: 700 clamp(1.2rem, 3vw, 1.7rem)/1.45 "Volunteer Song", "Volunteer Fangsong", serif; }
 .volunteer-fields { font-family: inherit; width: 100%; border-collapse: collapse; table-layout: fixed; }
 .volunteer-fields :is(th, td) { border: 1px solid #8c97a8; padding: .35rem .45rem; font-size: .875rem; }

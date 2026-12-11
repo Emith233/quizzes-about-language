@@ -2,7 +2,7 @@ importScripts('./preload-assets.js');
 
 const cachePrefix = 'yubao-preload-';
 const cacheName = cachePrefix + GAME_PRELOAD.version;
-const assetPaths = new Set(GAME_PRELOAD.paths.map(path => new URL(path, self.registration.scope).href));
+const assetPaths = new Set(Object.keys(GAME_PRELOAD.assets).map(path => new URL(path, self.registration.scope).href));
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (event) => {
@@ -15,7 +15,7 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const { request } = event;
-  if (request.method !== 'GET' || request.cache === 'reload' || request.headers.has('range') || !assetPaths.has(request.url)) return;
+  if (request.method !== 'GET' || ['reload', 'no-cache'].includes(request.cache) || request.headers.has('range') || !assetPaths.has(request.url)) return;
   event.respondWith((async () => {
     try {
       const response = await caches.match(request, { cacheName });

@@ -10,20 +10,31 @@ const chatAccount = byId('chat-account');
 const chatPassword = byId('chat-password');
 const chatLoginError = byId('chat-login-error');
 
+const sessionKeys = { computer: 'yubao:computer', mail: 'yubao:mail', chat: 'yubao:chat' };
+const persistentSessionKeys = new Set([
+  ...Object.values(sessionKeys), 'yubao:bmail', 'yubao:elephant-notes', 'yubao:treehole', ermianVisitKey,
+]);
+
 function readSession(key) {
+  if (persistentSessionKeys.has(key)) {
+    try {
+      const saved = localStorage.getItem(key);
+      if (saved !== null) return saved === 'yes';
+      if (sessionStorage.getItem(key) === 'yes') localStorage.setItem(key, 'yes');
+    } catch {}
+  }
   try { return sessionStorage.getItem(key) === 'yes'; } catch { return false; }
 }
 
 function writeSession(key, allowed) {
+  if (persistentSessionKeys.has(key)) {
+    try { localStorage.setItem(key, allowed ? 'yes' : 'no'); } catch {}
+  }
   try {
     if (allowed) sessionStorage.setItem(key, 'yes');
     else sessionStorage.removeItem(key);
-  } catch {
-    // Browsers can deny session storage for private contexts.
-  }
+  } catch {}
 }
-
-const sessionKeys = { computer: 'yubao:computer', mail: 'yubao:mail', chat: 'yubao:chat' };
 
 function hasGameProgress() {
   return Boolean(desk.started || desk.ending || readSession(sessionKeys.computer) || desk.mailSignedIn || desk.firstWorkMailAt
@@ -281,7 +292,14 @@ document.addEventListener('keydown', (event) => {
   }
 });
 
-byId('continue-game').addEventListener('click', () => byId('computer-code').focus());
+byId('continue-game').addEventListener('click', () => {
+  if (readSession(sessionKeys.computer)) {
+    enterDesktop();
+    scheduleEnding();
+  } else {
+    byId('computer-code').focus();
+  }
+});
 const resumingBackup = readSession(resumeDesktopKey) && readSession(sessionKeys.computer);
 writeSession(resumeDesktopKey, false);
 if (resumingBackup) {
@@ -290,7 +308,6 @@ if (resumingBackup) {
   document.addEventListener('game-ready', () => scheduleEnding(), { once: true });
 } else {
   showComputer(false);
-  writeSession(sessionKeys.computer, false);
 }
 setMailAccess(readSession(sessionKeys.mail));
 setChatAccess(readSession(sessionKeys.chat));

@@ -9,8 +9,8 @@
   <link rel="stylesheet" href="./ui-glyphs.css">
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./office.css">
-  <link rel="stylesheet" href="./file-ui.css">
-  <link rel="stylesheet" href="./side-apps.css?v=4">
+  <link rel="stylesheet" href="./file-ui.css?v=2">
+  <link rel="stylesheet" href="./side-apps.css?v=5">
   <link rel="stylesheet" href="./mizu.css">
   <link rel="stylesheet" href="./story-browser.css">
   <link rel="stylesheet" href="./mk-pages.css">
@@ -29,7 +29,7 @@
   <link rel="stylesheet" href="./elephant-notes.css">
   <link rel="stylesheet" href="./treehole.css">
   <link rel="stylesheet" href="./desktop-theme.css">
-  <link rel="stylesheet" href="./title-screen.css">
+  <link rel="stylesheet" href="./title-screen.css?v=2">
   <link rel="stylesheet" href="./endings.css">
   <script src="./focus-input.js?v=2" defer></script>
   <script src="./game-audio.js?v=13" defer></script>
@@ -42,35 +42,35 @@
   <script src="./icons.js" defer></script>
   <script src="./app-store-catalog.js" defer></script>
   <script src="./app-store.js" defer></script>
-  <script src="./elephant-notes-content.js" defer></script>
-  <script src="./stickies.js" defer></script>
-  <script src="./volunteer.js" defer></script>
+  <script src="./elephant-notes-content.js?v=2" defer></script>
+  <script src="./stickies.js?v=2" defer></script>
+  <script src="./volunteer.js?v=2" defer></script>
   <script src="./mizu.js" defer></script>
-  <script src="./game.js" defer></script>
+  <script src="./game.js?v=2" defer></script>
   <script src="./cognitive-bias.js" defer></script>
   <script src="./mail.js" defer></script>
   <script src="./university-content.js" defer></script>
   <script src="./story-browser-content.js" defer></script>
   <script src="./story-browser.js" defer></script>
-  <script src="./ermian.js" defer></script>
+  <script src="./ermian.js?v=2" defer></script>
   <script src="./side-content.js?v=2" defer></script>
   <script src="./university-campus-content.js" defer></script>
   <script src="./university-campus.js" defer></script>
   <script src="./university.js" defer></script>
   <script src="./document-fonts.js" defer></script>
   <script src="./startup.js" defer></script>
-  <script src="./preload-assets.js" defer></script>
-  <script src="./title-tools.js" defer></script>
-  <script src="./side-apps.js?v=9" defer></script>
-  <script src="./session.js?v=4" defer></script>
+  <script src="./preload-assets.js?v=2" defer></script>
+  <script src="./title-tools.js?v=2" defer></script>
+  <script src="./side-apps.js?v=11" defer></script>
+  <script src="./session.js?v=5" defer></script>
   <script src="./endings.js?v=4" defer></script>
-  <script src="./bmail.js" defer></script>
-  <script src="./elephant-notes.js" defer></script>
+  <script src="./bmail.js?v=2" defer></script>
+  <script src="./elephant-notes.js?v=2" defer></script>
   <script src="./treehole-content.js" defer></script>
-  <script src="./treehole.js" defer></script>
-  <script src="./mindflow-nodes.js?v=2" defer></script>
-  <script src="./mindflow-game.js?v=2" defer></script>
-  <script src="./settings.js?v=4" defer></script>
+  <script src="./treehole.js?v=2" defer></script>
+  <script src="./mindflow-nodes.js?v=4" defer></script>
+  <script src="./mindflow-game.js?v=4" defer></script>
+  <script src="./settings.js?v=5" defer></script>
 </head>
 <body class="startup-active">
   <section class="startup-screen" id="startup-screen" aria-label="游戏启动">
@@ -154,6 +154,7 @@
     </header>
     <div class="title-tool-body">
       <p>提前下载游戏的图片、音频和字体。</p>
+      <p id="title-preload-size"></p>
       <progress id="title-preload-progress" aria-label="预加载进度" hidden></progress>
       <p id="title-preload-status" role="status"></p>
     </div>
@@ -169,8 +170,9 @@
     <filter id="camera-vision-distortion" x="-2%" y="-2%" width="104%" height="104%" color-interpolation-filters="sRGB">
       <feTurbulence type="fractalNoise" baseFrequency=".004 .025" numOctaves="1" seed="9" result="warp"/>
       <feDisplacementMap id="camera-vision-warp" in="SourceGraphic" in2="warp" scale="0" xChannelSelector="R" yChannelSelector="G" result="distorted"/>
-      <feColorMatrix in="distorted" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="red"/>
-      <feColorMatrix in="distorted" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0" result="cyan"/>
+      <feGaussianBlur id="camera-vision-blur" in="distorted" stdDeviation="0" result="defocused"/>
+      <feColorMatrix in="defocused" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="red"/>
+      <feColorMatrix in="defocused" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0" result="cyan"/>
       <feOffset id="camera-vision-red" in="red" dx="0" result="red-shifted"/>
       <feOffset id="camera-vision-cyan" in="cyan" dx="0" result="cyan-shifted"/>
       <feBlend in="red-shifted" in2="cyan-shifted" mode="screen"/>
@@ -754,9 +756,9 @@
   </main>
 
   <div class="desktop-notices" id="desktop-notices">
+    <div class="achievement-notices" id="achievement-notices" role="status"></div>
     <div class="mail-arrival" id="mail-arrival" role="status"></div>
     <div class="chat-reminder-region" id="chat-reminders" aria-live="polite"></div>
-    <div class="achievement-notices" id="achievement-notices" role="status"></div>
   </div>
   <nav class="dock" aria-label="程序坞">
     <button type="button" data-app="mail" title="邮件" aria-label="邮件"><span class="app-icon app-mail artwork-icon" aria-hidden="true"><img src="./assets/app-icons/mail.svg" alt="" draggable="false"><span class="dock-badge" id="mail-unread" data-app-unread="mail" hidden></span></span><span class="dock-label">邮件</span></button>

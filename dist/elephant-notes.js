@@ -120,6 +120,5 @@
     setAccess(false);
     accountField.focus();
   });
-  byId('lock-computer').addEventListener('click', () => setAccess(false));
   setAccess(loggedIn);
 })();
