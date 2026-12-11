@@ -1,6 +1,6 @@
 // Bundled images, audio, fonts and document assets for manual preloading.
 const GAME_PRELOAD = {
-  "version": "cded9ee5742b120b",
+  "version": "97d2303f5ff4f056",
   "assets": {
     "./assets/app-icons/archive-pro.svg": 1046,
     "./assets/app-icons/bmail.svg": 825,
@@ -47,6 +47,7 @@ const GAME_PRELOAD = {
     "./assets/chat-files/zhou-ping-statement-1.webp": 92574,
     "./assets/chat-files/zhou-ping-statement-2.webp": 137478,
     "./assets/chat-files/zhou-ping-statement.pdf": 318885,
+    "./assets/chat-shao.webp": 953296,
     "./assets/chat-xu.webp": 928418,
     "./assets/chat-yang.webp": 47890,
     "./assets/chat-zhou-ping.webp": 13534,

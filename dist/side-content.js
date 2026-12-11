@@ -337,6 +337,13 @@ const GAME_CHAT_CONTENT = [
     },
   },
   {
+    key: 'kk', name: 'KK', icon: 'K', tint: 'plum', avatar: './assets/chat-shao.webp',
+    messages: [
+      { time: '之前', text: '夏夏，你不用担心我，安心工作就好' },
+      { from: 'self', time: '之前', text: '好，周末我就回去' },
+    ],
+  },
+  {
     key: 'zhou-ping', name: '周平校对', icon: '周', tint: 'blue', avatar: './assets/chat-zhou-ping.webp',
     handle: 'zp11mecha', availableToAdd: true, messages: [],
     story: {

@@ -1408,19 +1408,19 @@
   function clearCameraDistortion() {
     desktopShell.classList.remove('camera-reaction-distorted');
     desktopShell.style.removeProperty('--camera-vignette-strength');
+    desktopShell.style.removeProperty('--camera-blur');
+    desktopShell.style.removeProperty('--camera-color');
   }
 
-  function animateCameraDistortion(from, to, duration, warpEnabled) {
-    const warp = byId('camera-vision-warp');
-    const blur = byId('camera-vision-blur');
+  function animateCameraDistortion(from, to, duration, withMotion) {
     const red = byId('camera-vision-red');
     const cyan = byId('camera-vision-cyan');
     const startedAt = performance.now();
+    desktopShell.style.setProperty('--camera-color', 'url("#camera-vision-distortion")');
     const update = (strength) => {
-      const separation = (warpEnabled ? 8 : 3.5) * strength;
-      warp.setAttribute('scale', (warpEnabled ? 14 * strength : 0).toFixed(2));
-      blur.setAttribute('stdDeviation', ((warpEnabled ? 3.2 : .55) * strength).toFixed(2));
-      desktopShell.style.setProperty('--camera-vignette-strength', (warpEnabled ? strength : .35 * strength).toFixed(2));
+      const separation = (withMotion ? 7 : 3.5) * strength;
+      desktopShell.style.setProperty('--camera-blur', ((withMotion ? 2.2 : .5) * strength).toFixed(2) + 'px');
+      desktopShell.style.setProperty('--camera-vignette-strength', (withMotion ? strength : .35 * strength).toFixed(2));
       red.setAttribute('dx', separation.toFixed(2));
       cyan.setAttribute('dx', (-separation).toFixed(2));
     };
@@ -1522,7 +1522,7 @@
       const contact = () => chatList.querySelector('[data-chat-thread="maomi"]');
       contact()?.scrollIntoView({ block: 'nearest' });
       if (!await clickDuringScene(contact)) openConversation(cameraThread);
-      await pause(animate ? 290 : 130);
+      await pause(animate ? 650 : 130);
       distortion = animateCameraDistortion(1, 0, animate ? 2150 : 900, animate);
       if (animate) {
         await typeDraft(unsentDraft);
@@ -1629,7 +1629,7 @@
     if (thread === selected) showNewMessage(message);
     updateChatBadge();
     if (!chatInForeground()) showChatReminder(thread, pending.text);
-    playChatSound();
+    NotificationSound.play('chat');
     continueChatStory(thread, story, pending.nextStage);
   }
 
@@ -1711,25 +1711,6 @@
     notification.append(avatar(thread), copy);
     reminderRegion.replaceChildren(notification);
     reminderTimer = setTimeout(hideChatReminder, 4600);
-  }
-
-  function playChatSound() {
-    const output = GameAudio.effects;
-    const audio = output?.context;
-    if (audio?.state !== 'running') return;
-    const now = audio.currentTime;
-    for (const [index, frequency] of [659.25, 880].entries()) {
-      const oscillator = audio.createOscillator();
-      const envelope = audio.createGain();
-      const start = now + index * .09;
-      oscillator.frequency.value = frequency;
-      envelope.gain.setValueAtTime(0.0001, start);
-      envelope.gain.exponentialRampToValueAtTime(.13, start + .016);
-      envelope.gain.exponentialRampToValueAtTime(.0001, start + .19);
-      oscillator.connect(envelope).connect(output);
-      oscillator.start(start);
-      oscillator.stop(start + .2);
-    }
   }
 
   function receivedChatMail(number) {

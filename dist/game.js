@@ -797,7 +797,9 @@ function renderGreetingCard(record) {
   field.setAttribute('aria-label', '贺词正文');
   field.readOnly = record.sealed;
   if (!record.sealed) {
-    field.placeholder = '输入贺词';
+    const hint = '（请随意填写，不影响结局）';
+    field.placeholder = '输入贺词\n' + hint;
+    field.setAttribute('aria-description', hint);
     field.addEventListener('input', () => {
       record.greetingText = field.value;
       if (!saveDesk()) announce('贺词未能保存在本机。');

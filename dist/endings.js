@@ -72,7 +72,8 @@ function openEndingScreen(id) {
   byId('ending-title').textContent = '「' + endingTitles[id] + '」';
   byId('ending-resume').textContent = id === 'E-03' ? '关闭时光机' : '回到贺卡任务开始前';
   endingScreen.showModal();
-  Achievements.unlock(id);
+  NotificationSound.play('ending');
+  Achievements.unlock(id, { sound: false });
 }
 
 function reachEnding(id) {

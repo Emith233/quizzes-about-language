@@ -83,7 +83,7 @@ const MAIL_CONTENT = {
     id: 'mk-evidence-mail',
     sender: 'notice_09@relay-mail.cc',
     subject: '朋友，你会喜欢我的发现的',
-    body: '嘿，你在第二面查到那个台账了嘛，这可是我帮你的证明呢朋友。\n我知道你想看什么，自己下载附件看看吧，不单单只是台账哦。\n\n代号MK',
+    body: '嘿，你在第二面查到那个台账了嘛，这可是我帮你的证明呢朋友。\n我知道你想看什么，自己下载附件看看吧，不单单只是台账哦。\n\n（哦对了，我金盆洗手了哦，以后别来找我，看在我帮你的份上，也别告发我呗）\n\n代号MK',
     images: [
       { key: 'mk-evidence-ledger', name: '台账_202212_02', file: 'mk-ledger-202212.png', alt: '2022 年 12 月货物登记台账', imageAspect: 1448 / 1086 },
       { key: 'mk-evidence-camera', name: '20221211_删除监控恢复', file: 'mk-camera-20221211.png', alt: '2022 年 12 月 11 日码头监控画面，木箱正在翻过栏杆', imageAspect: 1446 / 1087 },

@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./office.css">
   <link rel="stylesheet" href="./file-ui.css?v=2">
-  <link rel="stylesheet" href="./side-apps.css?v=5">
+  <link rel="stylesheet" href="./side-apps.css?v=6">
   <link rel="stylesheet" href="./mizu.css">
   <link rel="stylesheet" href="./story-browser.css">
   <link rel="stylesheet" href="./mk-pages.css">
@@ -33,12 +33,12 @@
   <link rel="stylesheet" href="./endings.css">
   <script src="./focus-input.js?v=2" defer></script>
   <script src="./game-audio.js?v=14" defer></script>
-  <script src="./notification-sounds.js?v=8" defer></script>
+  <script src="./notification-sounds.js?v=9" defer></script>
   <script src="./cases.js" defer></script>
-  <script src="./mail-content.js?v=2" defer></script>
+  <script src="./mail-content.js?v=3" defer></script>
   <script src="./game-clock.js" defer></script>
   <script src="./desktop.js" defer></script>
-  <script src="./achievements.js?v=2" defer></script>
+  <script src="./achievements.js?v=3" defer></script>
   <script src="./icons.js" defer></script>
   <script src="./app-store-catalog.js" defer></script>
   <script src="./app-store.js" defer></script>
@@ -46,25 +46,25 @@
   <script src="./stickies.js?v=2" defer></script>
   <script src="./volunteer.js?v=2" defer></script>
   <script src="./mizu.js" defer></script>
-  <script src="./game.js?v=2" defer></script>
+  <script src="./game.js?v=3" defer></script>
   <script src="./cognitive-bias.js" defer></script>
   <script src="./mail.js?v=2" defer></script>
   <script src="./university-content.js" defer></script>
   <script src="./story-browser-content.js" defer></script>
   <script src="./story-browser.js" defer></script>
   <script src="./ermian.js?v=3" defer></script>
-  <script src="./side-content.js?v=2" defer></script>
+  <script src="./side-content.js?v=3" defer></script>
   <script src="./university-campus-content.js" defer></script>
   <script src="./university-campus.js" defer></script>
   <script src="./university.js" defer></script>
   <script src="./document-fonts.js" defer></script>
   <script src="./startup.js" defer></script>
-  <script src="./preload-assets.js?v=2" defer></script>
+  <script src="./preload-assets.js?v=3" defer></script>
   <script src="./title-tools.js?v=2" defer></script>
-  <script src="./side-apps.js?v=12" defer></script>
+  <script src="./side-apps.js?v=13" defer></script>
   <script src="./session.js?v=5" defer></script>
-  <script src="./endings.js?v=4" defer></script>
-  <script src="./bmail.js?v=3" defer></script>
+  <script src="./endings.js?v=5" defer></script>
+  <script src="./bmail.js?v=4" defer></script>
   <script src="./elephant-notes.js?v=2" defer></script>
   <script src="./treehole-content.js?v=2" defer></script>
   <script src="./treehole.js?v=2" defer></script>
@@ -168,11 +168,8 @@
 
   <svg class="camera-vision-filter" width="0" height="0" aria-hidden="true">
     <filter id="camera-vision-distortion" x="-2%" y="-2%" width="104%" height="104%" color-interpolation-filters="sRGB">
-      <feTurbulence type="fractalNoise" baseFrequency=".004 .025" numOctaves="1" seed="9" result="warp"/>
-      <feDisplacementMap id="camera-vision-warp" in="SourceGraphic" in2="warp" scale="0" xChannelSelector="R" yChannelSelector="G" result="distorted"/>
-      <feGaussianBlur id="camera-vision-blur" in="distorted" stdDeviation="0" result="defocused"/>
-      <feColorMatrix in="defocused" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="red"/>
-      <feColorMatrix in="defocused" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0" result="cyan"/>
+      <feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="red"/>
+      <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0" result="cyan"/>
       <feOffset id="camera-vision-red" in="red" dx="0" result="red-shifted"/>
       <feOffset id="camera-vision-cyan" in="cyan" dx="0" result="cyan-shifted"/>
       <feBlend in="red-shifted" in2="cyan-shifted" mode="screen"/>
@@ -1324,7 +1321,7 @@
     <iframe class="browser-archived-page" data-time-machine src="./time-machine.html?v=2" title="时光机" sandbox="allow-scripts allow-forms"></iframe>
   </template>
   <template id="browser-template-carrot-gaze">
-    <iframe class="browser-archived-page" data-carrot-gaze src="./carrot.html" title="胡萝卜注视着你" sandbox="allow-scripts" allow="autoplay *"></iframe>
+    <iframe class="browser-archived-page" data-carrot-gaze src="./carrot.html?v=2" title="胡萝卜注视着你" sandbox="allow-scripts" allow="autoplay *"></iframe>
   </template>
   <template id="browser-template-mizu-puzzles">
     <article class="mizu-page mizu-puzzles">

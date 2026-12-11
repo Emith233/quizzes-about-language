@@ -139,9 +139,9 @@ const Achievements = (() => {
     results.replaceChildren(...cards);
   }
 
-  function showNotice(item) {
+  function showNotice(item, sound) {
     if (!desktopNotificationsAvailable() || endingDialog.open) {
-      pendingNotices.push(item);
+      pendingNotices.push({ item, sound });
       return;
     }
     const notice = element('div', 'achievement-notice', '');
@@ -151,6 +151,7 @@ const Achievements = (() => {
     copy.append(element('span', 'achievement-notice-label', '成就已解锁'), element('strong', '', item.title));
     notice.append(icon, copy);
     notices.append(notice);
+    if (sound) NotificationSound.play('achievement');
 
     setTimeout(() => {
       notice.classList.add('is-leaving');
@@ -161,7 +162,9 @@ const Achievements = (() => {
   }
 
   function flushPendingNotices() {
-    if (desktopNotificationsAvailable() && !endingDialog.open) pendingNotices.splice(0).forEach(showNotice);
+    if (desktopNotificationsAvailable() && !endingDialog.open) {
+      for (const { item, sound } of pendingNotices.splice(0)) showNotice(item, sound);
+    }
   }
 
   endingDialog.addEventListener('close', flushPendingNotices);
@@ -170,7 +173,7 @@ const Achievements = (() => {
     else notices.replaceChildren();
   });
 
-  function unlock(id, { notify = true } = {}) {
+  function unlock(id, { notify = true, sound = true } = {}) {
     const item = byAchievementId.get(id);
     if (!item || unlocked.has(id)) return false;
     for (const savedId of readUnlocked()) unlocked.add(savedId);
@@ -185,7 +188,7 @@ const Achievements = (() => {
       // Keep the unlock available for the current session if storage is denied.
     }
     render();
-    if (notify) showNotice(item);
+    if (notify) showNotice(item, sound);
     return true;
   }
 

@@ -6,11 +6,44 @@ const NotificationSound = (() => {
     },
     mail: { notes: [[660, 0], [880, 0.11]], volume: 0.075 },
     download: { notes: [[392, 0], [784, 0, 0.13]], volume: 0.052, attack: 0.014, decay: 0.155 },
+    chat: { notes: [[659.25, 0], [880, .09]], volume: .13, attack: .016, decay: .19 },
+    achievement: { notes: [[783.99, 0, .65], [987.77, .075], [1174.66, .16, .75]], volume: .062, decay: .3 },
+    ending: {
+      notes: [[523.25, 0, .75], [392, .14, .72], [329.63, .29, .54]],
+      volume: .108, attack: .06, decay: .72, room: .28,
+    },
   };
+  const achievementDelay = 150;
+  let achievementTimer;
+  let otherSoundUntil = 0;
+
   function play(name, options) {
-    const canPlay = () => name === 'unlock' || desktopNotificationsAvailable();
+    if (name === 'achievement') {
+      if (achievementTimer !== undefined) return;
+      achievementTimer = setTimeout(() => {
+        achievementTimer = undefined;
+        if (performance.now() >= otherSoundUntil) playSound(name);
+      }, achievementDelay);
+      return;
+    }
+    if (name !== 'unlock' && !desktopNotificationsAvailable()) return;
+    clearTimeout(achievementTimer);
+    achievementTimer = undefined;
+    const preset = tones[name];
+    const duration = name === 'cameraRinging' ? (options?.duration ?? 6.75)
+      : preset.notes.at(-1)[1] + (preset.decay ?? .19);
+    otherSoundUntil = Math.max(otherSoundUntil, performance.now() + duration * 1000);
+    return playSound(name, options, duration);
+  }
+
+  function playSound(name, options, duration = 0) {
+    const canPlay = () => (name === 'unlock' || desktopNotificationsAvailable())
+      && (name !== 'achievement' || performance.now() >= otherSoundUntil);
     if (!canPlay()) return;
-    const start = name === 'cameraRinging' ? () => cameraRinging(options) : () => chime(tones[name]);
+    const start = () => {
+      if (duration) otherSoundUntil = Math.max(otherSoundUntil, performance.now() + duration * 1000);
+      return name === 'cameraRinging' ? cameraRinging(options) : chime(tones[name]);
+    };
     const ready = GameAudio.prepare();
     if (GameAudio.effects?.context.state === 'running') {
       return start();

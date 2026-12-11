@@ -158,8 +158,8 @@
 :is(.browser-tab-close, .browser-bookmark-remove) .ui-icon { --ui-icon-size: 13px; }
 .browser-tab-close:hover { color: #263a52; background: #dce6f0; }
 .browser-tab-pick:focus-visible, .browser-tab-close:focus-visible { outline-offset: -2px; }
-.browser-tabs :is(.browser-tab-new, .browser-tabs-toggle) { width: var(--browser-tab-control-width); min-height: 34px; border: 1px solid transparent; border-radius: 7px; }
-.browser-tabs :is(.browser-tab-new:hover, .browser-tabs-toggle:hover, .browser-tabs-toggle[aria-expanded="true"]) { border-color: #bacadd; background: #f8fbff; }
+.browser-tabs :is(.browser-tab-new, .browser-tabs-toggle) { width: var(--browser-tab-control-width); min-height: 34px; }
+.browser-tabs-toggle[aria-expanded="true"] { background: #e4e5e9; }
 .browser-tabs-overview {
   position: absolute;
   inset-block-start: calc(100% + 5px);
@@ -661,7 +661,15 @@
 
 #desktop-shell.camera-reaction-distorted {
   background: #172330 var(--office-wallpaper) var(--office-wallpaper-position) / cover no-repeat;
-  filter: url("#camera-vision-distortion");
+}
+
+.camera-reaction-distorted :is(.reference-window, .chat-window).in-front,
+.camera-reaction-distorted > :is(.menu-bar, .dock) {
+  filter: var(--camera-color);
+}
+
+.camera-reaction-distorted > :is(.menu-bar, .dock) {
+  backdrop-filter: none;
 }
 
 #desktop-shell.camera-reaction-distorted::before {
@@ -671,6 +679,7 @@
   inset: 0;
   pointer-events: none;
   opacity: var(--camera-vignette-strength, 0);
+  backdrop-filter: blur(var(--camera-blur, 0px));
   background: radial-gradient(ellipse at 50% 43%, #0c0f150d 14%, #0c0f1547 66%, #0c0f1599 100%);
 }
 
