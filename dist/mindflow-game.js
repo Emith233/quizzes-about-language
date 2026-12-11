@@ -119,7 +119,7 @@
   }
 
   window.addEventListener('appstore:open', ({ detail }) => {
-    if (detail.id === 'mindflow' && !frame.hasAttribute('src')) frame.src = './mindflow.html?v=5';
+    if (detail.id === 'mindflow' && !frame.hasAttribute('src')) frame.src = './mindflow.html?v=6';
   });
   for (const event of ['appstore:install', 'game:desk-change', 'game:mail-access', 'game:stickies-restore', 'game:bmail-delivery', 'game:bmail-read', 'game:ermian-ledger-found', 'game:yang-chat-completed', 'game:zhou-chat-change']) {
     window.addEventListener(event, sync);

@@ -914,7 +914,7 @@
       layer.innerHTML = '';
 
       mapStoryNodes().forEach(node => {
-        const isLocked = !node.revealed && !MINDFLOW_START_HINTS.has(node.id);
+        const isLocked = !node.revealed;
         const isNew = isNodeNew(node);
         const el = document.createElement('div');
         const appearance = node.completed ? 'completed' : isLocked ? 'locked' : 'active';
