@@ -72,15 +72,25 @@
   let diaryReadingDeadline;
   let diaryReadingTimer;
 
+  function cancelDiaryReading() {
+    if (diaryReadingDeadline === undefined) return;
+    diaryReadingDeadline = undefined;
+    clearTimeout(diaryReadingTimer);
+    GameAudio.setSecretEnding(false);
+  }
+
   function finishDiaryReading() {
     clearTimeout(diaryReadingTimer);
     if (diaryReadingDeadline === undefined) return;
+    const readingInForeground = !document.hidden && !desktopShell.inert && !browserPanel.hidden
+      && frontWindow === browserPanel;
+    GameAudio.setSecretEnding(readingInForeground);
     const remaining = diaryReadingDeadline - Date.now();
     if (remaining > 0) {
       diaryReadingTimer = setTimeout(finishDiaryReading, remaining);
       return;
     }
-    if (document.hidden || desktopShell.inert || browserPanel.hidden || frontWindow !== browserPanel) return;
+    if (!readingInForeground) return;
     const shown = showSecretEnding(() => {
       if (activeTab().index > 0) travel(-1);
       else navigate({ type: 'start' });
@@ -103,12 +113,18 @@
       desk.timeMachineSignedIn = signedIn;
       saveDesk();
     } else if (type === 'time-machine:secret-opened' && desk.timeMachineSignedIn === true && typeof open === 'boolean') {
-      diaryReadingDeadline = open ? Date.now() + 10000 : undefined;
-      if (open && desk.timeMachineSecretOpenedAt === undefined) {
-        desk.timeMachineSecretOpenedAt = Date.now();
+      if (!open) {
+        cancelDiaryReading();
+        return;
+      }
+      const openedAt = Date.now();
+      diaryReadingDeadline = openedAt + 5000;
+      finishDiaryReading();
+      Achievements.unlock('E-03');
+      if (desk.timeMachineSecretOpenedAt === undefined) {
+        desk.timeMachineSecretOpenedAt = openedAt;
         saveDesk();
       }
-      finishDiaryReading();
     }
   });
   window.addEventListener('message', (event) => {
@@ -597,8 +613,7 @@
   }
 
   function renderBrowser() {
-    diaryReadingDeadline = undefined;
-    clearTimeout(diaryReadingTimer);
+    cancelDiaryReading();
     overlayHost.replaceChildren();
     browserBody.inert = false;
     const browserHistory = activeTab();

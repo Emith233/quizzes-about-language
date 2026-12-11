@@ -628,6 +628,7 @@
       --radar-hotel: #c79b9d;
       --radar-logistics: #92abc0;
       --radar-shared: #96a598;
+      --radar-endings: var(--radar-shared);
     }
     [data-route="work"] { --route-color: var(--radar-work); }
     [data-route="mizu"] { --route-color: var(--radar-mizu); }
@@ -635,7 +636,7 @@
     [data-route="commission"] { --route-color: var(--radar-commission); }
     [data-route="hotel"] { --route-color: var(--radar-hotel); }
     [data-route="logistics"] { --route-color: var(--radar-logistics); }
-    [data-route="shared"] { --route-color: var(--radar-shared); }
+    [data-route="shared"], [data-route="endings"] { --route-color: var(--radar-shared); }
     .mind-node.route-context { opacity: .65; }
     .mind-node.status-new .node-top::after {
       content: ''; display: inline-block; width: 7px; height: 7px; min-width: 0; min-height: 0;
@@ -756,7 +757,7 @@
     </main>
   </div>
 
-  <script src="./mindflow-nodes.js"></script>
+  <script src="./mindflow-nodes.js?v=2"></script>
   <script>
     const STORAGE_KEY = 'yubao-office:mindflow-notes';
     const localFile = location.protocol === 'file:';
@@ -851,6 +852,7 @@
     }
 
     function mapStoryNodes() {
+      if (state.route === 'endings') return state.nodes.filter(node => matchesRoute(node));
       const visible = visibleStoryNodes();
       if (state.route === 'all') return visible;
       const own = visible.filter(matchesRoute);
@@ -922,7 +924,7 @@
             <span class="node-tag">${node.completed ? '✓ 已完成' : '未完成'}</span>
           </div>
           <div class="node-title">${escapeHtml(storyTitle(node))}</div>
-          ${node.completed ? `<div class="node-summary">${escapeHtml(node.category)}</div>` : ''}
+          ${node.completed || state.route === 'endings' ? `<div class="node-summary">${escapeHtml(node.category)}</div>` : ''}
           ${!isLocked && node.userNote.trim() ? `
             <div class="node-note-indicator">
               <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
@@ -1316,7 +1318,8 @@
       locateButton.textContent = unread.length ? '新进度 · ' + unread.length : '';
       for (const [route, , [firstId]] of MINDFLOW_ROUTES) {
         const button = routeButtons.get(route);
-        button.hidden = route !== 'all' && !state.nodes.some(node => node.id === firstId && node.revealed);
+        button.hidden = route !== 'all' && route !== 'endings'
+          && !state.nodes.some(node => node.id === firstId && node.revealed);
         const hasNew = unread.some(node => matchesRoute(node, route));
         button.classList.toggle('has-new', hasNew);
         button.setAttribute('aria-pressed', String(state.route === route));

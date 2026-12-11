@@ -54,6 +54,7 @@ const MINDFLOW_ROUTES = [
   ['hotel', '酒店调查', ['hotel-news', 'hotel-colleague', 'yang-chat']],
   ['logistics', '物流调查', ['fangtong', 'ermian-ledger']],
   ['shared', '父亲的踪迹', ['mk-evidence', 'yang-chat', 'zhou-games', 'yang-evidence', 'e02', 'e03']],
+  ['endings', '结局', ['e01', 'e02', 'e03']],
 ];
 
 function mindflowRoutes(id) {

@@ -294,6 +294,7 @@ const GameAudio = (() => {
   }
 
   function setSecretEnding(active) {
+    if (active === secretEndingReached) return;
     secretEndingReached = active;
     syncDesktopAccess();
   }
