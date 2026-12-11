@@ -45,7 +45,7 @@ function setGameAvatar(target, path) {
   const screen = document.getElementById('startup-screen');
   const bar = document.getElementById('startup-progress');
   const label = document.getElementById('startup-percent');
-  const particles = document.querySelector('.lock-particles');
+  let particles = document.querySelector('.lock-particles');
   particles.classList.toggle('is-warm', Achievements.hasUnlocked('E-03'));
   window.addEventListener('game:achievement-unlocked', ({ detail }) => {
     if (detail === 'E-03') particles.classList.add('is-warm');
@@ -72,6 +72,26 @@ function setGameAvatar(target, path) {
     motes.append(mote);
   }
   particles.append(motes);
+
+  let particleRefreshTimer;
+  function scheduleParticleRefresh() {
+    clearTimeout(particleRefreshTimer);
+    particleRefreshTimer = setTimeout(() => {
+      const animations = particles.getAnimations({ subtree: true });
+      if (!animations.length) return;
+      const times = animations.map(({ currentTime }) => currentTime);
+      // Recreate the masked layer after the viewport settles, retaining its animation phases.
+      const replacement = particles.cloneNode(true);
+      particles.replaceWith(replacement);
+      particles = replacement;
+      particles.getAnimations({ subtree: true }).forEach((animation, index) => {
+        if (times[index] != null) animation.currentTime = times[index];
+      });
+    }, 120);
+  }
+  document.addEventListener('fullscreenchange', scheduleParticleRefresh);
+  window.addEventListener('resize', scheduleParticleRefresh);
+
   const accountAvatar = './assets/lin-xia-avatar.webp';
   const avatarPaths = new Set([accountAvatar, GAME_CHAT_SELF.avatar, ...GAME_CHAT_CONTENT.map(({ avatar }) => avatar)].filter(Boolean));
   const imagePaths = [
