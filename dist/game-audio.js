@@ -44,7 +44,7 @@ const GameAudio = (() => {
   }
 
   function fadeOutDuration(track) {
-    return cameraRinging && track !== titleTrack ? .3 : track.fadeOut;
+    return cameraRinging && track !== titleTrack ? 2 : track.fadeOut;
   }
 
   function setVolumes(value) {
@@ -188,8 +188,8 @@ const GameAudio = (() => {
     }
   }
 
-  function desktopTrack() {
-    if (nostalgicRun) return nostalgicTrack;
+  function desktopTrack(useNostalgic = nostalgicRun) {
+    if (useNostalgic) return nostalgicTrack;
     return desk.cameraRingingFinished ? watchdogTrack : workspaceTracks[workspaceIndex];
   }
 
@@ -237,7 +237,7 @@ const GameAudio = (() => {
       for (const track of tracks) updateBufferedMusic(track, track === wanted);
       if (enabled && !secretEndingReached && context.state === 'running') {
         if (cameraRinging) loadBuffer(nostalgicRun ? nostalgicTrack : watchdogTrack);
-        else if (wanted === titleTrack && titleTrack.buffer) loadBuffer(desktopTrack());
+        else if (selectedTrack === titleTrack && titleTrack.buffer) loadBuffer(desktopTrack(nostalgicUnlocked));
       }
     }
     scheduleWorkspaceTrack(wanted);
@@ -258,7 +258,8 @@ const GameAudio = (() => {
   }
 
   function syncDesktopAccess() {
-    const desktopActive = !desktop.hidden && !desktop.inert;
+    // The monitor scene locks input without leaving the desktop.
+    const desktopActive = !desktop.hidden && (!desktop.inert || lock.hidden);
     if (desktopActive && !wasDesktop) nostalgicRun = nostalgicUnlocked;
     wasDesktop = desktopActive;
     const nextTrack = !desktopActive
@@ -275,12 +276,13 @@ const GameAudio = (() => {
 
   function setCameraRinging(active) {
     cameraRinging = active;
-    if (active && !secretEndingReached && useLocalPlayer && localUnlocked && !watchdogTrack.player
+    const nextDesktopTrack = nostalgicRun ? nostalgicTrack : watchdogTrack;
+    if (active && !secretEndingReached && useLocalPlayer && localUnlocked && !nextDesktopTrack.player
       && settings.masterVolume > 0 && settings.musicVolume > 0) {
       // Start from the photo click so this media element can play later without a new gesture.
-      const player = createLocalPlayer(watchdogTrack);
+      const player = createLocalPlayer(nextDesktopTrack);
       player.play().then(() => {
-        if (!watchdogTrack.active) {
+        if (!nextDesktopTrack.active) {
           player.pause();
           player.currentTime = 0;
         }

@@ -1370,7 +1370,6 @@
 
   function clearCameraDistortion() {
     desktopShell.classList.remove('camera-reaction-distorted');
-    desktopShell.style.removeProperty('filter');
   }
 
   function animateCameraDistortion(from, to, duration, warpEnabled) {
@@ -1379,9 +1378,10 @@
     const cyan = byId('camera-vision-cyan');
     const startedAt = performance.now();
     const update = (strength) => {
-      warp.setAttribute('scale', (warpEnabled ? 18 * strength : 0).toFixed(2));
-      red.setAttribute('dx', (3 * strength).toFixed(2));
-      cyan.setAttribute('dx', (-3 * strength).toFixed(2));
+      const separation = (warpEnabled ? 6 : 3.5) * strength;
+      warp.setAttribute('scale', (warpEnabled ? 22 * strength : 0).toFixed(2));
+      red.setAttribute('dx', separation.toFixed(2));
+      cyan.setAttribute('dx', (-separation).toFixed(2));
     };
     const finish = () => {
       clearInterval(timer);
@@ -1451,7 +1451,6 @@
       await pause(animate ? 1450 : 450);
       const fadeIn = animate ? 1500 : 800;
       distortion = animateCameraDistortion(0, 1, fadeIn, animate);
-      desktopShell.style.filter = 'url(#camera-vision-distortion)';
       desktopShell.classList.add('camera-reaction-distorted');
       const duration = animate ? 6.75 : 2.6;
       const ringing = NotificationSound.play('cameraRinging', { duration });
