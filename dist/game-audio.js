@@ -8,7 +8,6 @@ const GameAudio = (() => {
   const watchdogTrack = { path: './assets/audio/system-watchdog-loop.mp3', fadeIn: 1.6, fadeOut: 1.15, position: 0 };
   const musicPause = 700;
   const tracks = [titleTrack, ...workspaceTracks, nostalgicTrack, watchdogTrack];
-  const nostalgicKey = 'the-work-is-language:nostalgic-unlocked';
   const lock = document.getElementById('lock-screen');
   const desktop = document.getElementById('desktop-shell');
   const useLocalPlayer = location.protocol === 'file:';
@@ -20,10 +19,6 @@ const GameAudio = (() => {
   let secretEndingReached = false;
   let workspaceIndex = 0;
   let playlistTimer;
-  let wasDesktop = false;
-  let nostalgicRun = false;
-  let nostalgicUnlocked = false;
-  try { nostalgicUnlocked = localStorage.getItem(nostalgicKey) === 'yes'; } catch {}
   let settings = defaults;
   let ready = false;
   let context;
@@ -188,8 +183,16 @@ const GameAudio = (() => {
     }
   }
 
-  function desktopTrack(useNostalgic = nostalgicRun) {
-    if (useNostalgic) return nostalgicTrack;
+  function usesNostalgicMusic() {
+    return desk.nostalgicMusic === true || (desk.ending === 'E-02' && desk.endingReplay === true);
+  }
+
+  function afterCameraTrack() {
+    return usesNostalgicMusic() ? nostalgicTrack : watchdogTrack;
+  }
+
+  function desktopTrack() {
+    if (usesNostalgicMusic()) return nostalgicTrack;
     return desk.cameraRingingFinished ? watchdogTrack : workspaceTracks[workspaceIndex];
   }
 
@@ -236,8 +239,9 @@ const GameAudio = (() => {
     } else if (context) {
       for (const track of tracks) updateBufferedMusic(track, track === wanted);
       if (enabled && !secretEndingReached && context.state === 'running') {
-        if (cameraRinging) loadBuffer(nostalgicRun ? nostalgicTrack : watchdogTrack);
-        else if (selectedTrack === titleTrack && titleTrack.buffer) loadBuffer(desktopTrack(nostalgicUnlocked));
+        if (cameraRinging) loadBuffer(afterCameraTrack());
+        else if (waiting) loadBuffer(selectedTrack);
+        else if (selectedTrack === titleTrack && titleTrack.buffer) loadBuffer(desktopTrack());
       }
     }
     scheduleWorkspaceTrack(wanted);
@@ -260,8 +264,6 @@ const GameAudio = (() => {
   function syncDesktopAccess() {
     // The monitor scene locks input without leaving the desktop.
     const desktopActive = !desktop.hidden && (!desktop.inert || lock.hidden);
-    if (desktopActive && !wasDesktop) nostalgicRun = nostalgicUnlocked;
-    wasDesktop = desktopActive;
     const nextTrack = !desktopActive
       ? (!lock.hidden ? titleTrack : undefined)
       : (cameraRinging || secretEndingReached ? undefined : desktopTrack());
@@ -276,7 +278,7 @@ const GameAudio = (() => {
 
   function setCameraRinging(active) {
     cameraRinging = active;
-    const nextDesktopTrack = nostalgicRun ? nostalgicTrack : watchdogTrack;
+    const nextDesktopTrack = afterCameraTrack();
     if (active && !secretEndingReached && useLocalPlayer && localUnlocked && !nextDesktopTrack.player
       && settings.masterVolume > 0 && settings.musicVolume > 0) {
       // Start from the photo click so this media element can play later without a new gesture.
@@ -296,11 +298,6 @@ const GameAudio = (() => {
     syncDesktopAccess();
   }
 
-  function unlockNostalgic() {
-    nostalgicUnlocked = true;
-    try { localStorage.setItem(nostalgicKey, 'yes'); } catch {}
-  }
-
   function unlock(event) {
     if (!event.isTrusted) return;
     localUnlocked = true;
@@ -317,5 +314,5 @@ const GameAudio = (() => {
     syncDesktopAccess();
   }, { once: true });
 
-  return { defaults, prepare, setVolumes, setCameraRinging, setSecretEnding, unlockNostalgic, get effects() { return effects; } };
+  return { defaults, prepare, setVolumes, setCameraRinging, setSecretEnding, syncMusic: syncDesktopAccess, get effects() { return effects; } };
 })();

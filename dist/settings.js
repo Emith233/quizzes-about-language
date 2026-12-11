@@ -134,6 +134,7 @@
       && either(value.carrotTrial, validCarrotTrial)
       && either(value.timeMachineSecretOpenedAt, isStamp)
       && either(value.cameraRingingFinished, isBoolean)
+      && either(value.nostalgicMusic, isBoolean)
       && arrayOf(value.downloaded, isCase) && arrayOf(value.rulesDownloaded, isCase) && arrayOf(value.read, isString)
       && mapOf(value.drafts, (draft, id) => validMessage(draft) && draft.sourceId === id)
       && arrayOf(value.outbox, validSent)

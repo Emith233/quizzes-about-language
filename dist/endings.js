@@ -15,8 +15,6 @@ function showSecretEnding(onClose) {
   return true;
 }
 
-if (desk.ending === 'E-02' || desk.mindflowEndings?.includes('E-02')) GameAudio.unlockNostalgic();
-
 function canReturnToGreeting() {
   return ['E-01', 'E-02'].includes(desk.ending) && !desk.endingPending && !desk.endingReplay;
 }
@@ -24,8 +22,10 @@ function canReturnToGreeting() {
 function showEndingCheckpoint() {
   if (!desk.endingReplay) {
     rewindGreetingTask();
+    if (desk.ending === 'E-02') desk.nostalgicMusic = true;
     saveDesk();
   }
+  if (desk.ending === 'E-02') GameAudio.syncMusic();
   if (!mailboxOpen) authenticateMail(true);
   openWindow('mail');
   selectMailbox('work', 'work-' + greetingCaseIndex);
@@ -76,7 +76,6 @@ function openEndingScreen(id) {
 }
 
 function reachEnding(id) {
-  if (id === 'E-02') GameAudio.unlockNostalgic();
   if (desk.ending !== id || desk.endingReplay) {
     desk.mindflowEndings = [...new Set([...(desk.mindflowEndings ?? []), desk.ending, id].filter(Boolean))];
     desk.ending = id;
