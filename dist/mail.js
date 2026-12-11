@@ -296,7 +296,7 @@ function renderMessage(message) {
   const paragraphs = Array.isArray(message.body) ? message.body : message.body.split(/\n\s*\n/);
   body.append(...paragraphs.map((paragraph, index) => {
     const isMkSignature = message.id === MAIL_CONTENT.mkThreadMail.id && index === paragraphs.length - 1;
-    return make('p', isMkSignature ? 'mail-signature' : '', paragraph);
+    return make('p', isMkSignature ? 'mail-signature' : '', displayMkClue(paragraph));
   }));
   const attachments = make('div', 'attachment-list');
   if (message.kind === 'work') {
@@ -732,3 +732,5 @@ byId('compose-form').addEventListener('input', () => {
 document.addEventListener('game:cycle-change', renderMail);
 renderMail();
 scheduleMailDelivery();
+
+window.addEventListener('game:mk-searched', () => { if (mailboxOpen) renderMail(); });

@@ -116,7 +116,7 @@ const Achievements = (() => {
 
       const concealed = !earned && item.lockedDescription !== undefined;
       const title = concealed ? '？？？' : item.title;
-      const description = (earned ? item.description : item.lockedDescription) ?? '';
+      const description = displayMkClue((earned ? item.description : item.lockedDescription) ?? '');
       if (query && ![title, description].some((text) => text.toLocaleLowerCase().includes(query))) continue;
 
       const card = element('article', earned ? 'achievement-card is-unlocked' : 'achievement-card is-locked', '');
@@ -221,6 +221,8 @@ const Achievements = (() => {
       if (endings.has(id)) unlock(id, { notify: false });
     }
     if (AppStore.isInstalled('bmail')) unlock('bmail-installed', { notify: false });
+    render();
+    window.addEventListener('game:mk-searched', render);
     window.addEventListener('game:mail-access', () => checkMailAchievements());
     window.addEventListener('game:bmail-delivery', () => checkMailAchievements());
   }, { once: true });

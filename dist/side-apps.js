@@ -281,7 +281,7 @@
 
   function tabTitle(tab) {
     const route = tab.entries[tab.index];
-    if (route?.type === 'page') return browserPages.get(route.id)?.title ?? '起始页';
+    if (route?.type === 'page') return displayMkClue(browserPages.get(route.id)?.title ?? '起始页');
     if (route?.type === 'search' || route?.type === 'missing') return route.text;
     return '起始页';
   }
@@ -396,6 +396,12 @@
       return;
     }
     const route = searchRoute(text);
+    const knownMk = hasSearchedMk();
+    recordMindflowRoutes([route]);
+    if (!knownMk && hasSearchedMk()) {
+      renderBookmarks();
+      window.dispatchEvent(new Event('game:mk-searched'));
+    }
     navigate(route);
     if (route.id === 'carrot-gaze') Achievements.unlock('carrot');
   }
@@ -463,7 +469,7 @@
       const page = browserPages.get(id);
       const item = make('li', 'browser-bookmark');
       const link = pageLink(page, 'browser-bookmark-link');
-      link.title = page.searchTitle ?? page.title;
+      link.title = displayMkClue(page.searchTitle ?? page.title);
       const remove = appButton('browser-bookmark-remove', '移除收藏：' + link.title, 'close', () => {
         updateBookmark(page, false);
         const remaining = bookmarkList.querySelectorAll('.browser-bookmark-remove');
@@ -477,7 +483,7 @@
   }
 
   function pageLink(page, className = 'browser-link', onOpen) {
-    const title = page.searchTitle ?? page.title;
+    const title = displayMkClue(page.searchTitle ?? page.title);
     if (page.externalUrl) {
       const link = make('a', className, title);
       link.href = page.externalUrl;
@@ -586,7 +592,16 @@
   function renderPage(page) {
     if (page.ermian) return renderErmian(page, visit, renderBrowser);
     if (page.style) return renderStoryBrowserPage(page, browserDate);
-    if (page.view) return byId('browser-template-' + page.view).content.cloneNode(true);
+    if (page.view) {
+      const view = byId('browser-template-' + page.view).content.cloneNode(true);
+      if (MK_BROWSER_PAGES.includes(page) && !hasSearchedMk()) {
+        const textNodes = document.createTreeWalker(view, NodeFilter.SHOW_TEXT);
+        while (textNodes.nextNode()) {
+          textNodes.currentNode.nodeValue = displayMkClue(textNodes.currentNode.nodeValue);
+        }
+      }
+      return view;
+    }
     const content = make('article', 'browser-page browser-article');
     const meta = make('p', 'browser-article-site', page.site);
     const title = make('h1', '', page.title);
@@ -1148,8 +1163,9 @@
     const records = [];
     for (const thread of GAME_CHAT_CONTENT.filter(hasVisibleConversation)) {
       for (const [index, message] of [...allMessages(thread).entries()].reverse()) {
-        if (!normalize(message.text).includes(query)) continue;
-        const item = personRow(thread, () => openConversation(thread, index), message.text);
+        const visibleText = displayMkClue(message.text);
+        if (!normalize(visibleText).includes(query)) continue;
+        const item = personRow(thread, () => openConversation(thread, index), visibleText);
         item.querySelector('.chat-thread-copy').append(make('span', 'chat-thread-time', messageTime(message)));
         records.push(item);
       }
@@ -1179,7 +1195,7 @@
       const heading = make('span', 'chat-thread-heading');
       heading.append(make('span', 'chat-thread-name', thread.name), make('span', 'chat-thread-time', latest ? messageTime(latest) : ''));
       const summary = make('span', 'chat-thread-summary');
-      summary.append(make('span', 'chat-thread-preview', latest?.text ?? ''));
+      summary.append(make('span', 'chat-thread-preview', displayMkClue(latest?.text ?? '')));
       if (chatState.unreadCounts[thread.key]) {
         const dot = make('span', 'chat-unread');
         dot.setAttribute('aria-label', '未读');
@@ -1215,7 +1231,7 @@
       details.append(make('span', 'chat-file-name', file.name), make('span', 'chat-file-size', (file.size / 1024).toFixed(1) + ' KB'));
       bubble.append(details, downloadedFileIcon(file.type));
     } else {
-      bubble = make('p', 'chat-bubble', message.text);
+      bubble = make('p', 'chat-bubble', displayMkClue(message.text));
     }
     row.append(avatar(outgoing ? GAME_CHAT_SELF : selected), bubble);
     chatLog.append(row);
@@ -1793,6 +1809,10 @@
     renderThreads();
     renderConversation();
     chatLog.scrollTop = scrollTop;
+  });
+  window.addEventListener('game:mk-searched', () => {
+    renderThreads();
+    if (selected) renderConversation();
   });
   window.addEventListener('game:mail-access', () => advanceChatStory(threads.get('book')));
   window.addEventListener('game:mk-camera-opened', ({ detail }) => playCameraReaction(detail));

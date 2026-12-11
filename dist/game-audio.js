@@ -26,19 +26,24 @@ const GameAudio = (() => {
   let effects;
   let music;
   let localUnlocked = false;
+  const scheduledRamps = new WeakMap();
 
-  function ramp(param, value, duration) {
+  function ramp(param, value, duration, start = param.value) {
     const now = context.currentTime;
-    if (typeof param.cancelAndHoldAtTime === 'function') {
-      param.cancelAndHoldAtTime(now);
-      param.linearRampToValueAtTime(value, now + duration);
-    } else {
-      param.cancelScheduledValues(now);
-      param.setTargetAtTime(value, now, duration / 5);
+    const previous = scheduledRamps.get(param);
+    if (previous) {
+      const progress = Math.min(1, Math.max(0, (now - previous.time) / previous.duration));
+      start = previous.start + (previous.value - previous.start) * progress;
     }
+    param.cancelScheduledValues(now);
+    param.setValueAtTime(start, now);
+    param.linearRampToValueAtTime(value, now + duration);
+    scheduledRamps.set(param, { time: now, duration, start, value });
+    return now + duration;
   }
 
   function fadeOutDuration(track) {
+    if (track !== titleTrack && secretEndingReached) return 2.6;
     return cameraRinging && track !== titleTrack ? 2 : track.fadeOut;
   }
 
@@ -92,26 +97,17 @@ const GameAudio = (() => {
     const player = track.player;
     const target = wanted ? settings.masterVolume * settings.musicVolume / 10000 : 0;
     if (wanted && player.paused) player.play().catch(() => {});
-    if (document.hidden) {
-      // Hidden tabs may stop requesting animation frames.
-      cancelAnimationFrame(track.localFrame);
-      track.localTarget = target;
-      track.active = wanted;
-      player.volume = target;
-      if (!wanted) player.pause();
-      return;
-    }
     if (target === track.localTarget) return;
     track.localTarget = target;
-    cancelAnimationFrame(track.localFrame);
+    clearTimeout(track.localFadeTimer);
     const initial = player.volume;
     const start = performance.now();
     const duration = (wanted === track.active ? .06 : wanted ? track.fadeIn : fadeOutDuration(track)) * 1000;
     track.active = wanted;
-    const frame = (now) => {
-      const fraction = Math.max(0, Math.min(1, (now - start) / duration));
+    const frame = () => {
+      const fraction = Math.max(0, Math.min(1, (performance.now() - start) / duration));
       player.volume = initial + (target - initial) * fraction;
-      if (fraction < 1) track.localFrame = requestAnimationFrame(frame);
+      if (fraction < 1) track.localFadeTimer = setTimeout(frame, 20);
       else if (!wanted) {
         player.pause();
         if (track.restartAfterFade) {
@@ -120,7 +116,7 @@ const GameAudio = (() => {
         }
       }
     };
-    track.localFrame = requestAnimationFrame(frame);
+    frame();
   }
 
   function stopMusicSource(track) {
@@ -147,9 +143,8 @@ const GameAudio = (() => {
     }
     const now = context.currentTime;
     const gain = track.gain.gain;
-    gain.cancelScheduledValues(now);
-    gain.setValueAtTime(0, now);
-    gain.linearRampToValueAtTime(1, now + track.fadeIn);
+    scheduledRamps.delete(gain);
+    ramp(gain, 1, track.fadeIn, 0);
     track.source = context.createBufferSource();
     track.source.buffer = track.buffer;
     track.source.loop = true;
@@ -173,13 +168,19 @@ const GameAudio = (() => {
     } else if (track.active) {
       track.active = false;
       const fadeOut = fadeOutDuration(track);
-      ramp(track.gain.gain, 0, fadeOut);
-      track.stopTimer = setTimeout(() => {
+      const fadeEndsAt = ramp(track.gain.gain, 0, fadeOut);
+      const finishFade = () => {
+        const remaining = (fadeEndsAt - context.currentTime) * 1000;
+        if (remaining > 0 && context.state !== 'closed') {
+          track.stopTimer = setTimeout(finishFade, remaining + 30);
+          return;
+        }
         track.position = track.restartAfterFade ? 0 : Math.max(0, context.currentTime - track.startedAt) % track.buffer.duration;
         stopMusicSource(track);
         if (track.restartAfterFade) track.buffer = undefined;
         track.restartAfterFade = false;
-      }, fadeOut * 1000 + 30);
+      };
+      track.stopTimer = setTimeout(finishFade, fadeOut * 1000 + 30);
     }
   }
 
@@ -253,7 +254,7 @@ const GameAudio = (() => {
     titleTrack.active = false;
     if (titleTrack.source) stopMusicSource(titleTrack);
     if (titleTrack.player) {
-      cancelAnimationFrame(titleTrack.localFrame);
+      clearTimeout(titleTrack.localFadeTimer);
       titleTrack.player.pause();
       titleTrack.player.volume = 0;
       titleTrack.player.currentTime = 0;

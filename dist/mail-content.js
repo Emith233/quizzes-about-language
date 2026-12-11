@@ -219,3 +219,11 @@ function updateLegacyIdentity(text) {
     })
     .replace(/\bzhouning\b/gi, MAIL_CONTENT.profile.address.split('@')[0]);
 }
+
+function hasSearchedMk() {
+  return typeof desk !== 'undefined' && desk.mindflowDiscoveries?.includes('mk-search') === true;
+}
+
+function displayMkClue(text) {
+  return hasSearchedMk() ? text : text.replace(/代号\s*MK/gi, '代号＊＊');
+}

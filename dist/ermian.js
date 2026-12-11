@@ -131,7 +131,7 @@ function renderErmian(page, visit, reload) {
   const state = readErmianState();
   const go = (id) => visit(ERMIAN_PAGES.find((entry) => entry.id === id));
   const tab = (label, id, active) => {
-    const control = button('ermian-link', label, () => go(id));
+    const control = button('ermian-link', displayMkClue(label), () => go(id));
     if (active) control.setAttribute('aria-current', 'page');
     return control;
   };
@@ -141,11 +141,11 @@ function renderErmian(page, visit, reload) {
     return control;
   };
   const title = (text) => {
-    const heading = make('h1', '', text);
+    const heading = make('h1', '', displayMkClue(text));
     heading.tabIndex = -1;
     return heading;
   };
-  const copy = (text) => make('p', '', text);
+  const copy = (text) => make('p', '', displayMkClue(text));
   const header = make('header', 'ermian-header');
   const masthead = make('div', 'ermian-masthead');
   masthead.append(make('strong', '', '第二面'), make('span', '', ERMIAN_NODE));

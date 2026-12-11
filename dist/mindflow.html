@@ -786,7 +786,7 @@
     function createInitialNodes() {
       return MINDFLOW_NODES.map(([id, parentIds, x, y, title, category, hint]) => ({
         id, parentIds, x, y, title, category, hint, userNote: '',
-        completed: id === 'desk', revealed: ['desk', 'restore', 'mail'].includes(id) || MINDFLOW_START_HINTS.has(id),
+        completed: id === 'desk', revealed: ['desk', 'restore', 'mail'].includes(id),
       }));
     }
 
@@ -892,8 +892,13 @@
       return state.nodes.filter(node => node.revealed || node.parentIds.some(id => revealed.has(id)));
     }
 
+    function hasSearchedMk() {
+      return state.nodes.some(({ id, completed }) => id === 'mk-search' && completed);
+    }
+
     function storyTitle(node) {
-      return node.completed ? node.title : '？？？';
+      if (!node.completed) return '？？？';
+      return hasSearchedMk() ? node.title : node.title.replace(/代号\s*MK/gi, '代号＊＊');
     }
 
     function updateProgressPill() {
@@ -909,7 +914,7 @@
       layer.innerHTML = '';
 
       mapStoryNodes().forEach(node => {
-        const isLocked = !node.revealed;
+        const isLocked = !node.revealed && !MINDFLOW_START_HINTS.has(node.id);
         const isNew = isNodeNew(node);
         const el = document.createElement('div');
         const appearance = node.completed ? 'completed' : isLocked ? 'locked' : 'active';
@@ -1094,7 +1099,7 @@
           </span>
         </div>
         <div style="font-size:17px; font-weight:700; line-height:1.35;">${escapeHtml(storyTitle(storyNode))}</div>
-        ${storyNode.revealed && !storyNode.completed ? `<div class="insp-card">${escapeHtml(storyNode.hint)}</div>` : ''}
+        ${(storyNode.revealed || MINDFLOW_START_HINTS.has(storyNode.id)) && !storyNode.completed ? `<div class="insp-card">${escapeHtml(storyNode.hint)}</div>` : ''}
         ${storyNode.revealed ? `<div>
           <label class="insp-label" for="storyNoteInput">个人备注（自动保存）</label>
           <textarea id="storyNoteInput" class="insp-textarea" placeholder="输入对这条线索的笔记">${escapeHtml(storyNode.userNote || '')}</textarea>
@@ -1326,10 +1331,11 @@
       const unread = unreadNodes();
       locateButton.hidden = !unread.length;
       locateButton.textContent = unread.length ? '新进度 · ' + unread.length : '';
-      for (const [route, , [firstId]] of MINDFLOW_ROUTES) {
+      for (const [route, title, [firstId]] of MINDFLOW_ROUTES) {
         const button = routeButtons.get(route);
         button.hidden = route !== 'all' && route !== 'endings'
           && !state.nodes.some(node => node.id === firstId && node.revealed);
+        button.textContent = button.hidden ? '' : title;
         const hasNew = unread.some(node => matchesRoute(node, route));
         button.classList.toggle('has-new', hasNew);
         button.setAttribute('aria-pressed', String(state.route === route));
@@ -1496,7 +1502,7 @@
       button.type = 'button';
       button.className = 'route-pill';
       button.hidden = route !== 'all';
-      button.textContent = title;
+      if (!button.hidden) button.textContent = title;
       button.addEventListener('click', () => setRoute(route));
       document.getElementById('routeBar').append(button);
       routeButtons.set(route, button);
