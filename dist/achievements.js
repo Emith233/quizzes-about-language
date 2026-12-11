@@ -188,6 +188,7 @@ const Achievements = (() => {
       // Keep the unlock available for the current session if storage is denied.
     }
     render();
+    window.dispatchEvent(new CustomEvent('game:achievement-unlocked', { detail: id }));
     if (notify) showNotice(item, sound);
     return true;
   }
@@ -254,5 +255,10 @@ const Achievements = (() => {
   search.addEventListener('input', render);
   render();
 
-  return { unlock, hasUnlocked: () => unlocked.size > 0 || readUnlocked().length > 0 };
+  return {
+    unlock,
+    hasUnlocked: (id) => id === undefined
+      ? unlocked.size > 0 || readUnlocked().length > 0
+      : unlocked.has(id) || readUnlocked().includes(id),
+  };
 })();

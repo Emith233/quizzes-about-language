@@ -63,13 +63,13 @@ body.resuming-backup .startup-panel { visibility: hidden; }
   pointer-events: none;
 }
 .lock-screen::before {
-  z-index: -2;
+  z-index: -3;
   background: #172330 var(--office-wallpaper) var(--office-wallpaper-position) / cover no-repeat;
   filter: blur(22px);
   transform: scale(1.08);
 }
 .lock-screen::after {
-  z-index: -1;
+  z-index: -2;
   background:
     radial-gradient(ellipse at 15% 38%, rgba(255, 224, 185, .25), transparent 62%),
     linear-gradient(105deg, transparent 23%, rgba(28, 45, 62, .55) 100%),
@@ -84,7 +84,7 @@ body.resuming-backup .startup-panel { visibility: hidden; }
   display: none;
   overflow: hidden;
   pointer-events: none;
-  mask-image: radial-gradient(ellipse at 50% 47%, #0005, #000 70%);
+  mask-image: radial-gradient(ellipse at 50% 47%, #0008, #000 68%);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -96,25 +96,38 @@ body.resuming-backup .startup-panel { visibility: hidden; }
     width: var(--size);
     height: var(--size);
     border-radius: 50%;
-    background: #fff0d5;
-    box-shadow: 0 0 3px #ffe9bf70;
-    animation: lock-dust-drift var(--duration) var(--phase) ease-in-out infinite alternate;
+    background: radial-gradient(circle, #fffdf6 15%, #fff0d4 45%, #ffdf9d80 68%, transparent 75%);
+    box-shadow: 0 0 5px 1px #ffe4a68c;
+    animation: lock-mote-drift var(--duration) var(--phase) linear infinite;
   }
   .lock-mote-near {
-    background: #ffe1b2;
-    filter: blur(1px);
-    box-shadow: 0 0 5px #ffe4b97a;
+    background: radial-gradient(circle, #fff 16%, #fff9e6 42%, #ffe3af9c 65%, transparent 75%);
+    box-shadow: 0 0 8px 2px #fff0c8aa, 0 0 19px 4px #ffd38960;
   }
-  @keyframes lock-dust-drift {
+  .lock-particles:not(.is-warm) .lock-mote {
+    --vertical-direction: -1;
+    top: calc(var(--y) - 12%);
+    width: calc(var(--size) * .6);
+    height: calc(var(--size) * .6);
+    background: radial-gradient(circle, #f9fdff 15%, #e0efff 45%, #c3dbef75 68%, transparent 75%);
+    box-shadow: 0 0 4px 1px #cfebff70;
+    animation-duration: calc(var(--duration) * 1.45);
+    animation-delay: calc(var(--phase) * 1.45);
+  }
+  .lock-particles:not(.is-warm) .lock-mote:nth-child(8n + 2),
+  .lock-particles:not(.is-warm) .lock-mote:nth-child(8n + 5),
+  .lock-particles:not(.is-warm) .lock-mote:nth-child(8n + 8) { display: none; }
+  @keyframes lock-mote-drift {
     0% { opacity: 0; transform: translate(0, 0); }
-    35% { opacity: var(--light); }
-    70% { opacity: calc(var(--light) * .6); }
-    100% { opacity: 0; transform: translate(var(--drift-x), var(--drift-y)); }
+    24% { opacity: var(--light); }
+    60% { opacity: calc(var(--light) * .72); }
+    77% { opacity: calc(var(--light) * .88); }
+    100% { opacity: 0; transform: translate(var(--drift-x), calc(var(--drift-y) * var(--vertical-direction, 1))); }
   }
 }
 
 @media (max-width: 600px) {
-  .lock-mote:nth-child(2n) { display: none; }
+  .lock-mote:nth-child(2n):not(.lock-mote-near) { display: none; }
 }
 
 .lock-topbar {

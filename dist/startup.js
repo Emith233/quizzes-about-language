@@ -46,25 +46,32 @@ function setGameAvatar(target, path) {
   const bar = document.getElementById('startup-progress');
   const label = document.getElementById('startup-percent');
   const particles = document.querySelector('.lock-particles');
-  const dust = document.createDocumentFragment();
-  for (let index = 0; index < 48; index++) {
+  particles.classList.toggle('is-warm', Achievements.hasUnlocked('E-03'));
+  window.addEventListener('game:achievement-unlocked', ({ detail }) => {
+    if (detail === 'E-03') particles.classList.add('is-warm');
+  });
+  const motes = document.createDocumentFragment();
+  const columns = 9;
+  const rows = 8;
+  for (let index = 0; index < columns * rows; index++) {
     const mote = document.createElement('span');
     const foreground = index % 7 === 0;
-    const size = foreground ? 3 + Math.random() * 2 : 1.1 + Math.random() * 1.65;
+    const size = foreground ? 7 + Math.random() * 5 : 2.5 + Math.random() * 3.5;
+    const duration = foreground ? 5 + Math.random() * 5 : 7 + Math.random() * 7;
     mote.className = foreground ? 'lock-mote lock-mote-near' : 'lock-mote';
     mote.style.cssText = [
-      `--x:${((index % 8 + .15 + Math.random() * .7) / 8) * 100}%`,
-      `--y:${((Math.floor(index / 8) + .15 + Math.random() * .7) / 6) * 100}%`,
+      `--x:${((index % columns + Math.random()) / columns) * 100}%`,
+      `--y:${((Math.floor(index / columns) + Math.random()) / rows) * 110}%`,
       `--size:${size}px`,
-      `--light:${foreground ? .35 + Math.random() * .28 : .3 + Math.random() * .45}`,
-      `--drift-x:${(Math.random() - .55) * (foreground ? 48 : 28)}px`,
-      `--drift-y:${-(10 + Math.random() * (foreground ? 30 : 20))}px`,
-      `--duration:${(foreground ? 8 : 13) + Math.random() * 16}s`,
-      `--phase:${-Math.random() * 28}s`,
+      `--light:${foreground ? .8 + Math.random() * .2 : .5 + Math.random() * .4}`,
+      `--drift-x:${(Math.random() - .5) * (foreground ? 124 : 82)}px`,
+      `--drift-y:${-(foreground ? 76 + Math.random() * 84 : 45 + Math.random() * 70)}px`,
+      `--duration:${duration}s`,
+      `--phase:${-Math.random() * duration}s`,
     ].join(';');
-    dust.append(mote);
+    motes.append(mote);
   }
-  particles.append(dust);
+  particles.append(motes);
   const accountAvatar = './assets/lin-xia-avatar.webp';
   const avatarPaths = new Set([accountAvatar, GAME_CHAT_SELF.avatar, ...GAME_CHAT_CONTENT.map(({ avatar }) => avatar)].filter(Boolean));
   const imagePaths = [
