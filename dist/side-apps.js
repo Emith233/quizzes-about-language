@@ -55,7 +55,7 @@
   let firstVisibleTab = 0;
   browserTabs.append(tabsList, overviewToggle, newTab, tabsOverview);
   new ResizeObserver(() => {
-    if (tabCapacity() !== visibleTabCount) renderTabs();
+    if (browserTabs.clientWidth > 0 && tabCapacity() !== visibleTabCount) renderTabs();
   }).observe(browserTabs);
   document.addEventListener('pointerdown', (event) => {
     if (!tabsOverview.hidden && !tabsOverview.contains(event.target) && !overviewToggle.contains(event.target)) {
@@ -310,11 +310,13 @@
   }
 
   function tabCapacity() {
+    if (!browserTabs.clientWidth) return visibleTabCount ?? 1;
     const style = getComputedStyle(browserTabs);
-    const gap = parseFloat(style.columnGap);
-    const tabWidth = parseFloat(style.getPropertyValue('--browser-tab-min'));
-    const controlWidth = parseFloat(style.getPropertyValue('--browser-tab-control-width'));
-    const available = browserTabs.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    const gap = parseFloat(style.columnGap) || 0;
+    const tabWidth = parseFloat(style.getPropertyValue('--browser-tab-min')) || 94;
+    const controlWidth = parseFloat(style.getPropertyValue('--browser-tab-control-width')) || 32;
+    const available = browserTabs.clientWidth
+      - (parseFloat(style.paddingLeft) || 0) - (parseFloat(style.paddingRight) || 0);
     const capacity = Math.floor((available - controlWidth) / (tabWidth + gap));
     if (browserState.tabs.length <= capacity) return capacity;
     return Math.max(1, Math.floor((available - 2 * controlWidth - gap) / (tabWidth + gap)));

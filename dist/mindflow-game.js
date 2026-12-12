@@ -74,7 +74,7 @@
     const readFinalReceipt = desk.finalReceiptReadAt !== undefined || finishedWork;
     mark('e01', endings.has('E-01'), readFinalReceipt);
     mark('e02', endings.has('E-02'), readFinalReceipt && policeAccepted(MAIL_CONTENT.police.yang.id));
-    mark('e03', endings.has('E-03'), desk.timeMachineSecretOpenedAt !== undefined);
+    mark('e03', endings.has('E-03'), updates.e02.revealed || desk.timeMachineSecretOpenedAt !== undefined);
 
     mark('volunteer', desk.volunteerForm !== undefined || acceptedVolunteer, discovered('jihe'));
     mark('volunteer-reply', acceptedVolunteer, updates.volunteer.completed);
@@ -131,7 +131,7 @@
   }
 
   window.addEventListener('appstore:open', ({ detail }) => {
-    if (detail.id === 'mindflow' && !frame.hasAttribute('src')) frame.src = './mindflow.html?v=7';
+    if (detail.id === 'mindflow' && !frame.hasAttribute('src')) frame.src = './mindflow.html?v=8';
   });
   for (const event of ['appstore:install', 'game:desk-change', 'game:mail-access', 'game:stickies-restore', 'game:bmail-delivery', 'game:bmail-read', 'game:ermian-ledger-found', 'game:yang-chat-completed', 'game:zhou-chat-change']) {
     window.addEventListener(event, sync);
