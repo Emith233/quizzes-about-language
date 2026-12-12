@@ -939,7 +939,11 @@
       // Older saves only recorded whether a conversation was unread.
       const count = unreadCounts?.[key] ?? (Array.isArray(unread) && unread.includes(key) ? 1 : 0);
       if (Number.isSafeInteger(count) && count > 0) state.unreadCounts[key] = count;
-      if (Array.isArray(changes?.[key])) state.changes[key] = changes[key];
+      if (Array.isArray(changes?.[key])) {
+        state.changes[key] = changes[key].map((message) => message?.file === 'zhou-ping-statement'
+          ? { ...message, text: GAME_CHAT_FILES[message.file].name }
+          : message);
+      }
       if (Number.isFinite(last?.[key])) state.last[key] = last[key];
       restorePending(key);
       const choice = choices?.[key];
@@ -1216,7 +1220,11 @@
 
   function appendMessageRow(message, previous, { matched = false, arriving = false } = {}) {
     const time = messageTime(message);
-    if (time && (!previous || messageTime(previous) !== time)) {
+    const previousTime = previous && messageTime(previous);
+    const sameConversation = Number.isFinite(message.at) && Number.isFinite(previous?.at)
+      && gameCycleIndex(message.at) === gameCycleIndex(previous.at)
+      && Math.abs(message.at - previous.at) < 5 * 60 * 1000;
+    if (time && time !== previousTime && !sameConversation) {
       chatLog.append(make('div', 'chat-log-time', time));
     }
     const outgoing = message.from === 'self';

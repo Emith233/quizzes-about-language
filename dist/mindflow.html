@@ -760,7 +760,7 @@
     </main>
   </div>
 
-  <script src="./mindflow-nodes.js?v=4"></script>
+  <script src="./mindflow-nodes.js?v=5"></script>
   <script>
     const STORAGE_KEY = 'yubao-office:mindflow-notes';
     const localFile = location.protocol === 'file:';
@@ -889,7 +889,8 @@
 
     function visibleStoryNodes() {
       const revealed = new Set(state.nodes.filter(node => node.revealed).map(node => node.id));
-      return state.nodes.filter(node => node.revealed || node.parentIds.some(id => revealed.has(id)));
+      return state.nodes.filter(node => node.revealed ||
+        (node.id !== 'mk-identity' && node.parentIds.some(id => revealed.has(id))));
     }
 
     function hasSearchedMk() {

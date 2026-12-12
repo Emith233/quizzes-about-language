@@ -292,14 +292,7 @@ document.addEventListener('keydown', (event) => {
   }
 });
 
-byId('continue-game').addEventListener('click', () => {
-  if (readSession(sessionKeys.computer)) {
-    enterDesktop();
-    scheduleEnding();
-  } else {
-    byId('computer-code').focus();
-  }
-});
+byId('continue-game').addEventListener('click', () => loginScreen.requestSubmit());
 const resumingBackup = readSession(resumeDesktopKey) && readSession(sessionKeys.computer);
 writeSession(resumeDesktopKey, false);
 if (resumingBackup) {

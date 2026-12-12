@@ -79,14 +79,17 @@
     mark('volunteer', desk.volunteerForm !== undefined || acceptedVolunteer, discovered('jihe'));
     mark('volunteer-reply', acceptedVolunteer, updates.volunteer.completed);
     mark('mk-admin', desk.jiheGuestAuthenticated || discovered('jihe-guest-login'),
-      acceptedVolunteer || discovered('mk-search'));
+      acceptedVolunteer);
     mark('mizu-form', desk.mizuAnswers !== undefined || solvedMizu, updates['mk-admin'].completed);
     mark('mizu-solve', solvedMizu, updates['mizu-form'].completed);
 
     const identity = MAIL_CONTENT.mkIdentity;
-    mark('mk-search', discovered('mk-search'));
-    mark('mk-challenge', bmail.read.has(identity.challenge.id), updates['mk-admin'].completed);
-    mark('mk-identity', bmail.arrived.has(identity.reply.id), discovered('boluo-search'));
+    const searchedMk = discovered('mk-search');
+    const readChallenge = searchedMk && bmail.read.has(identity.challenge.id);
+    mark('mk-search', searchedMk);
+    mark('mk-challenge', readChallenge, searchedMk);
+    mark('mk-identity', readChallenge && bmail.arrived.has(identity.reply.id), readChallenge);
+    mark('mk-contact', searchedMk && bmail.arrived.has(MAIL_CONTENT.mkJob.id), searchedMk);
 
     for (const [id, caseId, mailId] of commissionCases) {
       const index = CASES.findIndex((file) => file.id === caseId);
@@ -128,7 +131,7 @@
   }
 
   window.addEventListener('appstore:open', ({ detail }) => {
-    if (detail.id === 'mindflow' && !frame.hasAttribute('src')) frame.src = './mindflow.html?v=6';
+    if (detail.id === 'mindflow' && !frame.hasAttribute('src')) frame.src = './mindflow.html?v=7';
   });
   for (const event of ['appstore:install', 'game:desk-change', 'game:mail-access', 'game:stickies-restore', 'game:bmail-delivery', 'game:bmail-read', 'game:ermian-ledger-found', 'game:yang-chat-completed', 'game:zhou-chat-change']) {
     window.addEventListener(event, sync);

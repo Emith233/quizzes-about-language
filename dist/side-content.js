@@ -407,7 +407,7 @@ const GAME_CHAT_CONTENT = [
         '抱歉小林',
         '我知道会有这一天的',
         '虽然在这之前我一直在逃避',
-        { text: '周平_承诺书.pdf', file: 'zhou-ping-statement' },
+        { text: '周平_陈述书.pdf', file: 'zhou-ping-statement' },
         [{ text: '我跟你没有什么好说的了' }],
       ],
     },

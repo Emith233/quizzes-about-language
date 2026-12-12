@@ -579,7 +579,7 @@ function replyToPoliceMail(mail) {
   const forYang = mail.subject === yang.subject;
   const route = forYang ? yang : hotel;
   const requiredKey = forYang ? yang.attachment : 'rule-0:' + CASES.findIndex(({ id }) => id === 'MK03');
-  const requiredName = forYang ? '承诺书' : '酒店事件的佐证材料';
+  const requiredName = forYang ? '周平_陈述书.pdf' : '酒店事件的佐证材料';
   let id = 'police-feedback-' + mail.id;
   let from = address;
   let reply;

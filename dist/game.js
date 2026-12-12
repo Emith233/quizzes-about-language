@@ -5,7 +5,7 @@ const query = byId('query');
 
 const GAME_CHAT_FILES = Object.freeze({
   'zhou-ping-statement': {
-    name: '周平_承诺书.pdf',
+    name: '周平_陈述书.pdf',
     size: 318885,
     type: 'pdf',
     pages: [1, 2].map((page) => './assets/chat-files/zhou-ping-statement-' + page + '.webp'),
