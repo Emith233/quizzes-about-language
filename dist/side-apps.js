@@ -1315,10 +1315,7 @@
     if (!choice.condition) return true;
     if (choice.condition === 'chen') return chatState.chenDinnerAgreed;
     if (choice.condition === 'yangEvidence') return hasSubmittedYangEvidence();
-    if (choice.condition === 'progress') {
-      const completed = desk.records.filter((record) => record.sealed).length;
-      return completed / CASES.length >= .6;
-    }
+    if (choice.condition === 'progress') return (window.getMindflowPercent?.() ?? 0) >= 60;
     return false;
   }
 
@@ -1846,6 +1843,9 @@
   window.addEventListener('game:desk-change', () => {
     advanceChatStory(threads.get('yang'));
     if (desk.finalReceiptReadAt !== undefined) advanceChatStory(threads.get('maomi'));
+    if (selected.key === 'maomi') renderReplyComposer();
+  });
+  window.addEventListener('game:mindflow-progress', () => {
     if (selected.key === 'maomi') renderReplyComposer();
   });
   window.addEventListener('game:chat-access', (event) => {

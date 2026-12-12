@@ -8,6 +8,7 @@
   let fallback;
   let snapshot;
   let unreadCount;
+  let previousPercent;
   try {
     const saved = localStorage.getItem(seenKey);
     if (saved) {
@@ -107,9 +108,17 @@
     return updates;
   }
 
+  const percentOf = (updates) => mindflowPercent((id) => updates[id]?.completed);
+  window.getMindflowPercent = () => percentOf(getUpdates());
+
   function sync() {
-    if (!AppStore.isInstalled('mindflow')) return;
     const updates = getUpdates();
+    const percent = percentOf(updates);
+    if (percent !== previousPercent) {
+      previousPercent = percent;
+      window.dispatchEvent(new Event('game:mindflow-progress'));
+    }
+    if (!AppStore.isInstalled('mindflow')) return;
     snapshot = JSON.stringify(Object.entries(updates).map(([id, node]) => [id, node.completed, node.revealed]));
     if (unreadCount === undefined) {
       if (!fallback) saveBadge(0);
