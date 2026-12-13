@@ -524,16 +524,10 @@
     return settingRow(label, control);
   }
 
-  async function setGameFullscreen(enabled) {
-    if (enabled === Boolean(document.fullscreenElement)) return;
-    if (!document.fullscreenEnabled) throw new Error('Fullscreen unavailable');
-    if (!enabled) return document.exitFullscreen();
-    const options = mobileGameDisplay.matches ? { navigationUI: 'hide' } : undefined;
-    await document.documentElement.requestFullscreen(options);
-    if (!document.fullscreenElement) throw new Error('Fullscreen request declined');
-    if (mobileGameDisplay.matches) {
-      screen.orientation?.lock?.('landscape').catch(() => {});
-    }
+  function setGameFullscreen(enabled) {
+    if (enabled === Boolean(document.fullscreenElement)) return Promise.resolve();
+    if (!document.fullscreenEnabled) return Promise.reject(new Error('Fullscreen unavailable'));
+    return enabled ? document.documentElement.requestFullscreen() : document.exitFullscreen();
   }
 
   const fullscreenSelect = make('select', 'settings-select');
@@ -542,10 +536,7 @@
     option.value = value;
     fullscreenSelect.append(option);
   }
-  const enterFullscreen = byId('mobile-fullscreen');
-  mobileGameDisplay.addEventListener('change', syncFullscreen);
   function syncFullscreen() {
-    enterFullscreen.hidden = !mobileGameDisplay.matches || Boolean(document.fullscreenElement);
     fullscreenSelect.value = document.fullscreenElement ? 'fullscreen' : 'window';
   }
   fullscreenSelect.addEventListener('change', async () => {
@@ -571,7 +562,7 @@
   }, true);
   document.addEventListener('fullscreenchange', () => {
     syncFullscreen();
-    if (mobileGameDisplay.matches || document.fullscreenElement || exitingFullscreen || !mailLogin.matches(':focus-within')) {
+    if (document.fullscreenElement || exitingFullscreen || !mailLogin.matches(':focus-within')) {
       exitingFullscreen = false;
       return;
     }
@@ -595,8 +586,7 @@
   const intro = byId('fullscreen-onboarding');
   document.addEventListener('game-ready', () => {
     if (resumingBackup) return;
-    const canEnterMobileFullscreen = mobileGameDisplay.matches && document.fullscreenEnabled && !document.fullscreenElement;
-    try { if (!canEnterMobileFullscreen && sessionStorage.getItem(introKey) === 'seen') return; } catch {}
+    try { if (sessionStorage.getItem(introKey) === 'seen') return; } catch {}
     intro.showModal();
   }, { once: true });
   intro.addEventListener('close', () => {
@@ -604,19 +594,14 @@
     if (!byId('lock-screen').hidden) refreshLockMenu({ focus: true });
   });
   byId('start-windowed').addEventListener('click', () => intro.close());
-  async function requestTitleFullscreen() {
+  byId('start-fullscreen').addEventListener('click', async () => {
     try {
       await setGameFullscreen(true);
-      if (intro.open) intro.close();
+      intro.close();
     } catch {
-      if (!intro.open) intro.showModal();
-      byId('fullscreen-onboarding-status').textContent = mobileGameDisplay.matches
-        ? '浏览器未开启全屏。请重试，或在系统浏览器中打开。'
-        : '当前浏览器无法进入全屏，可以用窗口继续。';
+      byId('fullscreen-onboarding-status').textContent = '当前浏览器无法进入全屏，可以用窗口继续。';
     }
-  }
-  enterFullscreen.addEventListener('click', requestTitleFullscreen);
-  byId('start-fullscreen').addEventListener('click', requestTitleFullscreen);
+  });
 
   const appearance = make('section', 'settings-section');
   appearance.append(make('h2', '', '显示'));

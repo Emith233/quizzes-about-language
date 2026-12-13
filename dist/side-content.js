@@ -111,12 +111,10 @@ const GAME_BROWSER_CONTENT = {
     title: '脑中神探',
     description: '出租屋里一名年轻程序员遇害，罗探长找来侦探沈衡接手。选出合适的神探，和沈衡一起查案。',
     body: ['出租屋里一名年轻程序员遇害，罗探长找来侦探沈衡接手。选出合适的神探，和沈衡一起查案。'],
-    externalUrl: 'https://emith233.github.io/mind-detectives/',
   }, {
     id: 'her-signal', address: 'emith233.github.io/her-signal/', site: 'Emith',
     title: '她的信号',
     description: '一名网友请求你寻找失踪的小初。沿着她留下的信号，在网页间追查她的踪迹。',
-    externalUrl: 'https://emith233.github.io/her-signal/',
   }, {
     id: 'time-machine', address: 'www.time-machine.example', site: '时光机',
     title: '时光机',
