@@ -437,10 +437,11 @@ function bindDownloadRow(row, control, key, open) {
     if (event.target.closest('.download-disclosure')) return;
     selectedDownloadItem = key;
     updateDownloadSelection(byId('file-list'));
-    if (event.detail === 0 && control.contains(event.target)) open();
+    const tap = event.pointerType === 'touch' || (!event.pointerType && mobileGameDisplay.matches);
+    if (control.contains(event.target) && (event.detail === 0 || tap)) open();
   });
   row.addEventListener('dblclick', (event) => {
-    if (!event.target.closest('.download-disclosure')) open();
+    if (!mobileGameDisplay.matches && !event.target.closest('.download-disclosure')) open();
   });
 }
 

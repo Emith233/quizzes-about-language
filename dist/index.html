@@ -2,7 +2,9 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#142437">
   <meta name="description" content="综合办的电脑。来信、文稿与校对记录。">
   <title>我们的工作是语言</title>
@@ -31,13 +33,14 @@
   <link rel="stylesheet" href="./desktop-theme.css">
   <link rel="stylesheet" href="./title-screen.css?v=4">
   <link rel="stylesheet" href="./endings.css">
-  <script src="./focus-input.js?v=2" defer></script>
+  <link rel="stylesheet" href="./mobile.css">
+  <script src="./focus-input.js?v=3" defer></script>
   <script src="./game-audio.js?v=14" defer></script>
   <script src="./notification-sounds.js?v=9" defer></script>
   <script src="./cases.js" defer></script>
   <script src="./mail-content.js?v=4" defer></script>
   <script src="./game-clock.js" defer></script>
-  <script src="./desktop.js" defer></script>
+  <script src="./desktop.js?v=2" defer></script>
   <script src="./achievements.js?v=4" defer></script>
   <script src="./icons.js" defer></script>
   <script src="./app-store-catalog.js" defer></script>
@@ -46,7 +49,7 @@
   <script src="./stickies.js?v=2" defer></script>
   <script src="./volunteer.js?v=2" defer></script>
   <script src="./mizu.js" defer></script>
-  <script src="./game.js?v=4" defer></script>
+  <script src="./game.js?v=5" defer></script>
   <script src="./cognitive-bias.js" defer></script>
   <script src="./mail.js?v=3" defer></script>
   <script src="./university-content.js" defer></script>
@@ -70,9 +73,10 @@
   <script src="./treehole.js?v=2" defer></script>
   <script src="./mindflow-nodes.js?v=6" defer></script>
   <script src="./mindflow-game.js?v=9" defer></script>
-  <script src="./settings.js?v=5" defer></script>
+  <script src="./settings.js?v=6" defer></script>
 </head>
 <body class="startup-active">
+  <p class="mobile-rotate" role="status">请横向握持手机</p>
   <section class="startup-screen" id="startup-screen" aria-label="游戏启动">
     <div class="startup-panel">
       <p class="startup-title">我们的工作是<span>语言</span></p>
@@ -824,13 +828,14 @@
     </form>
   </dialog>
   <dialog id="fullscreen-onboarding" aria-labelledby="fullscreen-onboarding-title">
-    <div class="dialog-head"><h2 id="fullscreen-onboarding-title">进入全屏？</h2></div>
-    <p>全屏更像在用一台电脑。你可以随时在「设置」切回窗口。</p>
+    <div class="dialog-head"><h2 id="fullscreen-onboarding-title"><span class="desktop-display-copy">进入全屏？</span><span class="mobile-display-copy">横屏游玩</span></h2></div>
+    <p class="desktop-display-copy">全屏更像在用一台电脑。你可以随时在「设置」切回窗口。</p>
+    <p class="mobile-display-copy">请保持手机横屏。</p>
     <p class="title-preload-tip">进入游戏前，强烈建议点击主界面左下角的<strong>「预加载」</strong>，提前下载图片、音频和字体。</p>
     <p id="fullscreen-onboarding-status" class="login-error" role="status"></p>
     <div class="dialog-actions">
-      <button type="button" id="start-windowed" autofocus>窗口继续</button>
-      <button type="button" id="start-fullscreen" class="send">进入全屏</button>
+      <button type="button" id="start-windowed" class="desktop-display-copy" autofocus>窗口继续</button>
+      <button type="button" id="start-fullscreen" class="send"><span class="desktop-display-copy">进入全屏</span><span class="mobile-display-copy">进入游戏</span></button>
     </div>
   </dialog>
   <template id="browser-template-bbs">

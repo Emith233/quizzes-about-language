@@ -524,10 +524,14 @@
     return settingRow(label, control);
   }
 
-  function setGameFullscreen(enabled) {
-    if (enabled === Boolean(document.fullscreenElement)) return Promise.resolve();
-    if (!document.fullscreenEnabled) return Promise.reject(new Error('Fullscreen unavailable'));
-    return enabled ? document.documentElement.requestFullscreen() : document.exitFullscreen();
+  async function setGameFullscreen(enabled) {
+    if (enabled === Boolean(document.fullscreenElement)) return;
+    if (!document.fullscreenEnabled) throw new Error('Fullscreen unavailable');
+    if (!enabled) return document.exitFullscreen();
+    await document.documentElement.requestFullscreen();
+    if (mobileGameDisplay.matches) {
+      screen.orientation?.lock?.('landscape').catch(() => {});
+    }
   }
 
   const fullscreenSelect = make('select', 'settings-select');
@@ -562,7 +566,7 @@
   }, true);
   document.addEventListener('fullscreenchange', () => {
     syncFullscreen();
-    if (document.fullscreenElement || exitingFullscreen || !mailLogin.matches(':focus-within')) {
+    if (mobileGameDisplay.matches || document.fullscreenElement || exitingFullscreen || !mailLogin.matches(':focus-within')) {
       exitingFullscreen = false;
       return;
     }
@@ -586,7 +590,8 @@
   const intro = byId('fullscreen-onboarding');
   document.addEventListener('game-ready', () => {
     if (resumingBackup) return;
-    try { if (sessionStorage.getItem(introKey) === 'seen') return; } catch {}
+    const canEnterMobileFullscreen = mobileGameDisplay.matches && document.fullscreenEnabled && !document.fullscreenElement;
+    try { if (!canEnterMobileFullscreen && sessionStorage.getItem(introKey) === 'seen') return; } catch {}
     intro.showModal();
   }, { once: true });
   intro.addEventListener('close', () => {
@@ -599,14 +604,18 @@
       await setGameFullscreen(true);
       intro.close();
     } catch {
-      byId('fullscreen-onboarding-status').textContent = '当前浏览器无法进入全屏，可以用窗口继续。';
+      if (mobileGameDisplay.matches) intro.close();
+      else byId('fullscreen-onboarding-status').textContent = '当前浏览器无法进入全屏，可以用窗口继续。';
     }
   });
 
   const appearance = make('section', 'settings-section');
   appearance.append(make('h2', '', '显示'));
   const appearanceRows = make('div', 'settings-group');
-  appearanceRows.append(settingRow('显示模式', fullscreenSelect));
+  fullscreenSelect.classList.add('desktop-display-copy');
+  const displayMode = make('div', 'display-mode-control');
+  displayMode.append(fullscreenSelect, make('span', 'mobile-display-copy', '横屏全屏'));
+  appearanceRows.append(settingRow('显示模式', displayMode));
   appearance.append(appearanceRows);
 
   const sound = make('section', 'settings-section');

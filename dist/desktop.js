@@ -231,7 +231,7 @@ function fitWindow(panel) {
     panel.style.setProperty('--zoom-height', deskLimits(true).bottom + 'px');
     return;
   }
-  if (!panel.style.left || narrowDesktop.matches) return;
+  if (!panel.style.left || narrowDesktop.matches || mobileGameDisplay.matches) return;
   const bounds = deskLimits();
   if (panel.classList.contains('window-sized')) {
     panel.style.width = Math.min(panel.offsetWidth, bounds.right - bounds.left) + 'px';
@@ -251,7 +251,7 @@ function enableDrag(panel) {
   panel.addEventListener('pointerdown', (event) => {
     const handle = event.target.closest('[data-drag]');
     if (!handle || !desktop.contains(panel) || event.button !== 0 || event.target.closest(titlebarControls)) return;
-    if (narrowDesktop.matches || panel === fullScreenWindow || panel.classList.contains('window-zoomed')) return;
+    if (narrowDesktop.matches || mobileGameDisplay.matches || panel === fullScreenWindow || panel.classList.contains('window-zoomed')) return;
     origin = { id: event.pointerId, handle, x: event.clientX, y: event.clientY, left: panel.offsetLeft, top: panel.offsetTop, moved: false };
     handle.setPointerCapture(event.pointerId);
   });
@@ -284,7 +284,7 @@ function enableResize(panel) {
       panel.classList.remove('window-resizing');
     };
     handle.addEventListener('pointerdown', (event) => {
-      if (event.button !== 0 || narrowDesktop.matches || panel === fullScreenWindow || panel.classList.contains('window-zoomed')) return;
+      if (event.button !== 0 || narrowDesktop.matches || mobileGameDisplay.matches || panel === fullScreenWindow || panel.classList.contains('window-zoomed')) return;
       event.preventDefault();
       zoomAnimations.get(panel)?.cancel();
       const left = panel.offsetLeft;
@@ -335,7 +335,7 @@ for (const panel of windows.values()) {
     } else if (action === 'close' || action === 'minimize') animateWindowClose(panel, action === 'minimize');
   });
   panel.addEventListener('dblclick', (event) => {
-    if (!event.target.closest('[data-drag], .window-resize') || event.target.closest(titlebarControls)) return;
+    if (mobileGameDisplay.matches || !event.target.closest('[data-drag], .window-resize') || event.target.closest(titlebarControls)) return;
     toggleWindowZoom(panel);
   });
   enableDrag(panel);
