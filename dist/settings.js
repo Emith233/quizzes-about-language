@@ -528,7 +528,9 @@
     if (enabled === Boolean(document.fullscreenElement)) return;
     if (!document.fullscreenEnabled) throw new Error('Fullscreen unavailable');
     if (!enabled) return document.exitFullscreen();
-    await document.documentElement.requestFullscreen();
+    const options = mobileGameDisplay.matches ? { navigationUI: 'hide' } : undefined;
+    await document.documentElement.requestFullscreen(options);
+    if (!document.fullscreenElement) throw new Error('Fullscreen request declined');
     if (mobileGameDisplay.matches) {
       screen.orientation?.lock?.('landscape').catch(() => {});
     }
@@ -540,7 +542,10 @@
     option.value = value;
     fullscreenSelect.append(option);
   }
+  const enterFullscreen = byId('mobile-fullscreen');
+  mobileGameDisplay.addEventListener('change', syncFullscreen);
   function syncFullscreen() {
+    enterFullscreen.hidden = !mobileGameDisplay.matches || Boolean(document.fullscreenElement);
     fullscreenSelect.value = document.fullscreenElement ? 'fullscreen' : 'window';
   }
   fullscreenSelect.addEventListener('change', async () => {
@@ -599,23 +604,24 @@
     if (!byId('lock-screen').hidden) refreshLockMenu({ focus: true });
   });
   byId('start-windowed').addEventListener('click', () => intro.close());
-  byId('start-fullscreen').addEventListener('click', async () => {
+  async function requestTitleFullscreen() {
     try {
       await setGameFullscreen(true);
-      intro.close();
+      if (intro.open) intro.close();
     } catch {
-      if (mobileGameDisplay.matches) intro.close();
-      else byId('fullscreen-onboarding-status').textContent = '当前浏览器无法进入全屏，可以用窗口继续。';
+      if (!intro.open) intro.showModal();
+      byId('fullscreen-onboarding-status').textContent = mobileGameDisplay.matches
+        ? '浏览器未开启全屏。请重试，或在系统浏览器中打开。'
+        : '当前浏览器无法进入全屏，可以用窗口继续。';
     }
-  });
+  }
+  enterFullscreen.addEventListener('click', requestTitleFullscreen);
+  byId('start-fullscreen').addEventListener('click', requestTitleFullscreen);
 
   const appearance = make('section', 'settings-section');
   appearance.append(make('h2', '', '显示'));
   const appearanceRows = make('div', 'settings-group');
-  fullscreenSelect.classList.add('desktop-display-copy');
-  const displayMode = make('div', 'display-mode-control');
-  displayMode.append(fullscreenSelect, make('span', 'mobile-display-copy', '横屏全屏'));
-  appearanceRows.append(settingRow('显示模式', displayMode));
+  appearanceRows.append(settingRow('显示模式', fullscreenSelect));
   appearance.append(appearanceRows);
 
   const sound = make('section', 'settings-section');

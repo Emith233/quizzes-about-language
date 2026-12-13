@@ -84,7 +84,21 @@
   .title-tools { padding-bottom: calc(4px + env(safe-area-inset-bottom)); }
   .lock-screen .account-avatar { width: 56px; height: 56px; }
   #lock-name { margin: 4px 0 8px; font-size: 17px; }
-  .lock-screen .note-paper { z-index: 10; }
+  .lock-screen .note-paper {
+    position: fixed;
+    inset: 50% auto auto 25%;
+    transform: translate(-50%, -50%);
+    width: min(300px, 44vw);
+    max-height: calc(100dvh - 78px);
+    padding: 10px 14px;
+    line-height: 1.5;
+    z-index: 10;
+  }
+  .lock-screen:has(.lock-note[open]) .lock-clock { visibility: hidden; }
+  #fullscreen-onboarding { padding: 14px 18px; }
+  #fullscreen-onboarding .dialog-actions { margin-top: 8px; }
+  #fullscreen-onboarding .dialog-actions button { min-height: 36px; padding-inline: 14px; }
+  #fullscreen-onboarding-status:empty { display: none; }
   .lock-screen .lock-note { margin-top: 4px; }
 
   #browser-window .window-titlebar-inline {
@@ -114,10 +128,29 @@
   .mobile-keyboard-visible .title-layout { padding-block: 8px; }
 }
 
-@media (pointer: coarse) and (max-width: 1024px) and (max-height: 275px) and (min-aspect-ratio: 16/9) {
+@media (pointer: coarse) and (max-width: 1024px) and (max-height: 310px) and (orientation: landscape) {
+  .lock-screen .login-card {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    justify-items: center;
+    row-gap: 2px;
+  }
+  .lock-screen .account-avatar { justify-self: end; width: 34px; height: 34px; margin-right: 6px; }
+  #lock-name { justify-self: start; margin: 0 0 0 6px; }
+  .login-card > :is(form, nav, details, p) { grid-column: 1 / -1; }
+  .lock-screen .login-card .login-error:empty { display: none; }
+  .lock-screen .lock-note { margin: 0; }
+  .lock-screen .lock-note summary { padding-block: 2px; }
+  .lock-screen .lock-clock, .title-layout { margin-block: 0; }
+  .title-tools { gap: 0; padding-bottom: env(safe-area-inset-bottom); }
+  .title-tools .title-button { padding-inline: 6px; }
+  #fullscreen-onboarding .title-preload-tip { display: none; }
+}
+
+@media (pointer: coarse) and (max-width: 1024px) and (max-height: 205px) and (orientation: landscape) {
   #desktop-shell:focus-within > .dock { display: none; }
   .lock-screen { grid-template-rows: auto auto auto; overflow: auto; }
-  .title-layout { padding-block: 8px; }
+  .title-layout { padding-block: 2px; }
 }
 
 @media (pointer: coarse) and (max-width: 760px) and (orientation: portrait) {

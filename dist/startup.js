@@ -92,13 +92,12 @@ function setGameAvatar(target, path) {
   document.addEventListener('fullscreenchange', scheduleParticleRefresh);
   window.addEventListener('resize', scheduleParticleRefresh);
 
-  const accountAvatar = './assets/lin-xia-avatar.webp';
-  const avatarPaths = new Set([accountAvatar, GAME_CHAT_SELF.avatar, ...GAME_CHAT_CONTENT.map(({ avatar }) => avatar)].filter(Boolean));
+  const avatarPaths = new Set([GAME_CHAT_SELF.avatar, ...GAME_CHAT_CONTENT.map(({ avatar }) => avatar)].filter(Boolean));
   const imagePaths = [
     './assets/shared-office-wallpaper.webp',
     './assets/browser-start.webp',
   ];
-  setGameAvatar(document.getElementById('lock-avatar'), accountAvatar);
+
 
   const ready = new Promise((resolve) => {
     if (document.readyState === 'complete') {
@@ -117,14 +116,22 @@ function setGameAvatar(target, path) {
   let settled = 0;
   const progress = Promise.allSettled(tasks.map((task) => task.finally(() => {
     const percent = Math.floor(++settled * 100 / tasks.length);
+    if (bar.value === 100) return;
     bar.value = percent;
     label.textContent = percent + '%';
   })));
 
   let timer;
-  const cutoff = new Promise((resolve) => { timer = setTimeout(resolve, 8000); });
-  Promise.all([fonts, Promise.race([progress, cutoff])]).then(async () => {
+  const cutoff = new Promise((resolve) => { timer = setTimeout(resolve, 3000); });
+  // Wait for the login handlers, but let slow images and fonts finish in the background.
+  Promise.all([ready, Promise.race([progress, cutoff])]).then(async () => {
     clearTimeout(timer);
+    if (!document.getElementById('lock-note-lines').childElementCount || typeof refreshLockMenu !== 'function') {
+      document.getElementById('startup-status').classList.add('load-failed');
+      return;
+    }
+    bar.value = 100;
+    label.textContent = '100%';
     const lock = document.getElementById('lock-screen');
     const resuming = document.body.classList.contains('resuming-backup');
     const animate = !reducedMotion.matches && !document.documentElement.classList.contains('game-reduce-motion');

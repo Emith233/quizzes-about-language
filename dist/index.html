@@ -31,9 +31,9 @@
   <link rel="stylesheet" href="./elephant-notes.css">
   <link rel="stylesheet" href="./treehole.css">
   <link rel="stylesheet" href="./desktop-theme.css">
-  <link rel="stylesheet" href="./title-screen.css?v=4">
+  <link rel="stylesheet" href="./title-screen.css?v=5">
   <link rel="stylesheet" href="./endings.css">
-  <link rel="stylesheet" href="./mobile.css">
+  <link rel="stylesheet" href="./mobile.css?v=2">
   <script src="./focus-input.js?v=3" defer></script>
   <script src="./game-audio.js?v=14" defer></script>
   <script src="./notification-sounds.js?v=9" defer></script>
@@ -61,7 +61,7 @@
   <script src="./university-campus.js" defer></script>
   <script src="./university.js" defer></script>
   <script src="./document-fonts.js" defer></script>
-  <script src="./startup.js?v=4" defer></script>
+  <script src="./startup.js?v=5" defer></script>
   <script src="./preload-assets.js?v=3" defer></script>
   <script src="./title-tools.js?v=2" defer></script>
   <script src="./side-apps.js?v=16" defer></script>
@@ -73,7 +73,7 @@
   <script src="./treehole.js?v=2" defer></script>
   <script src="./mindflow-nodes.js?v=6" defer></script>
   <script src="./mindflow-game.js?v=9" defer></script>
-  <script src="./settings.js?v=6" defer></script>
+  <script src="./settings.js?v=7" defer></script>
 </head>
 <body class="startup-active">
   <p class="mobile-rotate" role="status">请横向握持手机</p>
@@ -82,6 +82,7 @@
       <p class="startup-title">我们的工作是<span>语言</span></p>
       <label class="visually-hidden" for="startup-progress">正在准备游戏资源</label>
       <progress id="startup-progress" max="100" value="0"></progress>
+      <p class="startup-percent" id="startup-status" role="status">启动文件加载较慢，<a href="">重新加载</a></p>
       <p class="startup-percent" id="startup-percent" aria-hidden="true">0%</p>
     </div>
   </section>
@@ -100,7 +101,7 @@
     </div>
     <div class="title-layout">
       <div class="login-card">
-        <img class="account-avatar" id="lock-avatar" alt="" width="96" height="96">
+        <img class="account-avatar" src="./assets/lin-xia-avatar.webp" fetchpriority="high" id="lock-avatar" alt="" width="96" height="96">
         <h2 id="lock-name">林夏</h2>
         <form id="computer-login">
           <label class="visually-hidden" for="computer-code">电脑密码</label>
@@ -127,6 +128,7 @@
       </div>
     </div>
     <nav class="title-tools" aria-label="主界面工具">
+      <button type="button" id="mobile-fullscreen" class="title-button" hidden>进入全屏</button>
       <button type="button" id="open-title-author" class="title-button">制作者</button>
       <button type="button" id="open-title-preload" class="title-button">预加载</button>
       <button type="button" id="open-title-settings" class="title-button">
@@ -834,8 +836,8 @@
     <p class="title-preload-tip">进入游戏前，强烈建议点击主界面左下角的<strong>「预加载」</strong>，提前下载图片、音频和字体。</p>
     <p id="fullscreen-onboarding-status" class="login-error" role="status"></p>
     <div class="dialog-actions">
-      <button type="button" id="start-windowed" class="desktop-display-copy" autofocus>窗口继续</button>
-      <button type="button" id="start-fullscreen" class="send"><span class="desktop-display-copy">进入全屏</span><span class="mobile-display-copy">进入游戏</span></button>
+      <button type="button" id="start-windowed" autofocus>窗口继续</button>
+      <button type="button" id="start-fullscreen" class="send">进入全屏</button>
     </div>
   </dialog>
   <template id="browser-template-bbs">
